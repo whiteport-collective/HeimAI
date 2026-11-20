@@ -4,6 +4,18 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The Watchdog 0.2.0
+
+**The runner reads the Heim's floor plan.** It finds the processes and writes its timeline where `.heimai/heimai.yaml` says, by default `.heimai/tasks/` and `.heimai/machine/`, and falls back to `tasks/` and `.heim/` for a Heim with only a root `heim.yaml`. The workflow works with both, and saves the Heims inside the Heim too. See [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), which also says how to update from 0.1.0.
+
+**Heims inside the Heim run on their own.** A folder with its own floor plan and processes folder, such as a project, is run after the outer Heim and gets its own timeline. See [Process files](docs/reference/process-files.md).
+
+**Processes that come back.** A script with `every` lays out its points a year ahead: bills, draws, card charges, credits with their interest and their way to zero, and income, where a month that never came becomes a consequence. Daily routines get a point every day, note values such as mood and energy, and write a missed day as skipped once. The timeline sums what must be on each account the next 45 days. See [Recurring processes](docs/reference/recurring-processes.md).
+
+**Steps run one at a time.** A process with `## Steps` and a `## Log` shows each run of its steps, each done at its time or open.
+
+**A script the runner cannot use is a script error,** with the reason, never a wrong timeline. Scripts may now run for two seconds instead of 200 milliseconds.
+
 ### The Watchdog 0.1.0
 
 **The Watchdog keeps every Heim running, with or without a computer.** A GitHub Action in the Heim runs the runner at 06:00 and 16:00 (Swedish winter time) and when started by hand. It updates the timeline the glass reads, saves it to git, and opens one GitHub issue, "The agents are asleep", when the Heim names a Lighthouse that has not reported for 26 hours. See [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md).
