@@ -27,7 +27,7 @@ A Heim repo on GitHub with a floor plan, `.heimai/heimai.yaml` or a `heim.yaml` 
    | `.heimai/heimai.yaml` | `.heimai/machine/runner/heim-run.mjs` |
    | `heim.yaml` at the root | `.heim/runner/heim-run.mjs` |
 
-2. Next to it, add a `.source` file that names where it came from and the version: `from: HeimAI/watchdog` and `version: 0.2.0`.
+2. Next to it, add a `.source` file that names where it came from and the version: `from: HeimAI/watchdog` and `version: 0.2.1`.
 3. Copy `watchdog/watchdog.yml` into the Heim as `.github/workflows/watchdog.yml`. It is also shown below.
 4. On GitHub, open the Heim's **Actions** tab and run **Watchdog** once by hand.
 5. Check that the run committed `timeline.json` in the runner's folder.
@@ -87,7 +87,8 @@ jobs:
         run: |
           git config user.name "The Watchdog"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A -- . ':!.heim-notify.txt' ':!.heimai/machine/notify.txt'
+          rm -f .heim-notify.txt .heimai/machine/notify.txt
+          git add -A
           git diff --cached --quiet && exit 0
           git commit -m "watchdog: the timeline, $(date -u '+%Y-%m-%d %H:%M') UTC"
           git pull --rebase
@@ -104,7 +105,11 @@ lighthouse: my-lighthouse
 
 The Lighthouse's agents run the same runner with `--by lighthouse`, which writes `lighthouse.json` in the runner's folder with the time of the last round. When that time is more than 26 hours old, the Watchdog raises the issue once, and keeps the house running until the agents wake.
 
+## Update from 0.2.0
+
+Copy the new `watchdog.yml` over the old one, and set `version: 0.2.1` in `.source`; the runner is the same. The 0.2.0 workflow left the note for the owner out of `git add` by name, and git stops with an error when that file is one the Heim's `.gitignore` already ignores. Every run then failed at **Save to git**, after the issues were opened but before anything was committed.
+
 ## Update from 0.1.0
 
-1. Copy the new `heim-run.mjs` over the old one, and set `version: 0.2.0` in `.source`.
+1. Copy the new `heim-run.mjs` over the old one, and set `version: 0.2.1` in `.source`.
 2. Copy the new `watchdog.yml` over the old one. The old workflow saved only `tasks` and `.heim`, so it would miss a Heim's `.heimai/` folder and the Heims inside it.

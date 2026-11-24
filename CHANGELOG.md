@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The Watchdog 0.2.1
+
+**The workflow saves again.** In a Heim whose `.gitignore` ignores the note for the owner, the 0.2.0 workflow stopped at **Save to git** on every run, after the issues were opened but before the timeline was committed. The note is now removed before `git add -A`. Only `watchdog.yml` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.0".
+
 ### The Watchdog 0.2.0
 
 **The runner reads the Heim's floor plan.** It finds the processes and writes its timeline where `.heimai/heimai.yaml` says, by default `.heimai/tasks/` and `.heimai/machine/`, and falls back to `tasks/` and `.heim/` for a Heim with only a root `heim.yaml`. The workflow works with both, and saves the Heims inside the Heim too. See [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), which also says how to update from 0.1.0.
