@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The Watchdog 0.2.2
+
+**A template repo is left alone.** The workflow asks GitHub whether the repo is a template, and when it is, it skips every step: a template keeps no timeline and gets no commits twice a day, and a Heim made from it starts clean. Only `watchdog.yml` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.1".
+
 ### The Watchdog 0.2.1
 
 **The workflow saves again.** In a Heim whose `.gitignore` ignores the note for the owner, the 0.2.0 workflow stopped at **Save to git** on every run, after the issues were opened but before the timeline was committed. The note is now removed before `git add -A`. Only `watchdog.yml` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.0".

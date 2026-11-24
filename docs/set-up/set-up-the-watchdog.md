@@ -17,6 +17,7 @@ A Heim repo on GitHub with a floor plan, `.heimai/heimai.yaml` or a `heim.yaml` 
 | A point's date has passed and it is still open | The point becomes missed, gets one history row, and shows as a consequence until it is dealt with |
 | Anything changed | The Watchdog commits the processes and the timelines to the Heim |
 | The Heim names a Lighthouse that has not reported for 26 hours | It opens one GitHub issue, "The agents are asleep", and GitHub mails it to you |
+| The repo is a template repo | Nothing: a template is not a Heim, so it gets no timeline and no commits. A Heim made from it runs as usual |
 
 ## Set it up
 
@@ -27,7 +28,7 @@ A Heim repo on GitHub with a floor plan, `.heimai/heimai.yaml` or a `heim.yaml` 
    | `.heimai/heimai.yaml` | `.heimai/machine/runner/heim-run.mjs` |
    | `heim.yaml` at the root | `.heim/runner/heim-run.mjs` |
 
-2. Next to it, add a `.source` file that names where it came from and the version: `from: HeimAI/watchdog` and `version: 0.2.1`.
+2. Next to it, add a `.source` file that names where it came from and the version: `from: HeimAI/watchdog` and `version: 0.2.2`.
 3. Copy `watchdog/watchdog.yml` into the Heim as `.github/workflows/watchdog.yml`. It is also shown below.
 4. On GitHub, open the Heim's **Actions** tab and run **Watchdog** once by hand.
 5. Check that the run committed `timeline.json` in the runner's folder.
@@ -43,8 +44,8 @@ name: Watchdog
 
 on:
   schedule:
-    - cron: "0 5 * * *"
-    - cron: "0 15 * * *"
+    - cron: "0 5 * * *"    # 06:00 in Sweden in winter, 07:00 in summer
+    - cron: "0 15 * * *"   # 16:00 in winter, 17:00 in summer
   workflow_dispatch:
 
 permissions:
@@ -60,15 +61,31 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # A template repo is not a Heim: a Heim made from it gets the Watchdog, the template itself
+      # gets no timeline and no commits twice a day (0.2.2). A scheduled run's event carries no
+      # repository, so the API is asked.
+      - name: Is this a template?
+        id: template
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY" --jq .is_template)" = "true" ]; then
+            echo "A template repo: nothing to run until a Heim is made from it."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.template.outputs.skip != 'true'
 
       - name: Run the processes and update the timeline
+        if: steps.template.outputs.skip != 'true'
         run: |
           runner=.heimai/machine/runner/heim-run.mjs
           [ -f "$runner" ] || runner=.heim/runner/heim-run.mjs
           node "$runner" --by watchdog
 
       - name: Tell the owner
+        if: steps.template.outputs.skip != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -83,7 +100,12 @@ jobs:
             fi
           done < "$notify"
 
+      # The runner changes only process files and its own timelines, in this Heim and in the Heims
+      # inside it, so everything that changed in the checkout is saved, except the note for the owner.
+      # The note is removed, not left out of `git add`: git stops when an excluded path is one
+      # .gitignore already ignores (0.2.1).
       - name: Save to git
+        if: steps.template.outputs.skip != 'true'
         run: |
           git config user.name "The Watchdog"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -105,11 +127,15 @@ lighthouse: my-lighthouse
 
 The Lighthouse's agents run the same runner with `--by lighthouse`, which writes `lighthouse.json` in the runner's folder with the time of the last round. When that time is more than 26 hours old, the Watchdog raises the issue once, and keeps the house running until the agents wake.
 
+## Update from 0.2.1
+
+Copy the new `watchdog.yml` over the old one, and set `version: 0.2.2` in `.source`; the runner is the same. The workflow now does nothing in a template repo, so a template keeps no timeline of its own and every Heim made from it starts without one. A Heim that is not a template runs as before.
+
 ## Update from 0.2.0
 
-Copy the new `watchdog.yml` over the old one, and set `version: 0.2.1` in `.source`; the runner is the same. The 0.2.0 workflow left the note for the owner out of `git add` by name, and git stops with an error when that file is one the Heim's `.gitignore` already ignores. Every run then failed at **Save to git**, after the issues were opened but before anything was committed.
+Copy the new `watchdog.yml` over the old one, and set `version: 0.2.2` in `.source`; the runner is the same. The 0.2.0 workflow left the note for the owner out of `git add` by name, and git stops with an error when that file is one the Heim's `.gitignore` already ignores. Every run then failed at **Save to git**, after the issues were opened but before anything was committed.
 
 ## Update from 0.1.0
 
-1. Copy the new `heim-run.mjs` over the old one, and set `version: 0.2.1` in `.source`.
+1. Copy the new `heim-run.mjs` over the old one, and set `version: 0.2.2` in `.source`.
 2. Copy the new `watchdog.yml` over the old one. The old workflow saved only `tasks` and `.heim`, so it would miss a Heim's `.heimai/` folder and the Heims inside it.
