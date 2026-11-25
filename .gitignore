@@ -4,3 +4,6 @@ node_modules/
 .env
 .DS_Store
 .heim-notify.txt
+# Python caches, made when a tool from agents/ runs from a clone of HeimAI
+__pycache__/
+*.pyc

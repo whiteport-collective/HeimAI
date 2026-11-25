@@ -28,6 +28,7 @@ This repo holds the parts every Heim gets, and their documentation. You do not n
 | Folder | What it holds |
 |---|---|
 | `watchdog/` | The Watchdog: a GitHub Action that keeps a Heim up to date twice a day, and the runner it starts |
+| `agents/` | The agents a new Heim starts with (Idun and Saga), their skills, tools, templates and guardrails, and heim-sync, which copies them into a Heim |
 | `docs/` | How to set up and use a Heim |
 
 More parts are added as they are released. Next come the agents and their skills.

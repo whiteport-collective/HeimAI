@@ -4,6 +4,16 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.1.0
+
+**A new Heim starts with Idun and Saga.** The new part `agents/` holds HeimAI's own agents, kept by source and then by layer, in `agents/heim/`. This first release carries what a new Heim needs to get going: Idun, who gets you started and builds new agents with you, and Saga, who writes the brief and the impact map. With them come seven skills (`onboarding`, `manage-capabilities`, `brief`, `impact-map`, `project-setup`, `handover`, `soul-files`), the tools, templates and guardrails they use, and their dependencies. The template, heimai-template, carries them already woken. See [Get and update your agents](docs/set-up/get-and-update-your-agents.md).
+
+**A thread as soon as a product takes shape.** The session lines every agent reads say that when an agent sees a product taking shape, it makes the product's thread at once, a process file in the Heim's processes folder with the plan as its points, and sharpens it as the work goes on, also while Saga writes the brief.
+
+**heim-sync updates a Heim's agents from a clone of HeimAI.** It copies only what the Heim has woken (`agents_woken:` and `capabilities:` in the floor plan), writes a `.source` with the version and a fingerprint of every file, writes the pointers Claude Code, Codex and Copilot read, and keeps the Heim's own changes in `customizations/`. It is run by hand for now; the GitHub Action that runs it comes later.
+
+Governance, the storage audit, the skills for keys and recordings, and the agents Freya, Mimir and Viska are not in this release.
+
 ### The repo
 
 **A way in for someone new.** The [README](README.md) says what Heim is and walks through starting a Heim in five steps, from Add a Heim at app.heimai.org to seeing everything in the glass, and links the example Heim. The [roadmap](ROADMAP.md) lists honestly what is not there yet, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem or suggest a change, and why only released parts land here.

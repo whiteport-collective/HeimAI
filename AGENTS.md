@@ -25,3 +25,4 @@ The public source of Heim: the released parts that Heims inherit, and the docume
 ## Running and verifying
 
 - The runner: `node watchdog/heim-run.mjs --root <a heim folder> --dry` prints every process and its status without writing.
+- The agents: `python agents/heim/tools/capability-lint/lint.py agents` checks every agent and capability against the conventions; `python agents/heim/tools/heim-sync/sync.py --heim <a heim folder> --from agents` prints what a sync into that Heim would change, without writing.
