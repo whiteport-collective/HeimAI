@@ -13,11 +13,11 @@ HeimAI is free and open source. It builds on the BMad principles for working wit
 
 You need a GitHub account. It takes five steps:
 
-1. **Start a Heim.** Sign in at [app.heimai.org](https://app.heimai.org) and choose **Add a Heim**. You get a repo of your own, made from the public template [heimai-template](https://github.com/whiteport-collective/heimai-template). It comes with Saga and Idun, the first agents a new Heim needs.
-2. **Say what you want to build.** Saga asks you about it, then writes a brief, which says what you are making and why, and an impact map, which says who it is for and what it must change for them.
+1. **Start a Heim.** Sign in at [app.heimai.org](https://app.heimai.org) and choose **Add a Heim**. You get a repo of your own, made from the public template [heimai-template](https://github.com/whiteport-collective/heimai-template). It comes with Saga and Idun, the first agents a new Heim needs. Open the new repo in [Claude Code](https://claude.com/claude-code), on your computer or at claude.ai/code.
+2. **Say what you want to build.** You talk to the agents in Claude Code, opened on your Heim's repo. Other AI assistants that read `AGENTS.md` work too. Saga asks what you want to build, then writes a brief, which says what you are making and why, and an impact map, which says who it is for and what it must change for them.
 3. **Create the production folders.** These are the folders where the work itself lives, one for each project.
 4. **Create a new agent in eight steps.** Idun helps you build it one layer at a time: who the agent is, what it does, how it does it, what good work looks like, the apps you run yourself, what runs on its own, what must be installed, and what it may and must not do.
-5. **See it all in the glass.** The brief, the impact map, the projects and the agents show in the Open Glass at app.heimai.org.
+5. **See it all in the glass.** The brief, the impact map, the projects and the agents show in the Open Glass at app.heimai.org. The glass does not talk to the agents. It shows what they have made.
 
 Want to look around first? The [example Heim](https://app.heimai.org/example) shows what a Heim looks like in the glass, with made-up content.
 
