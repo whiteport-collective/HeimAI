@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The repo
+
+**A way in for someone new.** The [README](README.md) says what Heim is and walks through starting a Heim in five steps, from Add a Heim at app.heimai.org to seeing everything in the glass, and links the example Heim. The [roadmap](ROADMAP.md) lists honestly what is not there yet, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem or suggest a change, and why only released parts land here.
+
 ### The Watchdog 0.2.2
 
 **A template repo is left alone.** The workflow asks GitHub whether the repo is a template, and when it is, it skips every step: a template keeps no timeline and gets no commits twice a day, and a Heim made from it starts clean. Only `watchdog.yml` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.1".
