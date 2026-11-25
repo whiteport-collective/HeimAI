@@ -55,7 +55,7 @@ Read the latest personal parts of the handovers first (decision 27): they alread
 
 Heim's knowledge is ordered: processes, projects, people, decisions. That is a strength, but loose ideas and thoughts have nowhere to go, and they get lost or are pressed into a project too early (2026-11-11). `ideas.md` is the place for them.
 
-- **Two banks:** the person's own in the private cabinet, and the business's in the Heim's `heimdocs/ideas.md`. An idea about the work goes to the Heim's, anything else to the person's.
+- **Two banks:** the person's own in the private cabinet, and the business's in the Heim's `ideas.md`, at the top of its documents folder (`.heimai/` in a `heimai: 2` Heim, `heimdocs/` in an older one). An idea about the work goes to the Heim's, anything else to the person's.
 - **Capture without asking.** When the person tosses out an idea, it goes in as one line, in their words, with the date and where it came from, from the template ([ideas.md](../../templates/ideas.md)). Say it in one line: "Saved in the idea bank." No questions, no project, no clarifying.
 - **It is never emptied.** Unlike an inbox, nothing has to be processed. An idea stays until someone picks it up, and it can sit for a year.
 - **An idea becomes a project only by the person's choice.** Then it is moved to the project's intake, and the line in the bank points there.

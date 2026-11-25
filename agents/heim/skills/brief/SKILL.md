@@ -30,7 +30,7 @@ The brief is a folder, `01-brief/`, in the Heim or in the project it serves (the
 | `21-keyword-analysis.md` | Search matters: what the target users search for, per language, and which page answers it |
 | `presentation.md`, `highlights.yaml` | When the brief is agreed: what the glass shows on top and in each document's tab |
 
-`tools/brief/brief.py new` writes the chosen documents from the templates and `check` lists what is still open. **The voice and the visual direction are the organization's,** not the project's: the first time they are written, they go in the brand folder (`tone-of-voice.md`, `visual-identity/visual-direction.md`), and `10` and `11` point there and add only what is the project's own. If the brand already has them, read them and discuss only what differs.
+`tools/brief/brief.py new <brief folder>` writes the chosen documents from the templates and `check <brief folder>` lists what is still open. The folder is given from where the session runs: the Heim's is `brief:` in the floor plan (`.heimai/01-brief/` in a new Heim), a project's is `01-brief/` in the project's folder. **The voice and the visual direction are the organization's,** not the project's: the first time they are written, they go in the brand folder (`tone-of-voice.md`, `visual-identity/visual-direction.md`), and `10` and `11` point there and add only what is the project's own. If the brand already has them, read them and discuss only what differs.
 
 ## What the brief must cover
 

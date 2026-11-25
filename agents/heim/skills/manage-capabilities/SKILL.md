@@ -34,7 +34,8 @@ They live in an agents folder, by source and then by layer: `agents/<source>/<la
    - Steps that are the same every time become a tool, with its commands and what it refuses in `tool.md`: [tool-design.md](references/tool-design.md).
    - A rule becomes a guardrail with at least one eval a grader can check: a concrete prompt or fixture and the expected result.
 5. **Run `capability-lint`** on what was written and fix what it finds; then, for a new agent or a large change, the read-only [capability review](../../agents/idun/subagents/capability-review.md) for what a script cannot see.
-6. **Commit each object on its own** (`skill(<name>): …`, `tool(<name>): …`).
+6. **Wake it,** when it is new to the Heim: what only this Heim has lies in its own source, `local/` in the Heim's agents folder (`own_source:` in the floor plan), with the same layers. Add an agent's name to `agents_woken:` in the floor plan (a skill no woken agent carries goes in `capabilities:`), run `heim-sync` as a dry run with `--from` the `agents/` folder of a HeimAI clone, and on the person's yes `run --yes`: it writes the pointers, so the agent starts with `/<name>`. Add the agent's row to the agents table in `AGENTS.md`.
+7. **Commit each object on its own** (`skill(<name>): …`, `tool(<name>): …`).
 
 Never invent an API's behaviour or a fact of law: an unknown is written as an open question. A tool that needs anything built on a server waits for an approved specification before code.
 
