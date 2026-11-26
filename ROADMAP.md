@@ -1,6 +1,6 @@
 # Roadmap
 
-This page lists what HeimAI does not do yet. Some of it is built but not tested. Most of it still needs design work before anyone can build it. The [changelog](CHANGELOG.md) lists what is released.
+HeimAI is an alpha: it works in our own projects, but it is not yet a finished product. This page lists what HeimAI does not do yet. Some of it is built but not tested. Most of it still needs design work before anyone can build it. The [changelog](CHANGELOG.md) lists what is released.
 
 There are no dates. A part moves to the changelog once it is built, tested and documented.
 

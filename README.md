@@ -1,13 +1,13 @@
 # HeimAI
 
-**Where AI feels like home.**
+**Give your AI a home.**
 
 HeimAI gives your AI agents a home. Each Heim is a git repo where you and your agents work together. It can belong to one person, a team or a whole business. The agents take care of git for you. You see the Open Glass, a web page that shows what is going on, what is coming and what needs you.
 
 HeimAI is free and open source. It builds on the BMad principles for working with AI agents and uses them for every kind of work, not only design and code. It grew out of Whiteport Design Studio (WDS).
 
 > [!NOTE]
-> HeimAI is early. This repo holds only the parts that are released, and the [changelog](CHANGELOG.md) lists them. What is not built yet is in the [roadmap](ROADMAP.md).
+> HeimAI is an alpha. It works, and we use it every day in our own projects, but it is not yet a finished product. For now we share it in person, one person at a time, and build it further from what they show us. This repo holds only the parts that are released, and the [changelog](CHANGELOG.md) lists them. What is not built yet is in the [roadmap](ROADMAP.md).
 
 ## Start your Heim
 

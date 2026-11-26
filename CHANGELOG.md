@@ -16,7 +16,7 @@ Governance, the storage audit, the skills for keys and recordings, and the agent
 
 ### The repo
 
-**A way in for someone new.** The [README](README.md) says what Heim is and walks through starting a Heim in five steps, from Add a Heim at app.heimai.org to seeing everything in the glass, and links the example Heim. The [roadmap](ROADMAP.md) lists honestly what is not there yet, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem or suggest a change, and why only released parts land here.
+**A way in for someone new.** The [README](README.md) says what Heim is and walks through starting a Heim in five steps, from Add a Heim at app.heimai.org to seeing everything in the glass, and links the example Heim. The [roadmap](ROADMAP.md) lists honestly what is not there yet, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem or suggest a change, and why only released parts land here. The README and the roadmap say what an alpha means here: it works, it is not yet a finished product, and it is shared in person for now.
 
 ### The Watchdog 0.2.2
 
