@@ -12,6 +12,7 @@ There are no dates. A part moves to the changelog once it is built, tested and d
 | **Templates and help for people who do not know where to start** | A new Heim does not yet suggest how to get your work done. This is the hardest problem on the list. |
 | **Importing projects** | Bringing existing work into a Heim, such as conversations from other AI tools or sites built elsewhere, is designed but has never been run. |
 | **An agent that makes glasses for people** | The glass shows a Heim one way. An agent that builds a view around what a person needs to keep track of does not exist yet. |
+| **Talking with your agents in the glass** | Today you talk to the agents in your AI tool, and the glass shows what they made. The aim is two-way: you tick or comment in the glass, the agent takes it and answers there. The first step goes through git and is not instant; talking in real time needs a safe way to reach an agent on your own computer. |
 | **Running the glass yourself** | Running the Open Glass on your own server is built but not tested. Until it is, the glass runs at [app.heimai.org](https://app.heimai.org). |
 
 ## Have an idea?
