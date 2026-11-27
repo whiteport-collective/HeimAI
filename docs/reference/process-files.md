@@ -73,7 +73,7 @@ export default {
 | `## Steps` | What is done, in order, as a numbered list. With a `## Log`, each run of the steps is drawn (see below) |
 | `## Points` | A table with a `When` and a `Status` column. Status is `open`, `done`, `skipped` or `missed` |
 | `## History` | A table the runner adds rows to. Write in it by hand too |
-| `## Script` | A `js` block that exports the settings below. A file without a script is not run |
+| `## Script` | A `js` block that exports the settings below. A file without a script is not run. A script that sets nothing, `export default {}`, still makes the file a process: one at its own pace, open while it has open points, with no last day |
 
 `inbox.md` and `field.md` are not processes, and the runner skips them.
 

@@ -18,6 +18,10 @@ Governance, the storage audit, the skills for keys and recordings, and the agent
 
 **A way in for someone new.** The [README](README.md) says what Heim is and walks through starting a Heim in five steps, from Add a Heim at app.heimai.org to seeing everything in the glass, and links the example Heim. The [roadmap](ROADMAP.md) lists honestly what is not there yet, and [CONTRIBUTING.md](CONTRIBUTING.md) explains how to report a problem or suggest a change, and why only released parts land here. The README and the roadmap say what an alpha means here: it works, it is not yet a finished product, and it is shared in person for now. The roadmap adds talking with your agents in the glass.
 
+### The Watchdog 0.2.3
+
+**A process at its own pace.** A process whose script sets nothing, `export default {}`, now counts: it is open while it has open points, with no last day and nothing missed. Before, the runner skipped such a file, so a project worked through at its own pace needed a made-up setting to show. A file with no script is still skipped. Only `heim-run.mjs` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.2", and [Process files](docs/reference/process-files.md).
+
 ### The Watchdog 0.2.2
 
 **A template repo is left alone.** The workflow asks GitHub whether the repo is a template, and when it is, it skips every step: a template keeps no timeline and gets no commits twice a day, and a Heim made from it starts clean. Only `watchdog.yml` changed; see [Set up the Watchdog](docs/set-up/set-up-the-watchdog.md), "Update from 0.2.1".

@@ -116,7 +116,11 @@ function readProcess(file) {
   const owner = (meta.match(/Owner:\s*([^·]+)/) || [])[1]?.trim() || null;
   const points = table(s.points);
   const history = table(s.history);
-  const script = runScript((s.script || []).join('\n'), file);
+  const scriptText = (s.script || []).join('\n');
+  const script = runScript(scriptText, file);
+  // A `## Script` with a js block makes the file a process even when it sets nothing (`export default {}`):
+  // a process at its own pace, with no last day (open-glass story 3.16, 2026-11-27).
+  const hasScript = /```js\s*[\s\S]*?```/.test(scriptText);
   // The plan (`## Steps`, a numbered list) and the log of steps done (`## Log`).
   const steps = (s.steps || []).map((l) => l.match(/^\s*(?:\d+[.)]|[-*])\s+(.+?)\s*$/)?.[1]).filter(Boolean);
   const log = table(s.log);
@@ -125,7 +129,7 @@ function readProcess(file) {
   // The invoices that have come and are not paid (`## Open invoices`), each with its own amount, OCR
   // and due date, since those change from invoice to invoice.
   const invoices = table(s['open invoices']);
-  return { file, text, title, field, owner, points, history, script, steps, log, texts, invoices };
+  return { file, text, title, field, owner, points, history, script, hasScript, steps, log, texts, invoices };
 }
 
 /** The open invoices of a thread, `| Invoice | Amount | OCR | Due | Mail |`: the row is removed when it is paid. */
@@ -583,7 +587,7 @@ function walk(dir) {
     return e.name.endsWith('.md') && !['inbox.md', 'field.md'].includes(e.name) ? [f] : [];
   });
 }
-const procs = walk(TASKS).map(readProcess).filter((p) => p.script && Object.keys(p.script).length);
+const procs = walk(TASKS).map(readProcess).filter((p) => p.script && (p.hasScript || Object.keys(p.script).length));
 const idOf = (p) => path.relative(TASKS, p.file).replace(/\\/g, '/').replace(/\.md$/, '');
 const doneIds = new Set(procs.filter((p) => {
   const iS = p.points.header.findIndex((h) => /status/i.test(h));

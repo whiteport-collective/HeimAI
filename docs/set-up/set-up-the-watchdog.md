@@ -127,6 +127,10 @@ lighthouse: my-lighthouse
 
 The Lighthouse's agents run the same runner with `--by lighthouse`, which writes `lighthouse.json` in the runner's folder with the time of the last round. When that time is more than 26 hours old, the Watchdog raises the issue once, and keeps the house running until the agents wake.
 
+## Update from 0.2.2
+
+Copy the new `heim-run.mjs` over the old one, and set `version: 0.2.3` in `.source`; the workflow is the same. A process whose script sets nothing, `export default {}`, now counts: a process at its own pace, open while it has open points, with no last day. Before, such a file was skipped, and a setting such as `prepare` had to be added only to make it show. See [Process files](../reference/process-files.md).
+
 ## Update from 0.2.1
 
 Copy the new `watchdog.yml` over the old one, and set `version: 0.2.2` in `.source`; the runner is the same. The workflow now does nothing in a template repo, so a template keeps no timeline of its own and every Heim made from it starts without one. A Heim that is not a template runs as before.
