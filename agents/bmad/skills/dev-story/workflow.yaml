@@ -1,0 +1,26 @@
+name: dev-story
+description: "Execute a story by implementing tasks/subtasks, writing tests, validating, and updating the story file per acceptance criteria"
+author: "BMad"
+
+# In a Heim there is no _bmad config: heim.yaml, the project and the person give these values.
+output_folder: "the project's 08-development/"
+user_name: "the person in the session"
+communication_language: "the person's language"
+user_skill_level: "as the person's soul files say"
+document_output_language: "the project's document language"
+story_dir: "the project's 07-design/ (the page specs)"
+date: system-generated
+
+# Workflow components
+installed_path: "agents/bmad/skills/dev-story"
+instructions: "{installed_path}/instructions.xml"
+validation: "{installed_path}/checklist.md"
+
+story_file: "" # the approved spec of the page being built, given by Mimir's build skill
+development_process: "the project's process in tasks/ with a point per page and step"
+sprint_status: "" # never created in a Heim: the points in development_process are written instead
+project_context: "the platform requirements in the project's 01-brief/10-solution.md and 08-development/codebase/index.md"
+
+standalone: true
+
+web_bundle: false

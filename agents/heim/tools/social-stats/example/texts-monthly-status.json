@@ -1,0 +1,39 @@
+{
+  "about": "Template for the status report with no goals. Copy to projects/<project>/reports/<YYYY-MM>-<brand>/texts.json and replace everything inside ‹ ›. The theme (the colours) follows the brand. Short and easy to grasp: how it is going, what works and what to do more of. Compare with last month when there is one, never with another brand's channels: the audiences differ.",
+  "tab": "‹Brand› social media ‹October 2026›",
+  "eyebrow": "Status report · ‹3 November 2026› · By: ‹name›",
+  "title": "‹Brand› on social media, ‹October›",
+  "lede": "‹Two sentences: how the channels are doing and what works best.›",
+  "meta": ["Period: ‹1-31 October 2026›", "‹40› posts in ‹two› channels", "Data: ‹Meta's and TikTok's› own statistics"],
+  "sections": [
+    {
+      "type": "status", "label": "Where things stand",
+      "heading": "‹A heading that says how it is going›",
+      "lede": "‹One sentence about views and followers.›",
+      "explainer": "<b>New followers</b> and <b>posts</b> are the sum for the period. <b>Views per post</b> is the median: the post in the middle when all are sorted by views.",
+      "status": {"Instagram": ["good", "‹Growing›"], "TikTok": ["good", "‹Growing›"]}
+    },
+    {
+      "type": "top", "label": "What reached furthest",
+      "heading": "‹Heading›",
+      "lede": "‹One sentence about what the best posts have in common.›"
+    },
+    {
+      "type": "format", "label": "Format",
+      "heading": "‹Which format reaches furthest›",
+      "lede": "‹One sentence.›",
+      "min": 2
+    },
+    {
+      "type": "categories", "label": "What we published", "count": 6,
+      "heading": "‹Heading›",
+      "lede": "‹One sentence about the spread.›"
+    },
+    {
+      "type": "cards", "label": "Advice",
+      "heading": "‹Three things to do more of›",
+      "cards": [["‹Heading›", "‹What and why.›"], ["‹Heading›", "‹…›"], ["‹Heading›", "‹…›"]]
+    }
+  ],
+  "sources": "‹Instagram: Meta Business Suite, posts and Results. TikTok: TikTok Studio, Analytics.› Fetched ‹date›. The posts are sorted into categories by words in the text. Index: 100 is an ordinary post in the channel over the last twelve months."
+}

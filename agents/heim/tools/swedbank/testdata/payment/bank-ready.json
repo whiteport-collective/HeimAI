@@ -1,0 +1,8 @@
+{"bank": "swedbank", "read_at": "2026-12-16T09:12", "profiles": [
+ {"profile": "Privat", "recipients": [], "scheduled": [{"date": "2026-12-24", "recipient": "Mortgage account", "amount": 6800, "kind": "standing"}],
+  "to_approve": [{"date": "Snarast", "recipient": "Lumen Energi", "amount": 1720}]},
+ {"profile": "Northwind Pottery AB", "recipients": [], "scheduled": [],
+  "to_approve": [
+   {"date": "Snarast", "recipient": "FIBRA AB", "amount": 610, "ocr": "400400000099"},
+   {"date": "Så snart som möjligt", "recipient": "Ringo", "amount": 915},
+   {"date": "Snarast", "recipient": "Lerverket", "amount": 2400, "ocr": ""}]}]}

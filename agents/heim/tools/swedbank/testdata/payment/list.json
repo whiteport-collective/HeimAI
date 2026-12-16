@@ -1,0 +1,4 @@
+{"bank": "swedbank", "payments": [
+ {"profile": "Northwind Pottery AB", "recipient": "Fibra", "plusgiro": "472 31 01-4", "amount": 610, "ocr": "400400000099", "note": "Fibra dec", "date": "Snarast", "thread": "company/tasks/business-economy/broadband-fibra.md"},
+ {"profile": "Privat", "recipient": "Norrby Vatten", "bankgiro": "731-0246", "amount": 1210, "ocr": "707012345674", "note": "Vatten Q4", "thread": "home/tasks/home/water-norrby.md"}
+]}

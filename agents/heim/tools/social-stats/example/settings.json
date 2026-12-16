@@ -1,0 +1,79 @@
+{
+  "about": "Example settings for social-stats, with two invented brands. A client keeps its own copy in communication/channels/social-stats.json: its brands, their accounts, the category rules and the themes (copied from brand/design-system/). Nothing here is a real account.",
+  "timezone": "Europe/Stockholm",
+  "locale": "en-GB",
+  "brands": [
+    {
+      "id": "example-cafe",
+      "name": "Example Café",
+      "categories": "default",
+      "theme": "example-cafe",
+      "accounts": [
+        {"platform": "linkedin", "name": "Example Café (invented)"},
+        {"platform": "facebook", "name": "Example Café (invented)"},
+        {"platform": "instagram", "name": "@example.cafe (invented)"}
+      ]
+    },
+    {
+      "id": "example-youth",
+      "name": "Example Youth Club",
+      "categories": "youth",
+      "theme": "example-youth",
+      "accounts": [
+        {"platform": "instagram", "name": "@example.youth (invented)"},
+        {"platform": "tiktok", "name": "@example_youth (invented)"}
+      ]
+    }
+  ],
+  "categories": {
+    "default": {
+      "about": "A post goes into the first category whose words match the start of its text (160 characters, lower case). Tune until few posts land in Other.",
+      "other": "Other",
+      "hide": ["Greetings", "Other"],
+      "rules": [
+        {"name": "Greetings", "words": "merry christmas|happy easter|happy holidays|have a great weekend|happy new year"},
+        {"name": "Customers and stories", "words": "customer|guest|meet our|story|thank you to"},
+        {"name": "Events", "words": "event|join us|tonight|workshop|festival|tasting"},
+        {"name": "Menu and products", "words": "menu|new on|recipe|coffee|bake|season"},
+        {"name": "In the media", "words": "interview|article|podcast|newspaper|featured in"},
+        {"name": "Jobs and team", "words": "hiring|job|our team|apprentice"}
+      ]
+    },
+    "youth": {
+      "about": "Rules for a youth audience.",
+      "other": "Other",
+      "hide": ["Greetings", "Other"],
+      "rules": [
+        {"name": "Greetings", "words": "merry christmas|happy holidays|happy new year|have a great summer"},
+        {"name": "Competitions", "words": "competition|contest|giveaway|win "},
+        {"name": "Jobs and careers", "words": "summer job|career|job|apprentice"},
+        {"name": "Education", "words": "school|course|study|education"},
+        {"name": "Events", "words": "event|fair|meetup|join us"},
+        {"name": "Tips", "words": "tip|how to|did you know"}
+      ]
+    }
+  },
+  "themes": {
+    "example-cafe": {
+      "name": "Example Café",
+      "source": "invented for the example; a client's theme comes from brand/design-system/tokens.css",
+      "fonts": "",
+      "logo": "logo-example.svg",
+      "light": {
+        "--brand": "#C8743A", "--brand-ink": "#8A4B1F", "--plate": "#3B2A20", "--on-plate": "#FFFFFF",
+        "--surface": "#FAF5F0", "--line": "#EADFD5", "--hi1": "#F6E2D2", "--hi2": "#E9B48C"
+      },
+      "dark": {
+        "--brand": "#E39A63", "--brand-ink": "#F0BE95", "--plate": "#2A1E17", "--on-plate": "#FFFFFF",
+        "--surface": "#211B17", "--line": "#3A2F28", "--hi1": "#4A3020", "--hi2": "#6E4529"
+      }
+    },
+    "example-youth": {
+      "name": "Example Youth Club",
+      "provisional": "The youth club has no colours of its own yet. The theme uses a neutral teal until it has",
+      "light": {"--brand": "#138A85", "--brand-ink": "#0C5F5B", "--plate": "#0C3B3A"},
+      "dark": {"--brand": "#4CC3BD", "--brand-ink": "#86DAD5", "--plate": "#0A2A29"},
+      "css": "h1,h2{text-transform:uppercase;letter-spacing:.02em}"
+    }
+  }
+}

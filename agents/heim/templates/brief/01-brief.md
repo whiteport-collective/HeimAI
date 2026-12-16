@@ -1,7 +1,4 @@
-# Brief: {{project}}
-{{date}} · Draft, Saga with {{person}}
-
-> Anything marked *(draft)* is not confirmed yet. `[needed: …]` is a question nobody has answered.
+# {{project}}
 
 ## Vision
 [needed: why it exists and what change it creates]
@@ -16,7 +13,7 @@
 [needed: only when others decide and buy: who they are and how they differ from the daily users; otherwise remove this section]
 
 ## Target Users
-[needed: two or three behavioural profiles, each with a name: what they try to get done and what stops them]
+[needed: two or three personas, each a heading with an alliterative first name and a gender, such as "Bea Bagare (she)" or "Kalle Kund (he)" with the gender in the brief's language, then what they try to get done and what stops them, as short statements; the client's own words for them are kept in inputs/]
 
 ## Concept
 [needed: what kind of thing it is, in one sentence, and its core structural idea]
@@ -29,3 +26,6 @@
 
 ## Constraints
 [needed: the hard walls: technical, budget, time, regulation]
+
+## Open Questions
+[needed: what the material leaves open, one line each: the question, and who can answer; nothing open is written as a guess in the sections above or as a marker inside a sentence]

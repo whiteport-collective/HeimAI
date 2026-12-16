@@ -1,4 +1,4 @@
-# Content and search: `10-content-language.md` and `21-keyword-analysis.md`
+# Content and search: `20-marketing.md` and `21-keyword-analysis.md`
 
 Read it when voice, languages, content or search come up. Both documents are strategy: what the person envisions and what their users look for. Layouts, page specs and the technical side of search (speed, headers, schema, image sizes) belong to Freya and Mimir.
 
@@ -46,4 +46,4 @@ One page, phone first. "People with a flat tyre want three things fast: can you 
 | The name | "Cykelverkstaden Exempelby" |
 | Knowledge | "hur ofta serva cykeln" (how often to service a bike) |
 
-Local search, structured data and the technical checklist are decided with the platform requirements and carried out in the build; Saga notes in `20-platform-requirements.md` that the site needs them, and leaves how to Freya and Mimir.
+Local search, structured data and the technical checklist are decided with the platform requirements and carried out in the build; Saga notes in the platform requirements in `10-solution.md` that the site needs them, and leaves how to Freya and Mimir.

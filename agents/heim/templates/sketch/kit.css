@@ -1,0 +1,196 @@
+/* The sketch kit: the simple marks a page sketch is drawn in (skills/ux-design/references/sketching.md).
+   Principles, not solutions (Mårten, 2026-12-05): never the design system's components, no colour, no
+   real fonts, grey lines for text the screen does not turn on, real words only where the words are the
+   point. A little more sketched than a wireframe, never tacky: outlines rather than fills, lines with
+   round ends and uneven lengths, no shadows.
+
+   The glass gives this file to every `.sketch` block and sets, on the sketch's <html>:
+     lang="sv|en|…"          the language the viewer picked; the kit shows only that language's words
+     data-theme="light|dark" the theme the viewer picked (without it, the viewer's system theme)
+   and draws the state's marker by setting data-marker="A" on the element with the state's
+   data-object id. The sketch is laid out for the device's viewport, so one sketch answers all six
+   device views: desktop 1920×1080 and 1080×1920, laptop 1280×800, tablet 768×1024 and 1024×768,
+   phone 390×844. */
+
+:root {
+  --sk-bg: #f4f4f2;
+  --sk-paper: #fff;
+  --sk-ink: #222;
+  --sk-soft: #707070;
+  --sk-faint: #b4b4b0;
+  --sk-line: #cfcfcb;
+  --sk-fill: #ebebe8;
+  --sk-stroke: 1.5px;
+  --sk-r: 9px 7px 10px 8px;          /* a radius a hand would draw: a little uneven */
+  --sk-gap: 14px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --sk-bg: #161616; --sk-paper: #1f1f1f; --sk-ink: #e8e8e8; --sk-soft: #a2a2a2;
+    --sk-faint: #5e5e5e; --sk-line: #3a3a3a; --sk-fill: #2a2a2a; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --sk-bg: #161616; --sk-paper: #1f1f1f; --sk-ink: #e8e8e8; --sk-soft: #a2a2a2;
+  --sk-faint: #5e5e5e; --sk-line: #3a3a3a; --sk-fill: #2a2a2a; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: var(--sk-bg); color: var(--sk-ink);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* ---------- languages: only the viewer's is shown. A Heim with another language adds its line. ---------- */
+html[lang="sv"] body [lang]:not([lang="sv"]),
+html[lang="en"] body [lang]:not([lang="en"]),
+html[lang="nb"] body [lang]:not([lang="nb"]),
+html[lang="da"] body [lang]:not([lang="da"]),
+html[lang="fi"] body [lang]:not([lang="fi"]),
+html[lang="de"] body [lang]:not([lang="de"]),
+html[lang="fr"] body [lang]:not([lang="fr"]),
+html[lang="es"] body [lang]:not([lang="es"]) { display: none !important; }
+html:not([lang]) body [lang] + [lang] { display: none !important; }   /* no choice: the first written */
+
+/* ---------- the page and its layout ---------- */
+.sk-page { min-height: 100%; display: flex; flex-direction: column; }
+.sk-app { display: flex; flex: 1; min-height: 0; }                       /* a menu beside the main area */
+.sk-side {
+  width: 220px; flex: none; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px;
+  border-right: var(--sk-stroke) solid var(--sk-line);
+}
+.sk-main { flex: 1; min-width: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: var(--sk-gap); overflow: auto; }
+.sk-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; }
+.sk-row.end { justify-content: flex-end; }
+.sk-row.between { justify-content: space-between; }
+.sk-stack { display: flex; flex-direction: column; gap: var(--sk-gap); padding: 20px 24px; }
+.sk-cols { display: grid; gap: var(--sk-gap); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.sk-wide { aspect-ratio: 16 / 9; }                                       /* a 16:9 area, as a slide */
+.sk-grow { flex: 1; }
+.sk-scroll-x { display: flex; gap: var(--sk-gap); overflow-x: auto; scroll-snap-type: x mandatory; }
+.sk-scroll-x > * { scroll-snap-align: start; flex: none; }
+.sk-swipe {                                   /* columns side by side; on a phone one at a time, swiped */
+  display: grid; gap: var(--sk-gap); grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); align-items: start;
+}
+
+/* What hides by width. The breakpoints follow the six views: a phone under 600, a tablet under 1100. */
+@media (max-width: 1099px) { .sk-side { width: 180px; } .hide-tablet { display: none !important; } }
+@media (max-width: 599px) {
+  .sk-app { flex-direction: column; }
+  .sk-side { width: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: var(--sk-stroke) solid var(--sk-line); padding: 8px 12px; }
+  .sk-main, .sk-stack { padding: 14px 14px; }
+  .sk-swipe { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 0 0 10px; }   /* room for a marker on the first column */
+  .sk-swipe > * { flex: 0 0 86%; scroll-snap-align: start; }
+  .sk-swipe:has(> .sk-focus) > :not(.sk-focus) { display: none; }   /* the column being worked on is the one on screen; its dot says where it lies */
+  .sk-swipe > .sk-focus { flex-basis: 100%; }
+  .sk-wide.grow-phone { aspect-ratio: auto; flex-wrap: wrap; }   /* a slide whose content needs more height than 16:9 on a phone */
+  .hide-phone { display: none !important; }
+}
+@media (min-width: 600px) { .only-phone { display: none !important; } }
+
+/* ---------- the marks ---------- */
+.sk-line {                                    /* a line of text nobody needs to read */
+  display: block; height: 7px; width: 100%; border-radius: 99px; background: var(--sk-fill);
+}
+.sk-line.dark { background: var(--sk-faint); }
+.sk-line.w20 { width: 20%; } .sk-line.w30 { width: 30%; } .sk-line.w40 { width: 40%; }
+.sk-line.w50 { width: 50%; } .sk-line.w60 { width: 60%; } .sk-line.w70 { width: 70%; }
+.sk-line.w80 { width: 80%; } .sk-line.w90 { width: 90%; }
+.sk-lines { display: flex; flex-direction: column; gap: 7px; }
+.sk-lines .sk-line:nth-child(3n+2) { width: 92%; }          /* a paragraph's uneven right edge */
+.sk-lines .sk-line:nth-child(3n) { width: 84%; }
+.sk-lines .sk-line:last-child { width: 55%; }
+
+.sk-h1 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.015em; line-height: 1.15; }
+.sk-h2 { margin: 0; font-size: 18px; font-weight: 650; line-height: 1.25; }
+.sk-label { font-size: 12px; color: var(--sk-soft); }
+.sk-tiny { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; color: var(--sk-soft); }
+@media (max-width: 599px) { .sk-h1 { font-size: 22px; } }
+
+.sk-box {                                     /* a surface: a card, a panel, an area */
+  border: var(--sk-stroke) solid var(--sk-line); border-radius: var(--sk-r);
+  background: var(--sk-paper); padding: 12px;
+}
+.sk-box.dashed { border-style: dashed; border-color: var(--sk-faint); background: transparent; }
+.sk-box.fill { background: var(--sk-fill); border-color: transparent; }
+.sk-note { color: var(--sk-soft); }
+.sk-img {                                     /* a picture: a box with a cross */
+  border: var(--sk-stroke) solid var(--sk-line); border-radius: var(--sk-r); min-height: 80px;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .75px), var(--sk-line) 50%, transparent calc(50% + .75px)),
+    linear-gradient(to bottom right, transparent calc(50% - .75px), var(--sk-line) 50%, transparent calc(50% + .75px));
+}
+.sk-logo { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--sk-ink); }
+.sk-icon { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: var(--sk-stroke) solid var(--sk-soft); flex: none; }
+.sk-avatar { display: inline-block; width: 32px; height: 32px; border-radius: 50%; background: var(--sk-fill); border: var(--sk-stroke) solid var(--sk-line); flex: none; }
+
+.sk-btn {                                     /* an action, with its real words */
+  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+  border: 2px solid var(--sk-ink); border-radius: var(--sk-r); padding: 6px 14px;
+  font-size: 13px; font-weight: 600; color: var(--sk-ink); text-decoration: none; white-space: nowrap; background: transparent;
+}
+.sk-btn.pri { background: var(--sk-ink); color: var(--sk-paper); }
+.sk-btn.ghost { border-color: var(--sk-line); color: var(--sk-soft); font-weight: 500; }
+.sk-input {
+  display: block; height: 36px; border: var(--sk-stroke) solid var(--sk-line); border-radius: var(--sk-r);
+  background: var(--sk-paper); padding: 0 10px; font-size: 12px; color: var(--sk-faint); line-height: 33px;
+}
+.sk-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: var(--sk-r); font-size: 13px; color: var(--sk-soft); }
+.sk-item.on { background: var(--sk-fill); color: var(--sk-ink); font-weight: 600; }
+.sk-tabs { display: flex; gap: 4px; border-bottom: var(--sk-stroke) solid var(--sk-line); overflow-x: auto; scrollbar-width: none; }
+.sk-tabs > * { padding: 6px 12px; font-size: 13px; color: var(--sk-soft); white-space: nowrap; }
+.sk-tabs > .on { color: var(--sk-ink); font-weight: 600; border-bottom: 2px solid var(--sk-ink); margin-bottom: -1.5px; }
+.sk-chip { display: inline-flex; align-items: center; gap: 5px; border: var(--sk-stroke) solid var(--sk-line); border-radius: 99px; padding: 1px 10px; font-size: 11px; color: var(--sk-soft); }
+.sk-dots { display: flex; gap: 6px; justify-content: center; }
+.sk-dots > * { width: 7px; height: 7px; border-radius: 50%; background: var(--sk-line); }
+.sk-dots > .on { background: var(--sk-ink); }
+
+/* A prompt that starts an agent (open-glass 3.23 AC12): one line on what it does, the prompt as text, and a copy symbol
+   beside it that copies only the prompt. Never a button: buttons are for what a person does on their own. */
+.sk-prompt { display: flex; flex-direction: column; gap: 5px; max-width: 380px; }
+.sk-prompt .sk-does { font-size: 12px; color: var(--sk-soft); }
+.sk-prompt .sk-said {
+  display: flex; align-items: flex-start; gap: 10px; border: var(--sk-stroke) solid var(--sk-line); border-radius: var(--sk-r);
+  padding: 7px 8px 7px 11px; font: 12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--sk-ink);
+}
+.sk-prompt .sk-said q { flex: 1; quotes: none; }
+.sk-copy {                                    /* the copy symbol: two squares, one behind the other */
+  position: relative; flex: none; width: 15px; height: 15px; margin: 1px 1px 0 0;
+  border: var(--sk-stroke) solid var(--sk-soft); border-radius: 3px; background: var(--sk-paper);
+}
+.sk-copy::before {
+  content: ""; position: absolute; left: 2px; top: -5px; width: 100%; height: 100%;
+  border: var(--sk-stroke) solid var(--sk-soft); border-radius: 3px; border-left-color: transparent; border-bottom-color: transparent;
+}
+
+.sk-new { outline: 2px dashed var(--sk-soft); outline-offset: 3px; }     /* what just appeared */
+.sk-dim { opacity: .35; }
+.needed { color: var(--sk-soft); font-style: italic; text-decoration: underline dashed; text-underline-offset: 3px; }
+
+/* ---------- the marker: the glass sets data-marker="A" on the state's object ---------- */
+[data-marker] { position: relative; outline: 2px solid var(--sk-ink); outline-offset: 3px; }
+[data-marker]::after {
+  content: attr(data-marker); position: absolute; top: -12px; left: -12px; z-index: 5;
+  width: 20px; height: 20px; border-radius: 50%; background: var(--sk-ink); color: var(--sk-paper);
+  font: 700 11px/20px system-ui, sans-serif; text-align: center; letter-spacing: 0; text-transform: none;
+}
+
+/* ---------- the frames, for drawing a sketch outside the glass (the glass draws its own) ---------- */
+.sk-frame { display: inline-flex; flex-direction: column; background: var(--sk-paper); overflow: hidden; border: var(--sk-stroke) solid var(--sk-line); }
+.sk-frame.window { border-radius: 10px; }
+.sk-frame.window::before {                    /* the browser's bar: three dots and an address */
+  content: ""; height: 30px; flex: none; border-bottom: var(--sk-stroke) solid var(--sk-line);
+  background:
+    radial-gradient(circle 4.5px at 16px 50%, var(--sk-line) 98%, transparent) ,
+    radial-gradient(circle 4.5px at 31px 50%, var(--sk-line) 98%, transparent),
+    radial-gradient(circle 4.5px at 46px 50%, var(--sk-line) 98%, transparent),
+    var(--sk-fill);
+}
+.sk-frame.tablet { border: 12px solid var(--sk-ink); border-radius: 26px; }
+.sk-frame.phone { border: 10px solid var(--sk-ink); border-radius: 34px; }
+.sk-frame.phone::after {                      /* the phone's address bar sits at the bottom */
+  content: ""; height: 34px; flex: none; order: 2; border-top: var(--sk-stroke) solid var(--sk-line); background: var(--sk-fill);
+}
+.sk-frame > iframe { border: 0; display: block; flex: 1; }

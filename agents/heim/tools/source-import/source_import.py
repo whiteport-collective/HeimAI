@@ -2,7 +2,7 @@
 """source-import: take any framework or repo with agents or skills into a Heim.
 
 Decision 24. The recipe (agents/<source>/import.yaml) says what to take, where each part
-lands in the eight layers, how skills are split and what is corrected. This script does it,
+lands in the nine layers, how skills are split and what is corrected. This script does it,
 the same way every time, so the adaptation survives when the source is updated.
 
     python source_import.py scan <git-url-or-path> [--ref <sha|branch>]
@@ -55,21 +55,22 @@ def git(*args: str, cwd: Path | None = None) -> str:
 
 def fetch(source: str, ref: str | None) -> tuple[Path, str]:
     """Return a checkout of the source at ref (default: newest on the default branch) and its sha."""
-    if Path(source).exists():
-        path = Path(source).resolve()
-    else:
-        name = re.sub(r"[^a-z0-9]+", "-", source.lower().split("://")[-1]).strip("-")
-        path = CACHE / name
-        if (path / ".git").exists():
-            git("fetch", "--quiet", "origin", cwd=path)
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            git("clone", "--quiet", source, str(path))
+    local = Path(source)
+    if local.exists() and not (local / ".git").exists():
+        return local.resolve(), "local"        # a plain folder is read as it is
+    # A git source, a URL or a local checkout, is cloned into the cache and checked out there: a local path is the
+    # person's own working checkout, never detached in place (found making Harbourline a Heim, 2026-12-13).
+    key = str(local.resolve()) if local.exists() else source
+    name = re.sub(r"[^a-z0-9]+", "-", key.lower().split("://")[-1]).strip("-")
+    path = CACHE / name
     if (path / ".git").exists():
-        target = ref or git("rev-parse", "origin/HEAD", cwd=path) if not Path(source).exists() else (ref or "HEAD")
-        git("checkout", "--quiet", "--detach", target, cwd=path)
-        return path, git("rev-parse", "HEAD", cwd=path)
-    return path, "local"
+        git("fetch", "--quiet", "origin", cwd=path)
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        git("clone", "--quiet", str(local.resolve()) if local.exists() else source, str(path))
+    target = ref or git("rev-parse", "origin/HEAD", cwd=path)
+    git("checkout", "--quiet", "--detach", target, cwd=path)
+    return path, git("rev-parse", "HEAD", cwd=path)
 
 
 # ---------------------------------------------------------------- markdown helpers

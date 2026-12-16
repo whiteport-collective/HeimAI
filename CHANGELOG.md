@@ -4,6 +4,12 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.2.0
+
+**Every agent and everything they use.** `agents/` now carries all of HeimAI's agents, not only Idun and Saga: Freya (UX design), Mimir (implementation), Viska (photo, film and social media), and the ravens Hugin and Munin, who read and answer on the social media on the person's approval. With them come 50 skills, 86 tools and 37 workers (narrow agents any agent can order, each with its own order form and model, such as the Story Selector, the Resolve Editor and the Deep Reviewer), the templates and guardrails they use, the BMad skills Mimir builds with (`agents/bmad/`) and the design taste skills (`agents/taste/`). A Heim takes what it wakes with heim-sync, as before; see [Get and update your agents](docs/set-up/get-and-update-your-agents.md).
+
+Every example uses fictional names. Known gap: heim-install's welcome reads its words from the glass's install pages, which are not in this repo yet, so one of its tests fails here.
+
 ### The agents 0.1.0
 
 **A new Heim starts with Idun and Saga.** The new part `agents/` holds HeimAI's own agents, kept by source and then by layer, in `agents/heim/`. This first release carries what a new Heim needs to get going: Idun, who gets you started and builds new agents with you, and Saga, who writes the brief and the impact map. With them come seven skills (`onboarding`, `manage-capabilities`, `brief`, `impact-map`, `project-setup`, `handover`, `soul-files`), the tools, templates and guardrails they use, and their dependencies. The template, heimai-template, carries them already woken. See [Get and update your agents](docs/set-up/get-and-update-your-agents.md).

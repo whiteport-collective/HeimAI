@@ -1,0 +1,34 @@
+{
+  "script": "film.yaml",
+  "passages": [
+    {"beat": "b01", "recording": "2026-09-12-orchard", "stem": "P1000101", "from": 36.0, "to": 39.2,
+     "words": "Honestly, five years ago we nearly closed the orchard.",
+     "why": "the hook in her own words, said plainly; the only take of it"},
+    {"beat": "b02", "recording": "2026-09-12-orchard", "stem": "P1000101", "from": 11.5, "to": 16.1,
+     "words": "we sold the apples to a juice factory for almost nothing.",
+     "why": "the problem; 'Before that' left out, since heard after the hook it would point to the near-closure"},
+    {"beat": "b03", "recording": "2026-09-12-orchard", "stem": "P1000101", "from": 6.0, "to": 9.9,
+     "words": "three years ago we started pressing our own cider.",
+     "why": "the turn: when they began pressing; 'So, um,' left out"},
+    {"beat": "b03", "recording": "2026-09-12-orchard", "stem": "P1000101", "from": 17.0, "to": 20.9,
+     "words": "but the cider changed everything.",
+     "why": "the gain as she says it herself; the farm-shop take's 'the cider changed everything' is what people tell her, and she doubts it there, so it is not used"},
+    {"beat": "b04", "recording": "2026-09-12-orchard", "stem": "P1000102", "from": 7.0, "to": 9.8,
+     "words": "The first batch sold out, before Christmas.",
+     "why": "the proof as far as it was said; 'um,' left out"},
+    {"beat": "b05", "recording": "2026-09-12-orchard", "stem": "P1000102", "from": 18.0, "to": 22.6,
+     "words": "Come and pick with us, it is the best day of the year.",
+     "why": "the call, her invitation; the date is on screen"}
+  ],
+  "reorderings": [
+    {"passage": 2, "why": "the juice factory was said before the hook in the interview; the story needs the near-closure first"},
+    {"passage": 3, "why": "the start of the cider was said first in the interview, heard here after the problem"},
+    {"passage": 4, "why": "said before the hook in the interview; it follows the start of the cider"}
+  ],
+  "uncovered": [
+    "b04: 'in a week' is never said about the first batch; she says it sold out before Christmas"
+  ],
+  "notes": [
+    "b03: in the farm shop the next day (P1000103) she says people keep telling her the cider changed everything and that she is not sure it did; the person should know before the claim goes out"
+  ]
+}

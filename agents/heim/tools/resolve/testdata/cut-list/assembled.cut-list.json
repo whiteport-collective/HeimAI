@@ -1,0 +1,18 @@
+{
+  "timeline": "cidery-film-rough-1",
+  "script": "film.yaml",
+  "pieces": [
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 35.9, "out": 39.4,
+     "says": "Honestly, five years ago we nearly closed the orchard.", "beat": "b01"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 6.5, "out": 10.1,
+     "says": "three years ago we started pressing our own cider.", "beat": "b03"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000102", "in": 6.9, "out": 8.77,
+     "says": "The first batch sold out", "beat": "b04"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 24.9, "out": 26.0,
+     "says": "in a week", "beat": "b04"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 37.4, "out": 39.4,
+     "says": "we nearly closed the orchard.", "beat": "b05"}
+  ],
+  "reorderings": [],
+  "uncovered": []
+}

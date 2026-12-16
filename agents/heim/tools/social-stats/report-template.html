@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="__LANG__">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- The template for the social media reports. report.py fills it with the theme (the client's settings), the data (agg.json)
+     and the texts (texts.json). Do not change numbers or texts here: they belong to each report's texts.json.
+     The colours below are neutral defaults; the brand's theme overrides them. -->
+__FONTS__
+<style>
+/* Layout: one long report in one column, heading and short text on top, charts in a grid that becomes one column on a phone. Square corners, plates, plenty of air. */
+:root{
+  --bg:#FFFFFF; --ink:#1F2328; --muted:#5B6168; --surface:#F4F5F7; --line:#DDE1E6; --mid:#ECEEF1;
+  --brand:#3D5A80; --brand-ink:#2C4463; --plate:#2C3E50; --on-plate:#FFFFFF;
+  --good:#2E7D32; --warn:#A15C00; --bad:#B3261E;
+  --hi1:#DCE6F2; --hi2:#A9C1E0; --lo1:#F6DCD8; --lo2:#EBB0A8;
+  --ch-li:#2F6FA8; --ch-fb:#4A5FC1; --ch-ig:#C2417A; --ch-tt:#1F2328;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --f-head:var(--f-body); --f-serif:Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  color-scheme:dark; --bg:#141619; --ink:#ECEEF1; --muted:#A3A9B0; --surface:#1D2024; --line:#33383E; --mid:#262A2F;
+  --brand:#8FB0D9; --brand-ink:#A9C1E0; --plate:#22303D; --on-plate:#FFFFFF;
+  --good:#7FC783; --warn:#F0A64A; --bad:#FF8A80;
+  --hi1:#24364D; --hi2:#33507A; --lo1:#4A2622; --lo2:#6E352F;
+  --ch-li:#6FA8DC; --ch-fb:#8C9EEB; --ch-ig:#EB7BAA; --ch-tt:#ECEEF1;
+}}
+:root[data-theme="dark"]{
+  color-scheme:dark; --bg:#141619; --ink:#ECEEF1; --muted:#A3A9B0; --surface:#1D2024; --line:#33383E; --mid:#262A2F;
+  --brand:#8FB0D9; --brand-ink:#A9C1E0; --plate:#22303D; --on-plate:#FFFFFF;
+  --good:#7FC783; --warn:#F0A64A; --bad:#FF8A80;
+  --hi1:#24364D; --hi2:#33507A; --lo1:#4A2622; --lo2:#6E352F;
+  --ch-li:#6FA8DC; --ch-fb:#8C9EEB; --ch-ig:#EB7BAA; --ch-tt:#ECEEF1;
+}
+/* The brand's theme, from the client's settings */
+__THEME__
+:root{--step--1:0.84rem; --step-0:1rem; --step-1:1.2rem; --step-2:1.55rem; --step-3:2.1rem; --step-4:2.9rem}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:var(--step-0);line-height:1.6;margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;margin:0;line-height:1.2}
+h1{font-weight:800;font-size:clamp(1.9rem,4.6vw,var(--step-4));letter-spacing:-0.01em}
+h2{font-weight:800;font-size:var(--step-3)}
+h3{font-weight:700;font-size:var(--step-1)}
+p{margin:0;max-width:68ch}
+.eyebrow{font-size:var(--step--1);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand-ink)}
+.muted{color:var(--muted)}
+.small{font-size:var(--step--1)}
+.num{font-variant-numeric:tabular-nums}
+
+/* Head: a plate with a white heading and a brand-coloured line */
+header.plate{background:var(--plate);color:var(--on-plate);border-bottom:8px solid var(--brand)}
+header.plate .wrap{padding-block:56px 44px;display:grid;gap:18px}
+header.plate .eyebrow{color:var(--on-plate);opacity:.85}
+header.plate .lede{font-family:var(--f-serif);font-size:var(--step-1);max-width:60ch}
+header.plate .meta{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:var(--step--1);opacity:.9}
+header.plate .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+header.plate .logo{height:34px;width:auto;flex:none}
+header.plate .logo svg,header.plate .logo img{height:34px;width:auto;display:block}
+.prelim{font-size:var(--step--1);border:1.5px dashed currentColor;padding:6px 10px;opacity:.9}
+
+section{padding-block:56px;border-bottom:1px solid var(--line)}
+section .wrap{display:grid;gap:28px}
+.intro{display:grid;gap:12px}
+.lede-s{font-family:var(--f-serif);font-size:var(--step-1);color:var(--ink);max-width:62ch}
+
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.gridc{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:20px}
+@media (max-width:820px){.grid2,.gridc{grid-template-columns:minmax(0,1fr)}}
+
+.panel{background:var(--surface);padding:20px;display:grid;gap:12px;min-width:0;align-content:start}
+.chhead{display:flex;align-items:center;gap:10px}
+.sw{width:12px;height:12px;flex:none}
+.chname{font-weight:800;font-size:var(--step-1)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.kpi .v{font-weight:800;font-size:var(--step-2);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpi .l{font-size:var(--step--1);color:var(--muted)}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:var(--step--1);font-weight:700;padding:3px 10px;border:1.5px solid currentColor;white-space:nowrap;justify-self:start}
+.pill.good{color:var(--good)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+.pill::before{content:"";width:8px;height:8px;background:currentColor}
+.pill.bad::before{transform:rotate(45deg)}
+
+.takeaways{display:grid;gap:14px;padding:0;margin:0;list-style:none}
+.takeaways li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;align-items:start}
+.takeaways .n{font-weight:800;color:var(--brand-ink);font-size:var(--step-1);line-height:1.3}
+
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:var(--step--1);font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-weight:700;color:var(--muted);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid var(--ink)}
+table.heat td.c{text-align:center;min-width:62px;font-weight:600}
+table.heat th.grp{text-align:center;text-transform:none;letter-spacing:0;font-size:var(--step--1);color:var(--ink)}
+table.heat td.cat{font-weight:700;min-width:190px}
+.h2c{background:var(--hi2)} .h1c{background:var(--hi1)} .mc{background:var(--mid)} .l1c{background:var(--lo1)} .l2c{background:var(--lo2)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--step--1);color:var(--muted);align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:18px;height:12px}
+
+.chart{width:100%;max-width:440px;height:auto;display:block;overflow:visible}
+.chart text{fill:var(--muted);font-family:var(--f-body);font-size:11px}
+.chart .lab{fill:var(--ink);font-size:12px}
+.chart .val{fill:var(--ink);font-size:11px;font-weight:700}
+.chart .ref{stroke:var(--ink);stroke-width:1;stroke-dasharray:3 3;opacity:.55}
+.chart .grid{stroke:var(--line);stroke-width:1}
+.chart rect.hit{fill:transparent}
+.chart g.mark:hover rect.bar{opacity:.8}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{border-top:4px solid var(--brand);background:var(--surface);padding:18px;display:grid;gap:8px;align-content:start}
+.card h3{font-size:var(--step-0);font-weight:800}
+.card .ex{font-family:var(--f-serif);font-style:italic;font-size:var(--step--1);color:var(--muted)}
+.card.warnc{border-top-color:var(--warn)}
+
+.dodont{display:grid;gap:10px}
+.dodont h4{margin:0;font-size:var(--step--1);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.dodont ul{margin:0;padding-left:18px;display:grid;gap:6px}
+
+.gcard{background:var(--surface);border-top:4px solid var(--brand);padding:20px;display:grid;gap:14px;align-content:start}
+.gcard .no{font-size:var(--step--1);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-ink)}
+.gcard h3{font-size:var(--step-1);font-weight:800;margin-top:-6px}
+.gcard .m{font-size:var(--step--1);color:var(--muted)}
+.gvals{display:grid;gap:6px}
+.gval{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.gval .ch{min-width:78px;font-size:var(--step--1);font-weight:700}
+.gval .from{color:var(--muted)}
+.gval .to{font-weight:800;font-size:var(--step-2);line-height:1.1}
+.gval.one .to{font-size:var(--step-3)}
+.gcard .txt{font-size:var(--step--1);display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.followup{background:var(--surface);padding:20px;display:grid;gap:8px}
+.followup h3{font-size:var(--step-0);font-weight:800}
+.north{background:var(--plate);color:var(--on-plate);padding:28px;display:grid;gap:10px}
+.north .q{font-family:var(--f-serif);font-size:var(--step-2);line-height:1.35;max-width:46ch}
+
+.goals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.goals{grid-template-columns:minmax(0,1fr)}}
+.goal{background:var(--surface);border-top:4px solid var(--brand);padding:18px;display:grid;gap:10px;align-content:start}
+.goal .no{font-size:var(--step--1);font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--brand-ink)}
+.goal h3{font-size:var(--step-1);font-weight:800;margin-top:-4px}
+.goal .m{font-size:var(--step--1);color:var(--muted)}
+.goal .now{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.goal .now .v{font-weight:800;font-size:var(--step-3);line-height:1}
+.goal .now .t{color:var(--muted);font-size:var(--step--1)}
+.goal .now .v.sm{font-size:var(--step-2)}
+.grow{display:grid;gap:6px;border-top:1px solid var(--line);padding-top:10px}
+div.bar{height:10px;background:var(--mid);position:relative}  /* div only: the charts' rect.bar keeps its own height */
+div.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--plate)}
+div.bar.done i{background:var(--good)}
+.goal .c{font-size:var(--step--1);border-top:1px solid var(--line);padding-top:10px}
+.toplist{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.toplist li{display:grid;gap:3px;border-left:4px solid var(--line);padding-left:10px}
+.toplist li.eng{border-left-style:dashed}
+.toplist .t{font-size:var(--step--1)}
+.toplist .s{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;line-height:1.4;padding:8px 10px;max-width:260px;z-index:20;opacity:0;transition:opacity .1s}
+.tip.on{opacity:1}
+footer{padding-block:40px 64px}
+footer .wrap{display:grid;gap:10px}
+a{color:var(--brand-ink)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  @page{size:A4;margin:12mm 12mm}
+  html{zoom:.78}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .tip{display:none!important}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .gridc{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important}
+  section{padding-block:28px}
+  .scroll{overflow:visible}
+  .panel,.card,.gcard,.goal,.followup,.north,.intro,table,svg,.legend{break-inside:avoid}
+  h2,h3,.eyebrow{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header class="plate"><div class="wrap" id="head"></div></header>
+<main id="main"></main>
+<footer><div class="wrap small muted" id="foot"></div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+/* The data (agg.json) and the texts (texts.json) are put in by report.py. The template does not change per report. */
+const D = __DATA__;
+const T = __TEXTS__;
+const LOGO = __LOGO__;
+const CH = D.channels;
+const LOC = T.locale || D.locale || "en-GB";
+/* Every fixed word in the report. A report in another language overrides them with "labels" in texts.json. */
+const L = Object.assign({
+  followers:"followers", new_followers:"new followers in the period", posts:"posts in the period",
+  views_per_post:"views per post, median", comments_per_post:"comments per post, average",
+  views:"views", posts_word:"posts", new_followers_word:"new followers", views_per_month:"Views per month on",
+  no_goals:"No goals are set for this brand.", goal:"Goal", in_month:"this month", year_to_date:"so far this year",
+  target:"target", start:"start", no_value:"no value", of_target:"% of the target", not_read:"Not read yet",
+  reached:"The goal is reached", baseline:"baseline", estimated:"* Estimated: the last reading plus new followers since. ",
+  proposed:"The goals are proposals and not decided yet. ",
+  category:"Category", share:"Share", reach:"Reach", engagement:"Engagement",
+  under:"under", over:"over", legend_note:"100 = an ordinary post in the channel (the median)",
+  hidden_note:(h,n,p)=>`<i>Greetings and posts that fit no category are left out: ${h} of ${n} posts (${p} %).</i>`,
+  how_to_read:"<b>How to read the table.</b> <i>Share</i> is how much of the channel's posts belong to the category. <i>Reach</i> is the views of a typical post in the category, and <i>Engagement</i> is reactions, comments and shares per view. Both are an index where 100 is the channel's median. An index of 140 means 40 % more than an ordinary post in the same channel, which makes the channels comparable although they measure differently.",
+  reach_by_format:"Reach by format (index)", reach_by_weekday:"Reach by weekday", weekend_left_out:"Saturday and Sunday are left out.",
+  posts_per_week:"Posts per week", per_week:"a week", weeks_with:"weeks with",
+  freq_note:"The reach of a typical post, split by how many posts the channel had that week.", recommendations:"Recommendations",
+  top_note:"The three posts that reached furthest, and the two of the rest that engaged most (dashed).",
+  chosen_for_engagement:"chosen for engagement", no_posts:"No posts in the period.",
+  who:"Who", more:"Do more", less:"Do less", north_star:"North star, proposal", proposal:"proposal",
+  why:"Why", how:"How we get there", about_sources:"About the data", median:"median"
+}, T.labels || {});
+const COL = {LinkedIn:"var(--ch-li)",Facebook:"var(--ch-fb)",Instagram:"var(--ch-ig)",TikTok:"var(--ch-tt)"};
+const monthName = (m, style="short") => new Date(Date.UTC(+m.slice(0,4), +m.slice(5,7)-1, 1)).toLocaleString(LOC,{month:style,timeZone:"UTC"});
+const dayName = i => { const s = new Date(Date.UTC(2024,0,1+i)).toLocaleString(LOC,{weekday:"long",timeZone:"UTC"}); return s[0].toUpperCase()+s.slice(1); };
+const fmtN = n => n==null ? "-" : Math.round(n).toLocaleString(LOC);
+const fmtD = (n,d=1) => n==null ? "-" : Number(n).toLocaleString(LOC,{maximumFractionDigits:d});
+const esc = s => String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const $ = id => document.getElementById(id);
+const sw = ch => `<span class="sw" style="background:${COL[ch]}"></span>`;
+const chhead = ch => `<div class="chhead">${sw(ch)}<span class="chname">${ch}</span></div>`;
+const grid = (items) => `<div class="gridc" style="--n:${Math.min(3,items.length)}">${items.join("")}</div>`;
+const mlabel = m => monthName(m)+" "+m.slice(0,4);
+
+/* The head */
+$("head").innerHTML = `<div class="top"><div class="eyebrow">${T.eyebrow||""}</div>${LOGO?`<div class="logo" aria-hidden="true">${LOGO}</div>`:""}</div>
+  <h1>${T.title}</h1>${T.lede?`<p class="lede">${T.lede}</p>`:""}
+  ${T.meta?`<div class="meta">${T.meta.map(m=>`<span>${m}</span>`).join("")}</div>`:""}
+  ${T.provisional?`<p class="prelim">${T.provisional}</p>`:""}`;
+document.title = T.tab || T.title.replace(/<[^>]+>/g,"");
+
+/* Shared charts */
+function monthChart(ch, until){
+  const n = until ? D.monthly.months.filter(m=>m<=until).length : D.monthly.months.length;
+  const v = D.monthly.views[ch].slice(0,n), p = D.monthly.posts[ch].slice(0,n), f = D.monthly.follows[ch].slice(0,n), ms = D.monthly.months.slice(0,n);
+  const W=300,H=120,pad=18,bw=(W-4)/v.length, max=Math.max(1,...v);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H+pad}" role="img" aria-label="${L.views_per_month} ${ch}">`;
+  s+=`<line class="grid" x1="0" x2="${W}" y1="${H}" y2="${H}"/>`;
+  v.forEach((x,i)=>{const h=Math.max(2,x/max*(H-14)), X=2+i*bw;
+    s+=`<g class="mark" tabindex="0" data-tip="${mlabel(ms[i])}: ${fmtN(x)} ${L.views} · ${p[i]} ${L.posts_word} · ${f[i]} ${L.new_followers_word}"><rect class="hit" x="${X}" y="0" width="${bw}" height="${H}"/><rect class="bar" x="${X+2}" y="${H-h}" width="${Math.max(1,bw-4)}" height="${h}" style="fill:${COL[ch]}"/>${v.length<=14?`<text x="${X+bw/2}" y="${H+13}" text-anchor="middle">${monthName(ms[i],"narrow")}</text>`:""}</g>`;});
+  const im=v.indexOf(max);
+  s+=`<text class="val" x="${Math.min(W-4,Math.max(4,2+im*bw+bw/2))}" y="9" text-anchor="middle">${max>=1000?fmtN(max/1000)+"k":fmtN(max)}</text></svg>`;
+  return s;
+}
+function idxBars(rows, ch, opts={}){
+  const W=340, LW=opts.labelW||104, rh=26, H=rows.length*rh+22, max=Math.max(150,...rows.map(r=>r.v||0))*1.08;
+  const x = v => LW + ((v||0)/max)*(W-LW-34);
+  let s=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opts.aria||"")}">`;
+  s+=`<line class="ref" x1="${x(100)}" x2="${x(100)}" y1="14" y2="${H}"/><text x="${x(100)}" y="10" text-anchor="middle">${L.median} 100</text>`;
+  rows.forEach((r,i)=>{const y=18+i*rh, w=Math.max(2,x(r.v)-LW);
+    s+=`<g class="mark" tabindex="0" data-tip="${esc(r.tip||"")}"><rect class="hit" x="0" y="${y}" width="${W}" height="${rh}"/>
+    <text class="lab" x="${LW-8}" y="${y+15}" text-anchor="end">${esc(r.label)}</text>
+    <rect class="bar" x="${LW}" y="${y+5}" width="${w}" height="14" style="fill:${COL[ch]}"/>
+    <text class="val" x="${LW+w+5}" y="${y+16}">${r.v??"-"}</text></g>`;});
+  return s+`</svg>`;
+}
+function panel(ch, title, inner, note){return `<div class="panel">${chhead(ch)}${title?`<span class="small muted">${title}</span>`:""}${inner}${note?`<p class="small muted">${note}</p>`:""}</div>`;}
+const cls = v => v==null?"":v>120?"h2c":v>105?"h1c":v>=95?"mc":v>=85?"l1c":"l2c";
+const intro = (s,n) => `<div class="intro"><div class="eyebrow">${n} · ${s.label}</div><h2>${s.heading}</h2>${s.lede?`<p class="lede-s">${s.lede}</p>`:""}</div>`;
+const p = (t,c="small muted") => t?`<p class="${c}">${t}</p>`:"";
+const pctText = pc => pc==null ? L.not_read : pc>=100 ? L.reached : pc+" "+L.of_target;
+
+/* The sections, in the order the texts give */
+const R = {
+ status(s){
+  const k = ch => {const x=D.kpi[ch], o=(s.kpi||{})[ch]||{}, st=(s.status||{})[ch];
+   const tiles=[
+    [o.f ?? (x.followers!=null?fmtN(x.followers):null), o.fl || (x.followers_month?`${L.followers}, ${mlabel(x.followers_month)}`:L.followers)],
+    [o.nf ?? (x.new_follows!=null?"+"+fmtN(x.new_follows):null), L.new_followers],
+    [o.p ?? fmtN(x.posts), L.posts],
+    [o.mv ?? fmtN(x.med_views), L.views_per_post],
+    [o.cm ?? fmtD(x.comments_per_post,2), L.comments_per_post]].filter(t=>t[0]!=null);
+   return `<div class="panel">${chhead(ch)}${st?`<span class="pill ${st[0]}">${st[1]}</span>`:""}
+    <div class="kpis">${tiles.map(t=>`<div class="kpi"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("")}</div>
+    ${D.monthly.months.length>1?monthChart(ch, s.chart_until):""}</div>`};
+  return p(s.explainer,"small") + grid(CH.map(k)) + p(s.note);
+ },
+ goals(s){
+  if(!D.goals) return p(L.no_goals);
+  const G = D.goals.list;
+  const bar = pc => `<div class="bar${pc!=null&&pc>=100?" done":""}" role="img" aria-label="${pc==null?L.no_value:pc+" "+L.of_target}"><i style="width:${Math.max(0,Math.min(100,pc||0))}%"></i></div>`;
+  const card = g => {
+   const pc=g.percent, c=(s.comments||{})[g.id];
+   const unit = g.accumulate ? L.year_to_date : g.per==="month" ? L.in_month : "";
+   const ms = g.values.filter(x=>x.v!=null);
+   const spark = ms.length>1 ? `<p class="small muted">${ms.map(x=>`${monthName(x.m)} ${fmtN(x.v)}${x.est?"*":""}`).join(" · ")}</p>`:"";
+   return `<div class="goal"><div class="no">${L.goal} ${esc(g.id)}</div><h3>${esc(g.title)}</h3><div class="m">${esc(g.measure)}</div>
+    <div class="now"><span class="v">${g.now==null?"-":fmtN(g.now)}${g.now_estimated?"*":""}</span><span class="t">${unit} · ${L.target} ${fmtN(g.target)}${g.start_value!=null&&g.per!=="month"?` · ${L.start} ${fmtN(g.start_value)}`:""}</span></div>
+    ${bar(pc)}<div class="small"><b>${pctText(pc)}</b>${g.baseline?` · ${L.baseline}: ${esc(g.baseline)}`:""}</div>
+    ${spark}${c?`<div class="c">${c}</div>`:""}</div>`};
+  const row = g => `<div class="grow"><div class="small"><b>${esc(g.row||g.title)}</b></div>
+    <div class="now"><span class="v sm">${g.now==null?"-":fmtN(g.now)}${g.now_estimated?"*":""}</span><span class="t">${L.target} ${fmtN(g.target)}${g.start_value!=null?` · ${L.baseline}: ${esc(g.baseline||fmtN(g.start_value))}`:""}</span></div>
+    ${bar(g.percent)}<div class="small muted">${pctText(g.percent)}</div></div>`;
+  const groups=[]; G.forEach(g=>{const k=g.group||g.id, last=groups[groups.length-1]; if(last&&last.k===k) last.list.push(g); else groups.push({k,list:[g]});});
+  const gcard = gr => { if(gr.list.length===1 && !gr.list[0].group) return card(gr.list[0]); const c=(s.comments||{})[gr.k];
+   return `<div class="goal"><div class="no">${L.goal} ${esc(gr.k)}</div><h3>${esc(gr.list[0].group_title||"")}</h3>${gr.list.map(row).join("")}${c?`<div class="c">${c}</div>`:""}</div>`};
+  return `<div class="goals">${groups.map(gcard).join("")}</div>`
+   + p((G.some(g=>g.now_estimated)?L.estimated:"") + (D.goals.status==="proposed"?L.proposed:"") + (s.note||""));
+ },
+ categories(s){
+  const cats = D.cats.filter(c=>!c.hidden).slice(0, s.count||8);
+  let t = `<thead><tr><th rowspan="2">${L.category}</th>${CH.map(ch=>`<th class="grp" colspan="3"><span class="sw" style="display:inline-block;vertical-align:middle;margin-right:6px;background:${COL[ch]}"></span>${ch}</th>`).join("")}</tr>
+   <tr>${CH.map(()=>`<th>${L.share}</th><th>${L.reach}</th><th>${L.engagement}</th>`).join("")}</tr></thead><tbody>`;
+  cats.forEach(c=>{ t+=`<tr><td class="cat">${esc(c.cat)}</td>`+CH.map(ch=>{const x=c[ch];
+   return `<td class="c">${x.n?x.share+" %":"-"}</td><td class="c ${cls(x.vi)}" title="${x.n} ${L.posts_word}, ${L.median} ${fmtN(x.views)} ${L.views}">${x.vi??"-"}</td><td class="c ${cls(x.ei)}">${x.ei??"-"}</td>`}).join("")+`</tr>`;});
+  const legend = `<div class="legend" aria-hidden="true"><span><i class="l2c"></i>${L.under} 85</span><span><i class="l1c"></i>85-94</span><span><i class="mc"></i>95-105</span><span><i class="h1c"></i>106-120</span><span><i class="h2c"></i>${L.over} 120</span><span>· ${L.legend_note}</span></div>`;
+  const cards = (s.cards||[]).map(c=>`<div class="card${c[3]?" warnc":""}"><h3>${c[0]}</h3><p class="small">${c[1]}</p>${c[2]?`<p class="ex">${c[2]}</p>`:""}</div>`).join("");
+  return legend + `<div class="scroll"><table class="heat">${t}</tbody></table></div>`
+   + p(s.note || L.hidden_note(D.cats_hidden_n, D.posts_n, Math.round(D.cats_hidden_n/Math.max(1,D.posts_n)*100)))
+   + p(s.how_to_read ?? L.how_to_read)
+   + (cards?`<div class="cards">${cards}</div>`:"");
+ },
+ format(s){
+  return grid(CH.map(ch=>panel(ch,L.reach_by_format,idxBars(D.fmt[ch].filter(x=>x.n>=(s.min||3)).map(x=>({label:(s.format_labels||{})[x.fmt]||x.fmt,v:x.vi,tip:`${x.fmt}: ${x.n} ${L.posts_word}, ${L.median} ${fmtN(x.views)} ${L.views}, ${L.engagement.toLowerCase()} ${x.ei}`})),ch,{aria:`${L.reach_by_format}, ${ch}`}),(s.notes||{})[ch])));
+ },
+ timing(s){
+  const days=s.weekends?7:5;
+  const wd = grid(CH.map(ch=>panel(ch,"",idxBars([...Array(days).keys()].map(i=>{const d=dayName(i), x=D.wd[ch][String(i+1)];return {label:d,v:x.vi,tip:`${d}: ${x.n} ${L.posts_word}, ${L.reach.toLowerCase()} ${x.vi}, ${L.engagement.toLowerCase()} ${x.ei}`}}),ch,{aria:`${L.reach_by_weekday}, ${ch}`}))));
+  const fr = CH.map(ch=>`<div class="chhead" style="margin-top:6px">${sw(ch)}<b>${ch}</b></div>`+idxBars(["1-4","5-7","8+"].filter(b=>D.freq[ch][b]).map(b=>{const x=D.freq[ch][b];return {label:b+" "+L.per_week,v:x.vi,tip:`${x.weeks} ${L.weeks_with} ${b} ${L.posts_word}, ${L.reach.toLowerCase()} ${x.vi}`}}),ch,{aria:`${L.posts_per_week}, ${ch}`,labelW:96})).join("");
+  const rec = (s.recommendations||[]).map((r,i)=>`<li><span class="n">${i+1}</span><span><b>${r[0]}</b> ${r[1]}</span></li>`).join("");
+  return `<h3>${L.reach_by_weekday}</h3>` + wd + p(s.note_weekday ?? (days===5?L.weekend_left_out:""))
+   + `<div class="grid2"><div class="panel"><h3>${L.posts_per_week}</h3><div>${fr}</div>${p(s.note_frequency || L.freq_note)}</div>`
+   + (rec?`<div class="panel"><h3>${L.recommendations}</h3><ul class="takeaways">${rec}</ul></div>`:"") + `</div>`;
+ },
+ top(s){
+  return grid(CH.map(ch=>`<div class="panel">${chhead(ch)}<ol class="toplist">${D.top[ch].map(q=>`<li class="${q.why==="engagement"?"eng":""}"><span class="t">${esc(q.t)}</span><span class="s">${q.date} · ${fmtN(q.views)} ${L.views} · ${L.reach.toLowerCase()} ${q.vi} · ${L.engagement.toLowerCase()} ${q.ei??"-"} · ${esc(q.fmt)} · ${esc(q.cat)}${q.why==="engagement"?" · "+L.chosen_for_engagement:""}</span></li>`).join("")||`<li>${L.no_posts}</li>`}</ol>${p((s.comments||{})[ch])}</div>`))
+   + p(s.note ?? L.top_note);
+ },
+ channels(s){
+  return grid(CH.map(ch=>{const k=(s.channels||{})[ch]||{};return `<div class="panel">${chhead(ch)}${k.who?`<p class="small"><b>${L.who}:</b> ${k.who}</p>`:""}
+   <div class="dodont">${k.more?`<h4>${L.more}</h4><ul>${k.more.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}${k.less?`<h4>${L.less}</h4><ul>${k.less.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div></div>`}));
+ },
+ goal_proposals(s){
+  const gc = (g,i)=>`<div class="gcard"><div class="no">${L.goal} ${i+1}</div><h3>${g.t}</h3><div class="m">${g.m}, ${s.from_year||""} → ${L.proposal} ${s.to_year||""}</div>
+   <div class="gvals">${g.v.map(r=>`<div class="gval${r[0]?"":" one"}">${r[0]?`<span class="ch">${r[0]}</span>`:""}<span class="from">${r[1]} →</span><span class="to">${r[2]}</span></div>`).join("")}</div>
+   <div class="txt"><p><b>${L.why}:</b> ${g.why}</p><p><b>${L.how}:</b> ${g.how}</p></div></div>`;
+  return (s.north_star?`<div class="north"><div class="eyebrow" style="color:var(--on-plate);opacity:.85">${L.north_star}</div><p class="q">${s.north_star}</p></div>`:"")
+   + `<div class="grid2">${(s.goals||[]).map(gc).join("")}</div>`
+   + `<div class="grid2">${(s.boxes||[]).map(r=>`<div class="followup"><h3>${r[0]}</h3><p class="small">${r[1]}</p></div>`).join("")}</div>` + p(s.note);
+ },
+ cards(s){ return `<div class="cards">${s.cards.map(c=>`<div class="card"><h3>${c[0]}</h3><p class="small">${c[1]}</p></div>`).join("")}</div>`; }
+};
+$("main").innerHTML = T.sections.map((s,i)=>`<section id="${s.id||s.type}"${s.new_page?` style="break-before:page"`:""}><div class="wrap">${intro(s,i+1)}${R[s.type]?R[s.type](s):p("Unknown section type: "+esc(s.type))}</div></section>`).join("");
+$("foot").innerHTML = `<h3 style="color:var(--ink)">${L.about_sources}</h3><p>${T.sources||""}</p>`;
+
+/* Tooltip */
+const tip=$("tip");
+function show(e,el){tip.textContent=el.getAttribute("data-tip");tip.classList.add("on");const r=e.clientX!=null?{x:e.clientX,y:e.clientY}:(()=>{const b=el.getBoundingClientRect();return {x:b.left+b.width/2,y:b.top}})();
+  const w=tip.offsetWidth;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.x+12))+"px";tip.style.top=Math.max(8,r.y-tip.offsetHeight-10)+"px";}
+document.querySelectorAll("[data-tip]").forEach(el=>{
+  el.addEventListener("mousemove",e=>show(e,el));el.addEventListener("mouseleave",()=>tip.classList.remove("on"));
+  el.addEventListener("focus",e=>show({},el));el.addEventListener("blur",()=>tip.classList.remove("on"));});
+</script>
+</body>
+</html>

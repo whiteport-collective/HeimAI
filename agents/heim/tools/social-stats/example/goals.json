@@ -1,0 +1,16 @@
+{
+  "about": "Example goals for a brand that follows goals up. A client keeps its own in projects/<project>/follow-up/goals.json. status is proposed until the client has decided them, then decided. type: category (posts in the categories, the same post in several channels counted once), views (views per month on one platform, from the day series), followers (from readings.json, estimated from new followers when a month is not read), manual (read by hand into readings.json under the goal's id). per: month (the month's value against the target), or year (from start_value towards the target). accumulate: true adds the months of the year.",
+  "status": "proposed",
+  "year": 2026,
+  "readings": {},
+  "goals": [
+    {"id": "1", "title": "Tell customers' stories", "measure": "Posts about customers and their stories per month, counted once across channels",
+     "type": "category", "categories": ["Customers and stories"], "per": "month", "target": 6},
+    {"id": "2", "title": "Reach on Instagram", "measure": "Views per month on Instagram",
+     "type": "views", "platform": "Instagram", "per": "month", "target": 30000},
+    {"id": "3", "title": "Followers on Facebook", "measure": "Followers on the last day of the month",
+     "type": "followers", "platform": "Facebook", "per": "year", "start_value": 1800, "target": 2400, "baseline": "1,800 in January"},
+    {"id": "4", "title": "Guests who tell their own story", "measure": "Posts where a guest tells the story, counted by hand",
+     "type": "manual", "per": "month", "accumulate": true, "target": 12}
+  ]
+}

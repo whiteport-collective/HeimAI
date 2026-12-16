@@ -1,0 +1,112 @@
+# The Taste import (decision 24). Run it again on every update:
+#   python agents/heim/tools/source-import/source_import.py run agents/taste/import.yaml --update
+# Every path below is relative to this folder; every `from` is relative to the source repo.
+
+name: taste
+title: Taste, visual quality for what agents build
+why: >-
+  Taste gives a clear lift to the visual design of what Freya and Mimir build, and it is part of
+  Heim's standard (Mårten, 2026-11-11). It is opinionated and maintained upstream, so Heim takes it
+  through this recipe instead of keeping a fork.
+used_by: [freya, mimir]
+source:
+  repo: https://github.com/Leonxlnx/taste-skill
+  licence: MIT (Leonxlnx); LICENSE is kept beside the skill and the kit
+
+take:
+  # Layer 2, skills: the skill text and its references, what the agent reads.
+  - from: skills/taste-skill/SKILL.md
+    to: skills/design-taste-frontend/SKILL.md
+  - from: skills/taste-skill/references
+    to: skills/design-taste-frontend/references
+  - from: LICENSE
+    to: skills/design-taste-frontend/LICENSE
+  # Layer 3, tools: the kit. Scripts, assets and library stay together, because the scripts find
+  # the assets beside them (scripts/../assets); splitting them would mean patching the scripts.
+  - from: skills/taste-skill/scripts
+    to: tools/taste-kit/scripts
+  - from: skills/taste-skill/assets
+    to: tools/taste-kit/assets
+  - from: skills/taste-skill/library
+    to: tools/taste-kit/library
+  - from: LICENSE
+    to: tools/taste-kit/LICENSE
+
+skipped:
+  - path: README.md, CHANGELOG.md, assets/, examples/
+    why: the repo's own marketing and history, not part of the skill
+  - path: install.sh, .claude-plugin/, .codex-plugin/, .agents/
+    why: Taste's own installers; heim-sync puts the pointers in place instead
+  - path: tests/, .github/
+    why: Taste's own tests of its kit
+
+front_matter:
+  - file: skills/design-taste-frontend/SKILL.md
+    move:
+      hooks: dependencies/taste-gate-hook.md
+    move_note: >-
+      Layer 7, dependencies. Taste's finish gate runs as a Stop hook in Claude Code. In a Heim a
+      hook is installed once, with the person's approval, by heim-sync, not carried in a skill's
+      front matter. Until it is installed, the agent runs `gate.mjs` itself (step 6 of the skill).
+      The paths in the hook look for the skill under .claude/skills; when it is installed, they
+      are pointed at agents/taste/tools/taste-kit/scripts/gate.mjs.
+    set:
+      metadata:
+        used_by: [freya, mimir]
+        source: taste
+
+split:
+  # Layer 8, guardrails: the never-list is what the agent must not do, and Taste's own checker
+  # and gate are its tests.
+  - file: skills/design-taste-frontend/SKILL.md
+    heading: "## 6. Never"
+    to: guardrails/taste-never.md
+    title: "Taste: never"
+    intro: >-
+      Used by Freya and Mimir whenever they build or review a page with Taste. The tests are Taste's
+      own: `consistency.mjs`, `check.mjs`, `copy-lint.mjs` and `gate.mjs` in
+      `agents/taste/tools/taste-kit/scripts/`.
+    replace_with: |-
+      ## 6. Never
+
+      In `agents/taste/guardrails/taste-never.md`. Read it before the first page.
+
+corrections:
+  - file: skills/design-taste-frontend/SKILL.md
+    find: "`<skill>` is this folder. It needs Node 22+ and Chrome, Edge or Chromium (ffmpeg optional)."
+    replace: >-
+      `<skill>` is the Taste kit, `agents/taste/tools/taste-kit/` (scripts, assets and library
+      together; this skill's own folder holds only the text and `references/`). It needs Node 22+
+      and Chrome, Edge or Chromium (ffmpeg optional).
+    reason: the kit lies in the tools layer, so every `<skill>/scripts` and `<skill>/assets` path in the skill points there
+
+  - file: skills/design-taste-frontend/SKILL.md
+    find: "These nine win over everything else in this skill."
+    replace: >-
+      These nine win over everything else in this skill, but not over the project: in a Heim the
+      approved spec and prototype come first, then the project's own design system and visual
+      direction, and Taste fills what they leave open (`agents/heim/guardrails/visual-authority.md`).
+      A Taste rule that would override them is offered to the person as a proposal.
+    reason: Heim's order of visual authority; Taste was written for pages with no design of their own
+
+questions:
+  - question: >-
+      House rule 9 removes house numbers, postcodes and real phone numbers and puts contacts on
+      `.example`. That is right for a demo page, but a real client's site needs its real address
+      and phone. Should the rule apply only to stand-in pages, with the client's own details used
+      as given (and the matching checks waived on client work)?
+    why: the checker enforces rule 9 [street-number, postcode, phone-number], so it decides whether real client pages can pass the gate
+  - question: >-
+      copy-lint and the copy references are written for English. Should Swedish pages skip
+      copy-lint (and be read aloud instead), or should Heim add Swedish rules to the recipe later?
+    why: the gate blocks on copy-lint FAILs, which would misfire on Swedish copy
+  - question: >-
+      The kit is 35 MB (photographs 12 MB, objects 6 MB, layouts 5 MB, 932 icons). Should it be
+      committed into the Heim, or fetched at the pinned commit as a dependency when a computer
+      first needs it?
+    why: every Heim that takes Taste would carry 35 MB in git otherwise
+
+flags:
+  - "Network: `photos.mjs` searches Unsplash, Wikimedia Commons and Picsum; `icons.mjs` fetches from GitHub and jsDelivr; `start.mjs` loads Google Fonts; `fx-map/bake.mjs` calls the Overpass API. Each is a vendor for tools.md, and stand-in photographs need their licence kept (`photos.mjs credits`)."
+  - "Processes: the checks start a headless Chrome and, for posters, ffmpeg, one at a time with a 10-minute timeout."
+  - "The Stop hook runs a shell command at the end of every turn; it is held back until a person approves it (dependencies/taste-gate-hook.md)."

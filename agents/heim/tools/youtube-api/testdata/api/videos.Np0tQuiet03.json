@@ -1,0 +1,29 @@
+{
+  "kind": "youtube#videoListResponse",
+  "etag": "e",
+  "pageInfo": {
+    "totalResults": 1,
+    "resultsPerPage": 1
+  },
+  "items": [
+    {
+      "kind": "youtube#video",
+      "etag": "e",
+      "id": "Np0tQuiet03",
+      "snippet": {
+        "publishedAt": "2026-12-01T17:00:00Z",
+        "channelId": "UCnwPottery0000000000001",
+        "title": "Wheel throwing basics: centring your first bowl",
+        "description": "A calm first lesson on the wheel.",
+        "channelTitle": "Northwind Pottery",
+        "categoryId": "26"
+      },
+      "statistics": {
+        "viewCount": "1843",
+        "likeCount": "97",
+        "favoriteCount": "0",
+        "commentCount": "11"
+      }
+    }
+  ]
+}

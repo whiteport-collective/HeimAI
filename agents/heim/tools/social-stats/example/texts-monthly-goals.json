@@ -1,0 +1,45 @@
+{
+  "about": "Template for the monthly report with goals. Copy to projects/<project>/reports/<YYYY-MM>-<brand>/texts.json and replace everything inside ‹ ›. The numbers in the charts, goals and top list come from agg.json; the texts say what they mean. Short and easy to grasp: fewer numbers rather than more. No index numbers in the running text. Never guess causes: ask the approver.",
+  "tab": "‹Brand› social media ‹October 2026›",
+  "eyebrow": "Monthly report · ‹3 November 2026› · By: ‹name›",
+  "title": "‹Brand›'s social media in ‹October›",
+  "lede": "‹Two sentences: how it went against the goals, and the most important thing that happened in the channels.›",
+  "meta": ["Period: ‹1-31 October 2026›", "‹116› posts in ‹three› channels", "Data: LinkedIn's and Meta's own statistics"],
+  "sections": [
+    {
+      "type": "goals", "label": "The goals",
+      "heading": "‹A heading that says where things stand›",
+      "lede": "‹One sentence per goal that is behind or reached.›",
+      "comments": {
+        "1": "‹Which posts counted.›",
+        "2": "‹What was missing or came out.›",
+        "4": "‹Counted by hand: who told their story, and about what.›"
+      },
+      "note": "‹Optional: something about how the goals are counted this month.›"
+    },
+    {
+      "type": "status", "label": "Where things stand",
+      "heading": "‹A heading about the channels›",
+      "lede": "‹One sentence about views and followers compared with last month.›",
+      "explainer": "<b>New followers</b> and <b>posts</b> are the sum for the month. <b>Views per post</b> is the median: the post in the middle when all are sorted by views.",
+      "status": {"LinkedIn": ["good", "‹Growing›"], "Facebook": ["warn", "‹Flat›"], "Instagram": ["good", "‹Growing›"]}
+    },
+    {
+      "type": "top", "label": "The month's posts",
+      "heading": "‹What reached furthest›",
+      "lede": "‹One sentence about what the best posts have in common.›",
+      "comments": {"LinkedIn": "‹Optional›", "Facebook": "‹Optional›", "Instagram": "‹Optional›"}
+    },
+    {
+      "type": "categories", "label": "What we published", "count": 6,
+      "heading": "‹Heading›",
+      "lede": "‹One sentence about the spread.›"
+    },
+    {
+      "type": "cards", "label": "For next month",
+      "heading": "‹Three things to do›",
+      "cards": [["‹Heading›", "‹What and why, one or two sentences.›"], ["‹Heading›", "‹…›"], ["‹Heading›", "‹…›"]]
+    }
+  ],
+  "sources": "LinkedIn: the page's export of posts and followers. Facebook and Instagram: Meta Business Suite, posts and Results. Fetched ‹date›. The posts are sorted into categories by words in the text. Goal 1 counts every post once, even when it was published in several channels. Followers read ‹date›. Index: 100 is an ordinary post in the channel over the last twelve months."
+}

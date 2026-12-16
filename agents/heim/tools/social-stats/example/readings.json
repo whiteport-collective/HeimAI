@@ -1,0 +1,10 @@
+{
+  "example-cafe": {
+    "2026-08": {"Facebook": 1912, "Instagram": 4310, "LinkedIn": 655, "4": 1},
+    "2026-09": {"Instagram": 4402, "LinkedIn": 671, "4": 2},
+    "2026-10": {"Instagram": 4519, "LinkedIn": 690, "4": 1}
+  },
+  "example-youth": {
+    "2026-10": {"Instagram": 2210, "TikTok": 3480}
+  }
+}

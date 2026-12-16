@@ -1,0 +1,26 @@
+{"bank": "swedbank", "read_at": "2026-12-10T13:30", "since": "2026-12-06", "profiles": [
+ {"profile": "Privat", "accounts": [{"account": "Privatkonto", "number": "8000-1, 900 000 001-1", "booked": 21480, "available": 21480, "credit": 0, "transactions": [
+  {"date": "2026-12-04", "text": "LUNCH", "amount": -95, "kind": "card"},
+  {"date": "2026-12-06", "text": "NORTHWIND POTTERY AB", "amount": 10000},
+  {"date": "2026-12-07", "text": "NORDKREDIT", "amount": -4500, "kind": "payment"},
+  {"date": "2026-12-07", "text": "TRANSPORTSTYRELSEN", "amount": -2990, "kind": "payment"},
+  {"date": "2026-12-08", "text": "ICA", "amount": -212.5, "kind": "card"},
+  {"date": "2026-12-09", "text": "ALEX BERG", "amount": 8310}]}],
+  "scheduled": [
+   {"date": "2026-12-28", "recipient": "Lumen Energi", "amount": 1720, "kind": "payment"},
+   {"date": "2026-12-24", "recipient": "Mortgage account", "amount": 6800, "kind": "standing"}],
+  "to_approve": [], "einvoices": []},
+ {"profile": "Northwind Pottery AB", "accounts": [{"account": "Företagskonto 1", "booked": -42000, "available": 58000, "credit": 100000, "transactions": [
+  {"date": "2026-12-06", "text": "Överföring Sam Lind", "amount": -10000, "kind": "transfer"},
+  {"date": "2026-12-07", "text": "RINGO", "amount": -790, "kind": "payment"},
+  {"date": "2026-12-07", "text": "RINGO", "amount": -1240, "kind": "payment", "ocr": "528300000011"},
+  {"date": "2026-12-07", "text": "FIBRA", "amount": -634, "kind": "payment"},
+  {"date": "2026-12-07", "text": "KLARNA", "amount": -299, "kind": "payment"},
+  {"date": "2026-12-08", "text": "BG INBETALNING", "amount": 12500, "sender": "Harbor Café", "ocr": "21015"},
+  {"date": "2026-12-08", "text": "BG INBETALNING", "amount": 4000, "sender": "Juniper Studio", "message": "Nr 2103"},
+  {"date": "2026-12-08", "text": "SK5560000001 UTB FRÅN ERT SKATTEKONTO", "amount": 11400}]}],
+  "scheduled": [{"date": "2026-12-30", "recipient": "Ringo", "amount": 915, "kind": "payment"}],
+  "to_approve": [],
+  "einvoices": [
+   {"sender": "Ringo", "amount": 1240, "due": "2026-08-31", "ocr": "528300000011"},
+   {"sender": "Fibra", "amount": 610, "due": "2026-12-28", "ocr": "400400000099"}]}]}

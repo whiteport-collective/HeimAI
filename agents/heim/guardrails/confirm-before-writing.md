@@ -3,7 +3,8 @@ name: confirm-before-writing
 source: heim
 applies_to: creating a project, a Heim folder or anything scaffolded from a summary
 used_by: [saga, freya, mimir, viska, idun]
-decided: 2026-11-10 (skill review, project-setup)
+decided: Mårten, 2026-11-10 (skill review, project-setup)
+version: 0.1.0
 ---
 
 # Confirm before writing, never overwrite

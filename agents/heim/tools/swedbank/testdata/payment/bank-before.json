@@ -1,0 +1,11 @@
+{"bank": "swedbank", "read_at": "2026-12-16T09:00", "profiles": [
+ {"profile": "Privat",
+  "recipients": [{"name": "Lumen Energi", "number": "5050-1741"}, {"name": "Nordkredit", "number": "5566-0001"}],
+  "scheduled": [
+   {"date": "2026-12-28", "recipient": "Lumen Energi", "amount": 1720, "kind": "payment"},
+   {"date": "2026-12-24", "recipient": "Mortgage account", "amount": 6800, "kind": "standing"}],
+  "to_approve": []},
+ {"profile": "Northwind Pottery AB",
+  "recipients": [{"name": "FIBRA AB", "number": "472 31 01-4"}, {"name": "Ringo", "number": "319-0001"}],
+  "scheduled": [{"date": "2026-12-30", "recipient": "Ringo", "amount": 915, "kind": "payment"}],
+  "to_approve": [{"date": "Snarast", "recipient": "Lerverket", "amount": 2400, "ocr": ""}]}]}

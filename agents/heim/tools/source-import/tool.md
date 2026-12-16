@@ -3,11 +3,12 @@ tool: source-import
 used_by: [idun]
 skills: [manage-capabilities]
 needs: git, Python 3.9+ with PyYAML
+version: 0.1.0
 ---
 
 # source-import
 
-Takes any framework or repo with agents or skills into the Heim (decision 24). The judgment (what to take, where it lands, what to correct, what to ask) is written once in the source's recipe, `agents/<source>/import.yaml`; this tool carries it out the same way every time, so the adaptation survives when the source is updated.
+Takes any framework or repo with agents or skills into the Heim ([decision 24](../../../../../../00-decisions.md)). The judgment (what to take, where it lands, what to correct, what to ask) is written once in the source's recipe, `agents/<source>/import.yaml`; this tool carries it out the same way every time, so the adaptation survives when the source is updated.
 
 ## Commands
 
@@ -40,4 +41,4 @@ The same flow, once (decision 24): run the import, then delete `import.yaml` and
 
 ## After a run
 
-Read `import-report.md`. Corrections whose anchor is gone and the open questions are the person's before the update is committed. The first recipe, for Taste, is not released yet.
+Read `import-report.md`. Corrections whose anchor is gone and the open questions are the person's before the update is committed. The first recipe is [Taste](../../../taste/import.yaml).

@@ -1,0 +1,120 @@
+{
+  "kind": "youtube#commentThreadListResponse",
+  "etag": "e",
+  "pageInfo": {
+    "totalResults": 2,
+    "resultsPerPage": 100
+  },
+  "items": [
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgzOwnNote05",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgzOwnNote05",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "Next week: trimming. The clay list is in the description.",
+            "textOriginal": "Next week: trimming. The clay list is in the description.",
+            "authorDisplayName": "Northwind Pottery",
+            "authorChannelUrl": "http://www.youtube.com/@northwindpottery",
+            "authorChannelId": {
+              "value": "UCnwPottery0000000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-12-09T07:30:00Z",
+            "updatedAt": "2026-12-09T07:30:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgxExisting01",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgxExisting01",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "Which wheel speed do you use for centring?",
+            "textOriginal": "Which wheel speed do you use for centring?",
+            "authorDisplayName": "Sam Ito",
+            "authorChannelUrl": "http://www.youtube.com/@samito",
+            "authorChannelId": {
+              "value": "UCsamIto0000000000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2026-12-03T16:40:00Z",
+            "updatedAt": "2026-12-03T16:40:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      },
+      "replies": {
+        "comments": [
+          {
+            "kind": "youtube#comment",
+            "etag": "e",
+            "id": "UgxExisting01.r1",
+            "snippet": {
+              "videoId": "Np0tWheel01",
+              "textDisplay": "About 200 rpm at the start, slower as the walls rise.",
+              "textOriginal": "About 200 rpm at the start, slower as the walls rise.",
+              "authorDisplayName": "Northwind Pottery",
+              "authorChannelUrl": "http://www.youtube.com/@northwindpottery",
+              "authorChannelId": {
+                "value": "UCnwPottery0000000000001"
+              },
+              "canRate": true,
+              "viewerRating": "none",
+              "likeCount": 2,
+              "publishedAt": "2026-12-04T10:00:00Z",
+              "updatedAt": "2026-12-04T10:00:00Z",
+              "parentId": "UgxExisting01"
+            }
+          },
+          {
+            "kind": "youtube#comment",
+            "etag": "e",
+            "id": "UgxExisting01.r2",
+            "snippet": {
+              "videoId": "Np0tWheel01",
+              "textDisplay": "Thanks, that fixed my wobble!",
+              "textOriginal": "Thanks, that fixed my wobble!",
+              "authorDisplayName": "Sam Ito",
+              "authorChannelUrl": "http://www.youtube.com/@samito",
+              "authorChannelId": {
+                "value": "UCsamIto0000000000000001"
+              },
+              "canRate": true,
+              "viewerRating": "none",
+              "likeCount": 0,
+              "publishedAt": "2026-12-09T20:05:00Z",
+              "updatedAt": "2026-12-09T20:05:00Z",
+              "parentId": "UgxExisting01"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

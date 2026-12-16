@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--
+  CV template for the apply skill. The structure only: the look comes from the person's stylesheet
+  (applications.style), inlined below so the file stands alone and can be edited directly.
+  The class names follow the editorial stylesheet (cv-header, block, label, content, panel, entry, jobs, skills);
+  a stylesheet of the person's own may use others, and then the earlier applications show which.
+  Fill every {{…}}, delete the blocks the form does not need (see the skill's table of forms).
+  This file is the only source: no text version is kept beside it.
+-->
+<html lang="{{lang}}"><head><meta charset="utf-8">
+<title>{{Full Name}}, CV</title>
+<!-- fonts, if the stylesheet asks for a local font file: <link rel="stylesheet" href="../../System/fonts/fonts.css"> -->
+<style>
+/* {{the person's stylesheet, inlined}} */
+</style></head><body>
+
+<header class="cv-header">
+  <div><!-- the label column: <img class="portrait" src="…" alt="{{Full Name}}">, or empty so the name lines up with the content --></div>
+  <div><h1>{{Full Name}}</h1><div class="tagline">{{one line: what they are, in the ad's words}}</div></div>
+  <div class="contact"><strong>{{phone}}</strong><br>{{email}}<br>{{website}}<br>{{where they live, and the travel to the workplace when it matters}}</div>
+</header>
+
+<section class="block"><div class="label">{{Profile}}</div><div class="content"><div class="profile">
+  <p>{{The opening: who they are for this employer, and the strongest evidence. Two or three sentences.}}</p>
+  <p>{{Breadth and depth: years, kinds of work, the best known results.}}</p>
+  <p>{{Why this role and this place, plainly.}}</p>
+</div></div></section>
+
+<section class="block keep"><div class="label">{{What I bring}}</div><div class="content"><div class="panel"><ol>
+  <li><strong>{{Requirement in the ad's words.}}</strong> {{The evidence: what, where, the result.}}</li>
+  <li><strong>{{…}}</strong> {{…}}</li>
+  <li><strong>{{…}}</strong> {{…}}</li>
+</ol></div></div></section>
+
+<section class="block"><div class="label">{{Selected work}}</div><div class="content">
+  <div class="entry">
+    <div class="entry-head"><h3>{{Client or employer}}</h3><span class="period">{{YYYY-MM – YYYY-MM}}</span></div>
+    <div class="role">{{Their own role, not the team's; the place}}</div>
+    <p>{{What they were responsible for, and the result, with a figure where there is one.}}</p>
+    <!-- <span class="tag">{{an award}}</span>  <div class="link">{{a public link}}</div> -->
+  </div>
+</div></section>
+
+<section class="block keep"><div class="label">{{Employments}}</div><div class="content"><table class="jobs">
+  <tr><td class="p">{{years}}</td><td class="r">{{role}}</td><td>{{employer, one line}}</td></tr>
+</table></div></section>
+
+<section class="block keep"><div class="label">{{Competences}}</div><div class="content"><div class="skills">
+  <div><h4>{{Area}}</h4><p>{{the ad's own terms first, then the rest}}</p></div>
+  <div><h4>{{Languages}}</h4><p>{{…}}</p></div>
+</div></div></section>
+
+<section class="block keep"><div class="label">{{Education}}</div><div class="content"><table class="jobs">
+  <tr><td class="p">{{years}}</td><td class="r">{{school}}</td><td>{{what}}</td></tr>
+</table></div></section>
+
+<section class="block keep"><div class="label">{{References}}</div><div class="content">
+  <p>{{A quote from a former client with name and role, only when the references file allows it; otherwise "On request".}}</p>
+</div></section>
+
+</body></html>

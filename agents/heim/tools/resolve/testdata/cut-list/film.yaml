@@ -1,0 +1,51 @@
+# A made-up film: a cidery's 30-second brand film. The shape is film-production's film.yaml.
+- id: b01
+  forces: [owner-away-1]
+  role: hook
+  shot: "The owner under the oldest trees, close"
+  sound: "Owner: they nearly had to close the orchard (interview)"
+  on_screen_text: ""
+  seconds: 5
+  source: exists
+  material: ["2026-09-12-orchard/cam-a/P1000101"]
+  status: approved
+- id: b02
+  forces: [owner-away-1]
+  role: problem
+  shot: "Crates of apples on a lorry"
+  sound: "Owner: the apples went to a juice factory for almost nothing (interview)"
+  on_screen_text: ""
+  seconds: 5
+  source: exists
+  material: ["2026-09-12-orchard/cam-a/P1000101"]
+  status: approved
+- id: b03
+  forces: [owner-towards-1]
+  role: gain
+  shot: "The press running, cider pouring"
+  sound: "Owner: pressing their own cider changed everything (interview, either sitting)"
+  on_screen_text: ""
+  seconds: 6
+  source: exists
+  material: ["2026-09-12-orchard/cam-a/P1000101", "2026-09-13-farm-shop/cam-a/P1000103"]
+  status: approved
+- id: b04
+  forces: [guest-fear-1]
+  role: proof
+  shot: "Empty shelf in the farm shop, the last bottles"
+  sound: "Owner: the first batch sold out in a week (walk in the orchard)"
+  on_screen_text: ""
+  seconds: 5
+  source: exists
+  material: ["2026-09-12-orchard/cam-a/P1000102"]
+  status: approved
+- id: b05
+  forces: [guest-habit-1]
+  role: cta
+  shot: "Families on ladders, baskets full"
+  sound: "Owner: come and pick with us at the harvest day (walk in the orchard)"
+  on_screen_text: "Harvest day, 4 October"
+  seconds: 6
+  source: exists
+  material: ["2026-09-12-orchard/cam-a/P1000102"]
+  status: approved

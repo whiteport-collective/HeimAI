@@ -1,0 +1,52 @@
+{
+  "kind": "youtube#commentListResponse",
+  "etag": "e",
+  "pageInfo": {
+    "totalResults": 2,
+    "resultsPerPage": 100
+  },
+  "items": [
+    {
+      "kind": "youtube#comment",
+      "etag": "e",
+      "id": "UgzQuestion03.r1",
+      "snippet": {
+        "videoId": "Np0tWheel01",
+        "textDisplay": "Same here, following!",
+        "textOriginal": "Same here, following!",
+        "authorDisplayName": "Ada Rivers",
+        "authorChannelUrl": "http://www.youtube.com/@adarivers",
+        "authorChannelId": {
+          "value": "UCadaRivers0000000000001"
+        },
+        "canRate": true,
+        "viewerRating": "none",
+        "likeCount": 0,
+        "publishedAt": "2026-12-09T11:00:00Z",
+        "updatedAt": "2026-12-09T11:00:00Z",
+        "parentId": "UgzQuestion03"
+      }
+    },
+    {
+      "kind": "youtube#comment",
+      "etag": "e",
+      "id": "UgzQuestion03.r2",
+      "snippet": {
+        "videoId": "Np0tWheel01",
+        "textDisplay": "Adding: it is a stoneware body, dried under plastic for two days.",
+        "textOriginal": "Adding: it is a stoneware body, dried under plastic for two days.",
+        "authorDisplayName": "Ben Okoro",
+        "authorChannelUrl": "http://www.youtube.com/@benokoro",
+        "authorChannelId": {
+          "value": "UCbenOkoro00000000000001"
+        },
+        "canRate": true,
+        "viewerRating": "none",
+        "likeCount": 0,
+        "publishedAt": "2026-12-09T12:30:00Z",
+        "updatedAt": "2026-12-09T12:30:00Z",
+        "parentId": "UgzQuestion03"
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "timeline": "cidery-film-rough-1",
+  "script": "film.yaml",
+  "pieces": [
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 35.9, "out": 39.4,
+     "says": "Honestly, five years ago we nearly closed the orchard.", "beat": "b01"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 12.18, "out": 16.4,
+     "says": "we sold the apples to a juice factory for almost nothing.", "beat": "b02"},
+    {"recording": "2026-09-13-farm-shop", "stem": "P1000103", "in": 3.9, "out": 7.3,
+     "says": "We started pressing our own cider three years ago.", "beat": "b03"},
+    {"recording": "2026-09-13-farm-shop", "stem": "P1000103", "in": 10.65, "out": 12.4,
+     "says": "the cider changed everything.", "beat": "b03"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000102", "in": 6.9, "out": 8.77,
+     "says": "The first batch sold out,", "beat": "b04"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000101", "in": 24.19, "out": 25.27,
+     "says": "for a week", "beat": "b04"},
+    {"recording": "2026-09-12-orchard", "stem": "P1000102", "in": 17.9, "out": 22.8,
+     "says": "Come and pick with us, it is the best day of the year.", "beat": "b05"}
+  ],
+  "reorderings": [
+    {"piece": 2, "why": "the juice factory was said before the hook in the interview"},
+    {"piece": 6, "why": "the week of pressing was said before the hook; it completes the proof"}
+  ],
+  "uncovered": []
+}

@@ -1,0 +1,22 @@
+[
+ "import-report.md",
+ "skills/dev-story/LICENSE",
+ "skills/dev-story/checklist.md",
+ "skills/dev-story/instructions.xml",
+ "skills/dev-story/workflow.yaml",
+ "skills/document-project/LICENSE",
+ "skills/document-project/checklist.md",
+ "skills/document-project/documentation-requirements.csv",
+ "skills/document-project/instructions.md",
+ "skills/document-project/templates/deep-dive-template.md",
+ "skills/document-project/templates/index-template.md",
+ "skills/document-project/templates/project-overview-template.md",
+ "skills/document-project/templates/project-scan-report-schema.json",
+ "skills/document-project/templates/source-tree-template.md",
+ "skills/document-project/workflow.yaml",
+ "skills/document-project/workflows/deep-dive-instructions.md",
+ "skills/document-project/workflows/deep-dive.yaml",
+ "skills/document-project/workflows/full-scan-instructions.md",
+ "skills/document-project/workflows/full-scan.yaml",
+ "source.md"
+]

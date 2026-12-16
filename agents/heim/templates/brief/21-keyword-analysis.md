@@ -1,5 +1,4 @@
-# Keyword Analysis: {{project}}
-{{date}} · Draft, Saga with {{person}}
+# Keyword Analysis
 
 What the target users search for, in their own words and per language, and which page answers each search. The technical side (speed, headers, schema, image sizes) belongs to the pages and the build, not here.
 

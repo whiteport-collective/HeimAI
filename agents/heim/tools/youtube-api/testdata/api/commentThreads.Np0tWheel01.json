@@ -1,0 +1,164 @@
+{
+  "kind": "youtube#commentThreadListResponse",
+  "etag": "e",
+  "nextPageToken": "PAGE2",
+  "pageInfo": {
+    "totalResults": 4,
+    "resultsPerPage": 100
+  },
+  "items": [
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgzPraise0001",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgzPraise0001",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "This was so calm and clear, thank you! My first bowl actually stayed centred.",
+            "textOriginal": "This was so calm and clear, thank you! My first bowl actually stayed centred.",
+            "authorDisplayName": "Ada Rivers",
+            "authorChannelUrl": "http://www.youtube.com/@adarivers",
+            "authorChannelId": {
+              "value": "UCadaRivers0000000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 3,
+            "publishedAt": "2026-12-09T18:20:00Z",
+            "updatedAt": "2026-12-09T18:20:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgzSpam00002",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgzSpam00002",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "Earn 500 a day from home!!! DM me on telegram",
+            "textOriginal": "Earn 500 a day from home!!! DM me on telegram",
+            "authorDisplayName": "Crypto Gains Daily",
+            "authorChannelUrl": "http://www.youtube.com/@cryptogainsdaily",
+            "authorChannelId": {
+              "value": "UCcryptoGains00000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 0,
+            "publishedAt": "2026-12-09T15:02:00Z",
+            "updatedAt": "2026-12-09T15:02:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgzQuestion03",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgzQuestion03",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "What clay body are you using here? Mine keeps cracking at the base when it dries.",
+            "textOriginal": "What clay body are you using here? Mine keeps cracking at the base when it dries.",
+            "authorDisplayName": "Ben Okoro",
+            "authorChannelUrl": "http://www.youtube.com/@benokoro",
+            "authorChannelId": {
+              "value": "UCbenOkoro00000000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 2,
+            "publishedAt": "2026-12-09T09:45:00Z",
+            "updatedAt": "2026-12-09T09:45:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 2,
+        "isPublic": true
+      },
+      "replies": {
+        "comments": [
+          {
+            "kind": "youtube#comment",
+            "etag": "e",
+            "id": "UgzQuestion03.r1",
+            "snippet": {
+              "videoId": "Np0tWheel01",
+              "textDisplay": "Same here, following!",
+              "textOriginal": "Same here, following!",
+              "authorDisplayName": "Ada Rivers",
+              "authorChannelUrl": "http://www.youtube.com/@adarivers",
+              "authorChannelId": {
+                "value": "UCadaRivers0000000000001"
+              },
+              "canRate": true,
+              "viewerRating": "none",
+              "likeCount": 0,
+              "publishedAt": "2026-12-09T11:00:00Z",
+              "updatedAt": "2026-12-09T11:00:00Z",
+              "parentId": "UgzQuestion03"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "kind": "youtube#commentThread",
+      "etag": "e",
+      "id": "UgzPodcast04",
+      "snippet": {
+        "channelId": "UCnwPottery0000000000001",
+        "videoId": "Np0tWheel01",
+        "topLevelComment": {
+          "kind": "youtube#comment",
+          "etag": "e",
+          "id": "UgzPodcast04",
+          "snippet": {
+            "videoId": "Np0tWheel01",
+            "textDisplay": "Hi! I host a small ceramics podcast and would love to have you as a guest in January.",
+            "textOriginal": "Hi! I host a small ceramics podcast and would love to have you as a guest in January.",
+            "authorDisplayName": "Lena Marsh",
+            "authorChannelUrl": "http://www.youtube.com/@lenamarsh",
+            "authorChannelId": {
+              "value": "UClenaMarsh0000000000001"
+            },
+            "canRate": true,
+            "viewerRating": "none",
+            "likeCount": 1,
+            "publishedAt": "2026-12-08T22:10:00Z",
+            "updatedAt": "2026-12-08T22:10:00Z"
+          }
+        },
+        "canReply": true,
+        "totalReplyCount": 0,
+        "isPublic": true
+      }
+    }
+  ]
+}

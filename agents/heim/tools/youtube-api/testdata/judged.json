@@ -1,0 +1,179 @@
+{
+  "platform": "youtube",
+  "account": "Northwind Pottery",
+  "read_at": "2026-12-10T08:00",
+  "reader": "youtube-reader",
+  "project": "<the project folder>",
+  "rules": "<the account's rules file>",
+  "posts": [
+    {
+      "address": "https://www.youtube.com/watch?v=Np0tWheel01",
+      "folder": "2026-12-01-youtube-wheel-basics",
+      "published": "2026-12-01",
+      "text": "Wheel throwing basics: centring your first bowl",
+      "numbers": {
+        "views": 1843,
+        "likes": 97,
+        "comments": 11
+      },
+      "comments": [
+        {
+          "id": "UgzPraise0001",
+          "from": {
+            "channel": "youtube",
+            "name": "Ada Rivers",
+            "handle": "@adarivers",
+            "address": "https://www.youtube.com/channel/UCadaRivers0000000000001",
+            "channel_id": "UCadaRivers0000000000001"
+          },
+          "received": "2026-12-09T18:20:00Z",
+          "text": "This was so calm and clear, thank you! My first bowl actually stayed centred.",
+          "likes": 3,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzPraise0001",
+          "summary": "Thanks for a calm, clear lesson; their first bowl stayed centred",
+          "type": "praise",
+          "topics": [
+            "wheel throwing",
+            "centring"
+          ],
+          "keywords": [
+            "thanks",
+            "first bowl",
+            "centring",
+            "beginner"
+          ]
+        },
+        {
+          "id": "UgzSpam00002",
+          "from": {
+            "channel": "youtube",
+            "name": "Crypto Gains Daily",
+            "handle": "@cryptogainsdaily",
+            "address": "https://www.youtube.com/channel/UCcryptoGains00000000001",
+            "channel_id": "UCcryptoGains00000000001"
+          },
+          "received": "2026-12-09T15:02:00Z",
+          "text": "Earn 500 a day from home!!! DM me on telegram",
+          "likes": 0,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzSpam00002",
+          "summary": "Money offer asking people to message on Telegram",
+          "type": "spam",
+          "topics": [
+            "spam"
+          ],
+          "keywords": [
+            "money offer",
+            "telegram"
+          ],
+          "typed_by": "sender rule"
+        },
+        {
+          "id": "UgzQuestion03",
+          "from": {
+            "channel": "youtube",
+            "name": "Ben Okoro",
+            "handle": "@benokoro",
+            "address": "https://www.youtube.com/channel/UCbenOkoro00000000000001",
+            "channel_id": "UCbenOkoro00000000000001"
+          },
+          "received": "2026-12-09T09:45:00Z",
+          "text": "What clay body are you using here? Mine keeps cracking at the base when it dries.",
+          "likes": 2,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzQuestion03",
+          "summary": "Asks which clay body is used; their pots crack at the base while drying",
+          "type": "question",
+          "topics": [
+            "clay",
+            "drying"
+          ],
+          "keywords": [
+            "clay body",
+            "cracking",
+            "drying",
+            "base"
+          ]
+        },
+        {
+          "id": "UgzQuestion03.r1",
+          "from": {
+            "channel": "youtube",
+            "name": "Ada Rivers",
+            "handle": "@adarivers",
+            "address": "https://www.youtube.com/channel/UCadaRivers0000000000001",
+            "channel_id": "UCadaRivers0000000000001"
+          },
+          "received": "2026-12-09T11:00:00Z",
+          "text": "Same here, following!",
+          "likes": 0,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzQuestion03.r1",
+          "summary": "Has the same cracking problem and follows the thread",
+          "parent": "UgzQuestion03"
+        },
+        {
+          "id": "UgzQuestion03.r2",
+          "from": {
+            "channel": "youtube",
+            "name": "Ben Okoro",
+            "handle": "@benokoro",
+            "address": "https://www.youtube.com/channel/UCbenOkoro00000000000001",
+            "channel_id": "UCbenOkoro00000000000001"
+          },
+          "received": "2026-12-09T12:30:00Z",
+          "text": "Adding: it is a stoneware body, dried under plastic for two days.",
+          "likes": 0,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzQuestion03.r2",
+          "summary": "Adds that their clay is stoneware, dried under plastic for two days",
+          "parent": "UgzQuestion03"
+        },
+        {
+          "id": "UgzPodcast04",
+          "from": {
+            "channel": "youtube",
+            "name": "Lena Marsh",
+            "handle": "@lenamarsh",
+            "address": "https://www.youtube.com/channel/UClenaMarsh0000000000001",
+            "channel_id": "UClenaMarsh0000000000001"
+          },
+          "received": "2026-12-08T22:10:00Z",
+          "text": "Hi! I host a small ceramics podcast and would love to have you as a guest in January.",
+          "likes": 1,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgzPodcast04",
+          "summary": "Invites the channel to be a guest on a ceramics podcast in January",
+          "type": "unknown",
+          "topics": [
+            "collaboration",
+            "podcast"
+          ],
+          "keywords": [
+            "podcast",
+            "guest",
+            "invitation",
+            "january"
+          ]
+        },
+        {
+          "id": "UgxExisting01.r2",
+          "from": {
+            "channel": "youtube",
+            "name": "Sam Ito",
+            "handle": "@samito",
+            "address": "https://www.youtube.com/channel/UCsamIto0000000000000001",
+            "channel_id": "UCsamIto0000000000000001"
+          },
+          "received": "2026-12-09T20:05:00Z",
+          "text": "Thanks, that fixed my wobble!",
+          "likes": 0,
+          "original": "https://www.youtube.com/watch?v=Np0tWheel01&lc=UgxExisting01.r2",
+          "summary": "Thanks for the wheel speed answer; it fixed their wobble",
+          "parent": "UgxExisting01"
+        }
+      ]
+    }
+  ],
+  "skipped": [
+    "2026-09-01-youtube-glaze-firing-day: let go: 100 days old, past its plan (daily to 14, weekly to 60)",
+    "2026-12-01-youtube-wheel-basics: comment UgzOwnNote05 is the account's own, not a case"
+  ],
+  "units": 4,
+  "to_judge": 7
+}
