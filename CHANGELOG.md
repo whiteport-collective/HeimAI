@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.2.1
+
+**An imported skill reaches the agents that use it.** `source-import` now gives a source's skills to every agent its recipe names in `used_by:`, adding them to the persona's `skills:` (also on its own: `source_import.py give agents/<source>/import.yaml`), and rule-check finds one that is missing (`import-not-given`). Before, a Heim that woke Freya or Mimir never got Taste, since heim-sync takes only what a persona names. Freya, Mimir and Viska now have Taste's `design-taste-frontend`. See [Get and update your agents](docs/set-up/get-and-update-your-agents.md).
+
 ### The agents 0.2.0
 
 **Every agent and everything they use.** `agents/` now carries all of HeimAI's agents, not only Idun and Saga: Freya (UX design), Mimir (implementation), Viska (photo, film and social media), and the ravens Hugin and Munin, who read and answer on the social media on the person's approval. With them come 50 skills, 86 tools and 37 workers (narrow agents any agent can order, each with its own order form and model, such as the Story Selector, the Resolve Editor and the Deep Reviewer), the templates and guardrails they use, the BMad skills Mimir builds with (`agents/bmad/`) and the design taste skills (`agents/taste/`). A Heim takes what it wakes with heim-sync, as before; see [Get and update your agents](docs/set-up/get-and-update-your-agents.md).

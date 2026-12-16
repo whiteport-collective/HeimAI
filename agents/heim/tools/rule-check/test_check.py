@@ -280,3 +280,18 @@ class PackagesMissing(unittest.TestCase):
         for needs in ("ffmpeg and ffprobe", "ExifTool", "Adobe DNG Converter", "faster-whisper"):
             self.assertTrue(check.PROGRAMS.search(needs), needs)
         self.assertFalse(check.PROGRAMS.search("Python 3.10+, git"))
+
+
+class ImportsGiven(unittest.TestCase):
+    def test_an_imported_skill_no_user_lists_is_found(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            s = Path(d)
+            (s / "taste/skills/look").mkdir(parents=True)
+            (s / "taste/skills/look/SKILL.md").write_text("---\nname: look\n---\n")
+            (s / "taste/import.yaml").write_text("name: taste\nused_by: [freya, viska]\n")
+            for a, skills in (("freya", "[ux-design, taste/look]"), ("viska", "[film-assembly]")):
+                (s / f"heim/agents/{a}").mkdir(parents=True)
+                (s / f"heim/agents/{a}/persona.md").write_text(f"---\nname: {a}\nskills: {skills}\n---\n")
+            self.assertEqual(check.imports_not_given(s), ["viska lacks taste/look"])
+

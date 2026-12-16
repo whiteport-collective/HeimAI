@@ -91,6 +91,49 @@ def join_front_matter(fm: dict, body: str) -> str:
     return f"---\n{dumped}\n---\n\n{body}"
 
 
+# ---- giving the imported skills to the agents that use them (Mårten, 2026-12-16: "Vårt system för att läsa in
+# andras skills ska också ge dem till våra agenter"). heim-sync takes only what a woken agent's persona names, so a
+# skill no persona lists never reaches a Heim.
+
+SKILLS_LINE = re.compile(r"^skills:[ \t]*\[(.*?)\][ \t]*$", re.M)
+VERSION_LINE = re.compile(r"^version:[ \t]*(\d+)\.(\d+)\.(\d+)[ \t]*$", re.M)
+
+
+def imported_skills(root: Path) -> list[str]:
+    """The skills a source folder holds, as references with its prefix: `taste/design-taste-frontend`. A skill is a
+    folder in `skills/` with a SKILL.md: what heim-sync takes. A source's own form (BMad's workflow.yaml) is not given
+    until it is translated into Heim's layers."""
+    return sorted(f"{root.name}/{f.parent.name}" for f in (root / "skills").glob("*/SKILL.md"))
+
+
+def give_plan(root: Path, used_by: list[str], skills: list[str]) -> tuple[dict[Path, str], list[str], list[str]]:
+    """Each persona in `used_by` with the source's skills added to `skills:` and its patch version bumped.
+    Returns the new persona texts, what was given, and what could not be (no persona, no `skills:` line)."""
+    new, given, missing = {}, [], []
+    for agent in used_by:
+        persona = root.parent / "heim" / "agents" / agent / "persona.md"
+        if not persona.is_file():
+            missing.append(f"used_by names {agent}, but there is no {persona.relative_to(root.parent)}")
+            continue
+        text = persona.read_text(encoding="utf-8")
+        m = SKILLS_LINE.search(text)
+        if not m:
+            missing.append(f"{agent}'s persona has no `skills: [...]` line to add {', '.join(skills)} to")
+            continue
+        have = [s.strip() for s in m.group(1).split(",") if s.strip()]
+        add = [s for s in skills if s not in have]
+        if not add:
+            continue
+        text = text[:m.start()] + f"skills: [{', '.join(have + add)}]" + text[m.end():]
+        v = VERSION_LINE.search(text)
+        if v:
+            text = text[:v.start()] + f"version: {v.group(1)}.{v.group(2)}.{int(v.group(3)) + 1}" + text[v.end():]
+        new[persona] = text
+        given.append(f"gave {', '.join(add)} to {agent}")
+    return new, given, missing
+
+
+
 def heading_level(line: str) -> int:
     m = re.match(r"^(#{1,6})\s", line)
     return len(m.group(1)) if m else 0
@@ -298,6 +341,11 @@ class Import:
         self.splits()
         self.corrections()
         self.stamp()
+        skills = sorted({f"{self.root.name}/{p.parent.name}" for p in self.files
+                         if p.name == "SKILL.md" and p.parent.parent.name == "skills"})
+        self.personas, given, missing = give_plan(self.root, self.recipe.get("used_by", []), skills)
+        self.applied += given
+        self.missing += missing
         self.files[self.root / "source.md"] = self.source_md()
         self.files[self.root / "import-report.md"] = self.report()
         if self.dry:
@@ -313,6 +361,8 @@ class Import:
                 p.write_text(c, encoding="utf-8", newline="\n")
             else:
                 p.write_bytes(c)
+        for persona, text in self.personas.items():  # outside the source's folder, so not in its manifest
+            persona.write_text(text, encoding="utf-8", newline="\n")
         (self.root / MANIFEST).write_text(json.dumps(sorted(new), indent=1), encoding="utf-8")
         self.lock_path.write_text(json.dumps({"repo": s["repo"], "commit": self.sha, "date": self.date}, indent=1) + "\n", encoding="utf-8")
         print(self.files[self.root / "import-report.md"])
@@ -324,11 +374,23 @@ def main() -> None:
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("scan"); a.add_argument("source"); a.add_argument("--ref")
     b = sub.add_parser("run"); b.add_argument("recipe"); b.add_argument("--update", action="store_true"); b.add_argument("--dry-run", action="store_true")
+    g = sub.add_parser("give"); g.add_argument("recipe"); g.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     if args.cmd == "scan":
         print(scan(args.source, args.ref))
+    elif args.cmd == "give":
+        recipe = Path(args.recipe).resolve()
+        root = recipe.parent
+        used_by = (yaml.safe_load(recipe.read_text(encoding="utf-8")) or {}).get("used_by", [])
+        personas, given, missing = give_plan(root, used_by, imported_skills(root))
+        for line in given + [f"not given: {m}" for m in missing] or ["nothing to give: every agent in used_by has the skills"]:
+            print(line)
+        if not args.dry_run:
+            for persona, text in personas.items():
+                persona.write_text(text, encoding="utf-8", newline="\n")
+        sys.exit(1 if missing else 0)
     else:
         Import(Path(args.recipe), args.update, args.dry_run).run()
 

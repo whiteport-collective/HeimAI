@@ -1,10 +1,10 @@
 # Taste, visual quality for what agents build
 
-Taste gives a clear lift to the visual design of what Freya and Mimir build, and it is part of Heim's standard (Mårten, 2026-11-11). It is opinionated and maintained upstream, so Heim takes it through this recipe instead of keeping a fork.
+Taste gives a clear lift to the visual design of what Freya, Mimir and Viska build, and it is part of Heim's standard (Mårten, 2026-11-11; Viska too, 2026-12-16). It is opinionated and maintained upstream, so Heim takes it through this recipe instead of keeping a fork.
 
 - **Source:** https://github.com/Leonxlnx/taste-skill at `f6b76575f949707b4e3c37cd86cb44b0b98643e8` (2026-11-11)
 - **Licence:** MIT (Leonxlnx); LICENSE is kept beside the skill and the kit
-- **Used by:** freya, mimir
+- **Used by:** freya, mimir, viska
 - **Recipe:** [import.yaml](import.yaml) · **Last run:** [import-report.md](import-report.md)
 
 ## Update

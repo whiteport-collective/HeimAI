@@ -4,7 +4,7 @@ source: heim
 owner: idun
 description: Builds and changes agents and their capabilities layer by layer (persona, workers, skills, tools, templates, apps, automations, dependencies, guardrails with evals), keeps the catalog of what exists and who uses it, audits it against Heim's conventions, and turns method corrections into changes at the source. Use when someone wants a new agent, skill or tool, wants one changed, asks what the agents can do ("vilka agenter har vi", "what can Saga do"), asks for an audit, or when a wrap hands Idun a correction to an agent's method.
 used_by: [idun]
-version: 0.3.1
+version: 0.3.2
 tools: [heim/capability-catalog, heim/capability-lint, heim/source-import, heim/heim-status, heim/heim-sync]
 guardrails: [heim/idun-mandate, heim/one-question-at-a-time, heim/confirm-before-writing, heim/document-before-development]
 replaces: [librarian]
@@ -20,7 +20,7 @@ A capability has up to nine layers (decision 25), built in this order and only a
 
 They live in an agents folder, by source and then by layer: `agents/<source>/<layer>/<name>`. Every object says in its front matter which agents use it and what it uses; the conventions are written once, in [front-matter.md](references/front-matter.md). A capability made in a Heim's own source that any Heim could use is offered to HeimAI on the person's yes: [contribute.md](references/contribute.md). An app or a skill is never kept in its agent's folder, because other agents use it too.
 
-**One source per object.** HeimAI's own lie in `agents/heim/`, synced into each Heim with a `.source` file and never edited there. A Heim's changes to them live beside the layers in `agents/heim/customizations/`, never touched by the sync: `additions.md` adds, the same name replaces, a guardrail is only added to ([heim-sync](../../tools/heim-sync/tool.md#customizations)). What only the Heim has is a source of its own, `agents/<own>/` (default `local`). An app is code, so it is customized at the points it declares instead (`customizable:` in its `app.md`, story 5.11): build every app that way, so a Heim never has to fork it. A change meant for every Heim goes to HeimAI-Dev as a pull request. Another framework is taken in through `source-import`, which writes its recipe and redoes the adaptation at every update; a person's own skill goes through the same import, and the adapted version becomes the source.
+**One source per object.** HeimAI's own lie in `agents/heim/`, synced into each Heim with a `.source` file and never edited there. A Heim's changes to them live beside the layers in `agents/heim/customizations/`, never touched by the sync: `additions.md` adds, the same name replaces, a guardrail is only added to ([heim-sync](../../tools/heim-sync/tool.md#customizations)). What only the Heim has is a source of its own, `agents/<own>/` (default `local`). An app is code, so it is customized at the points it declares instead (`customizable:` in its `app.md`, story 5.11): build every app that way, so a Heim never has to fork it. A change meant for every Heim goes to HeimAI-Dev as a pull request. Another framework is taken in through `source-import`, which writes its recipe and redoes the adaptation at every update, and gives its skills to the agents its recipe names in `used_by:`, so they reach every Heim that wakes them; a person's own skill goes through the same import, and the adapted version becomes the source.
 
 ## Building or changing an agent
 

@@ -4,7 +4,7 @@ used_by: [idun, mimir]
 skills: [handover]
 tools: []
 needs: Python 3.10+, git
-version: 0.9.1
+version: 0.10.0
 ---
 
 # rule-check
@@ -38,6 +38,7 @@ python heimdocs/04-projects/agents-quarters/delivery/agents/heim/tools/rule-chec
 | A document goes where the person's structure says (Mårten, 2026-12-09, story 5.20 AC1b) | `unplaced`: a document the change adds in a folder no line of the nearest floor plan's `structure:` covers (a key's folder is its path, else `.heimai/<key>/`); a Heim with no `structure:` is not checked; templates, tools, skills, agents and sessions are exempt | `structure:` in [heimai-yaml.md](../../../../../floor-plan/heimai-yaml.md), the session lines (During) |
 | The Heim's start page is never stale (Mårten, 2026-12-09, story 5.20 AC5) | `overview-stale`: the deck the progress folder's `view.yaml` names (or its script) was last committed before `vibe.md`, which every wrap rewrites; `todo-closed`: a bullet under In progress, Next, Pipeline, To do or Open questions in `vibe.md` or the overview's script that names, by the first 50 characters of its bold title, a point its thread's table marks done (titles under 25 characters are skipped). Both read the Heim at HEAD, not the diff | the session lines (End), the handover skill's wrap, the [folder-presentation](../../skills/folder-presentation/SKILL.md) skill |
 | A worker every agent may call is in every Heim (Mårten with Idun, 2026-12-15, HEI-48) | `worker-not-synced`: a worker whose `used_by:` lists `all` that heim-sync would not take into every Heim | heim-sync's tool.md, What it copies |
+| An imported skill reaches the agents that use it (Mårten, 2026-12-16: "[Vårt system för att läsa in andras skills ska också ge dem till våra agenter]{lang=sv}"; story 5.24 AC1) | `import-not-given`: a skill in an imported source (`agents/<source>/skills/*/SKILL.md`) missing from the `skills:` of an agent its `import.yaml` names in `used_by:` | source-import's tool.md, Giving the skills |
 | A user-level pointer in `~/.claude/` never names a task worktree, which is removed when its task ends (Mårten with Idun, 2026-12-09, HEI-171) | `pointer-in-worktree`: a command or skill there whose `For the Heim at <root>.` is a git worktree; it reads `~/.claude/`, not the diff | heim-sync's user-level pointers (tool.md) |
 
 `lang-missing` reads only added files and skips agents, sessions, users, tasks, pointers and the files named `AGENTS`, `CLAUDE`, `CHANGELOG`, `README` (the glass and the agents parse them). **A new rule is added here in the commit that writes it** ([idun-review.md](../../../../../../../../.heimai/paperclip/idun-review.md), "A step that changes how agents work").

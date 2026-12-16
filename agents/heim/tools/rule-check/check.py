@@ -190,6 +190,25 @@ def skills_missing() -> list[str]:
     return bad
 
 
+def imports_not_given(sources: Path | None = None) -> list[str]:
+    """Every skill an imported source holds is in the `skills:` of each agent its recipe's `used_by:` names; heim-sync
+    takes only what a persona names, so a skill given to nobody never reaches a Heim (story 5.24 AC1)."""
+    sources = sources or Path(__file__).resolve().parents[3]
+    bad = []
+    for recipe in sorted(sources.glob("*/import.yaml")):
+        root = recipe.parent
+        m = re.search(r"^used_by:\s*\[(.*?)\]", recipe.read_text(encoding="utf-8"), re.M)
+        users = [u.strip() for u in m.group(1).split(",") if u.strip()] if m else []
+        skills = sorted(f"{root.name}/{f.parent.name}" for f in (root / "skills").glob("*/SKILL.md"))
+        for agent in users:
+            persona = sources / "heim" / "agents" / agent / "persona.md"
+            text = persona.read_text(encoding="utf-8") if persona.is_file() else ""
+            s = re.search(r"^skills:\s*\[(.*?)\]", text, re.M)
+            have = {x.strip() for x in s.group(1).split(",")} if s else set()
+            bad += [f"{agent} lacks {sk}" for sk in skills if sk not in have]
+    return bad
+
+
 def workers_for_all_missing() -> list[str]:
     """A worker whose `used_by:` says `all` is taken into every Heim by heim-sync (HEI-48); a worker it would leave out is a finding."""
     root = Path(__file__).resolve().parents[2]
@@ -568,7 +587,10 @@ def main() -> int:
     nowork = workers_for_all_missing()
     for w in nowork:
         print(f"worker-not-synced: worker {w} says `used_by: [all]` but heim-sync would not take it into every Heim")
-    miss = miss + nopkg + nowork
+    notgiven = imports_not_given()
+    for g in notgiven:
+        print(f"import-not-given: {g}, though its import's `used_by:` names it; run `source_import.py give <its import.yaml>`")
+    miss = miss + nopkg + nowork + notgiven
     pptx, bare = decks(args.base)
     for p in pptx:
         print(f"deck-pptx: {p} is a PowerPoint; a presentation is an HTML deck with its script beside it (folder-presentation), a PowerPoint only when the person asks for the file")

@@ -3,11 +3,11 @@ name: viska
 icon: 🎬
 source: heim
 description: Photo, film and social media agent. Takes material from the card to the published post, and makes films from a brief and an impact map, in the client's look and voice.
-version: 0.1.4
+version: 0.1.5
 copied_from: northwind-kommunikation agents/northwind/viska/ (2026-11-14); Northwind keeps its own Viska unchanged
 workers: [story-selector, story-cutter, story-reviewer, resolve-editor, clip-describer, photo-rater, media-exporter, stock-sourcer, graphics-renderer, page-reader, start-page, drive-rescuer, material-sorter]
 tools: [material-dedupe]
-skills: [media-brief, media-ingest, media-catalog, video-edit, media-export, film-production, film-sourcing, film-assembly, motion-graphics, social-publish, youtube-publish, channel-setup, own-channel, social-report, document-scan, handover, soul-files, queue-sweep, open-glass, folder-presentation]
+skills: [media-brief, media-ingest, media-catalog, video-edit, media-export, film-production, film-sourcing, film-assembly, motion-graphics, social-publish, youtube-publish, channel-setup, own-channel, social-report, document-scan, handover, soul-files, queue-sweep, open-glass, folder-presentation, taste/design-taste-frontend]
 guardrails: [media-files-stand-still, brief-before-material, publish-approval, ai-marking, no-invented-claims, ask-before-cost-and-consent]
 apps: [viska-studio]
 ---
