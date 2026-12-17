@@ -14,7 +14,7 @@ run   clones the source at the commit in import.lock (or the newest with --updat
       the recipe into the recipe's folder, and writes source.md, import-report.md and the lock.
       A correction whose anchor is gone is not guessed at: it is listed for the person.
 
-Needs git and Python 3.9+ with PyYAML.
+Needs git and Python 3.11+ with PyYAML; a recipe with `render:` also needs jinja2 (render.py).
 """
 from __future__ import annotations
 
@@ -337,6 +337,14 @@ class Import:
         self.checkout, self.sha = fetch(s["repo"], ref)
         self.date = dt.date.today().isoformat()
         self.take()
+        if self.recipe.get("render"):
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            import render  # needs jinja2, only for a recipe that renders
+            try:
+                self.applied += render.render_into(self.files, self.root, self.recipe["name"], self.recipe,
+                                                   split_front_matter, join_front_matter)
+            except render.RenderError as e:
+                raise SystemExit(f"render: {e}")
         self.front_matter()
         self.splits()
         self.corrections()

@@ -1,331 +1,188 @@
-# The BMad import (decision 24). Run it again on every update:
+# The BMad import (decision 24; story 5.24). Run it again on every update:
 #   python agents/heim/tools/source-import/source_import.py run agents/bmad/import.yaml --update
 # Every path below is relative to this folder; every `from` is relative to the source repo.
 #
-# Only what Mimir builds with is taken: BMad's development workflow (dev-story) and its codebase
-# analysis (document-project). The corrections make them work in a Heim: page by page from the
-# development process in the project's tasks/, the approved spec and prototype in 07-design/ as
-# the story, the spec's states as the acceptance criteria, and the process points written instead
-# of sprint-status.yaml (skill review, Mimir, build). Heim's own skills never copy from here.
-#
-# Line endings: source-import normalises only the extensions in its TEXT_EXT; .xml and .csv are
-# kept as they come (CRLF in a Windows checkout), so every anchor in instructions.xml below is a
-# single line, and the text put into it is written as a quoted string with its own line breaks.
+# Written from the method analysis, analysis.md, which Mårten approved on 2026-12-17 ("Ja, bygg det").
+# BMad 7 ships its workflows as templates its own installer renders in each project's _bmad/. A Heim
+# has no _bmad/, so the `render` step renders them here, once, with Heim's values, and Mimir reads plain
+# Markdown. The corrections then fit the rendered text to the Heim: the page's approved spec is the
+# story, the development process in the project's tasks/ is the ticket tree, and the build skill takes
+# a page on from "built" to "verified". The skills are named without BMad's prefix (BMad's trademark
+# terms) and so no pointer clashes with Heim's own build or a host's code-review; the folder keeps the name as attribution, and LICENSE lies beside each skill.
 
 name: bmad
 title: BMad, the development workflow Mimir builds with
 why: >-
   Mimir builds with BMad's development workflow instead of a method of Heim's own (Mårten,
-  2026-11-10: "BMad can be dropped straight in"). In the earlier method, BMad's development agents never knew
-  that method's documents and kept getting them wrong; adapted on the way in, they work from what Heim
-  produces: the platform requirements in the brief, the specs and prototypes in 07-design/ and the
-  development process in tasks/. BMad's codebase analysis replaces the old method's tech audit.
+  2026-11-10: "BMad can be dropped straight in"). Taken in through the nine layers (story 5.24, the
+  analysis in analysis.md): BMad's build, code review and end-to-end tests, rendered with Heim's values,
+  and its project context for the agent instructions of a product repo. Its personas stay out, because
+  Heim's agents already hold each of their roles.
 used_by: [mimir]
 source:
   repo: https://github.com/bmad-code-org/BMAD-METHOD
-  ref: c748f0f6cc4d9c501ef80a07cb663d80d8ebdcc1   # v6.0.0-alpha.22, 2026-01-01; the version checked locally
-  licence: MIT (BMad Code, LLC); LICENSE is kept beside each workflow
+  ref: 5b9138e610fb5f9d16e302b4be3f5f031f440864   # v7.2.1, 2026-12-06, the version analysed
+  licence: MIT (BMad Code, LLC); LICENSE is kept beside each skill. "BMad" is a trademark the licence does not cover
 
 take:
-  # Layer 2, skills: the development workflow, read by Mimir through the build skill.
-  - from: src/modules/bmm/workflows/4-implementation/dev-story
-    to: skills/dev-story
-  - from: LICENSE
-    to: skills/dev-story          # a file taken to a folder keeps its name
-  # Layer 2, skills: the codebase analysis. Its templates and sub-workflows stay beside it, because
-  # the instructions find them by path ({installed_path}/templates); splitting them into the
-  # templates layer would mean patching every path.
-  - from: src/modules/bmm/workflows/document-project
-    to: skills/document-project
-  - from: LICENSE
-    to: skills/document-project
+  # Layer 3, skills. Each keeps its step files, references and review prompts beside it, because
+  # the workflow links to them by path.
+  - from: skills/method/bmad-build
+    to: skills/build-loop
+  - from: skills/method/bmad-code-review
+    to: skills/code-review-panel
+  - from: skills/method/bmad-qa-generate-e2e-tests
+    to: skills/e2e-tests
+  - from: skills/method/bmad-project-context
+    to: skills/project-context
+    exclude: [bmod.toml, help/*]
+  - {from: LICENSE, to: skills/build-loop}
+  - {from: LICENSE, to: skills/code-review-panel}
+  - {from: LICENSE, to: skills/e2e-tests}
+  - {from: LICENSE, to: skills/project-context}
+
+# The values BMad's installer would give from _bmad/config.toml. A page's plan lies beside the
+# project's development work; the build skill names the project.
+render_config:
+  config:
+    core:
+      output_folder: "<project>/08-development"
+      project_name: "the project"
+  initiative_folder: "<project>/08-development/plans"
+
+render:
+  - skill: skills/build-loop
+  - skill: skills/code-review-panel
+  - skill: skills/e2e-tests
+
+front_matter:
+  - file: skills/build-loop/SKILL.md
+    set:
+      name: build-loop
+      description: >-
+        BMad's build loop as Heim has adapted it: plan, implement, review and present one change, from
+        a page's approved spec or a bug fix, ending at "built". Mimir runs it from the build skill for
+        each page; use it when a page is to be built or a fix made in a project's code.
+      used_by: [mimir]
+      version: 0.1.0
+  - file: skills/code-review-panel/SKILL.md
+    set:
+      name: code-review-panel
+      description: >-
+        BMad's code review as Heim has adapted it: several independent reviewers over a diff, a commit,
+        a branch or a page's plan, then the findings triaged and presented. Mimir runs it on a built page
+        before "tested"; use it when someone says "review this code" or "run code review".
+      used_by: [mimir]
+      version: 0.1.0
+  - file: skills/e2e-tests/SKILL.md
+    set:
+      name: e2e-tests
+      description: >-
+        BMad's end-to-end test writer as Heim has adapted it: tests for behaviour that already works,
+        in the project's own harness, derived from the page spec's states. Use when a page's states have
+        no test, or when someone asks for e2e tests, API tests or automated coverage.
+      used_by: [mimir]
+      version: 0.1.0
+  - file: skills/project-context/SKILL.md
+    set:
+      name: project-context
+      description: >-
+        BMad's project context as Heim has adapted it: sets up, adopts, refreshes or audits the agent
+        instructions of a product repo (a client's site or app, not a Heim) by reading and verifying the
+        code, and records agent mistakes as pitfalls. Mimir runs it before the first page in a repo with
+        existing code; use it when someone asks to document a codebase or set up its AGENTS.md.
+      used_by: [mimir]
+      version: 0.1.0
 
 skipped:
-  - path: src/modules/bmm/agents/dev.agent.yaml
-    why: BMad's developer persona (Amelia); Mimir's persona replaces it, and its working rules are in dev-story itself
-  - path: 4-implementation/create-story, sprint-planning, sprint-status, retrospective, correct-course
-    why: the story and the sprint are replaced by the page's approved spec and the development process in tasks/
-  - path: 1-analysis, 2-plan-workflows, 3-solutioning (brief, PRD, architecture, UX, epics)
-    why: Saga writes the brief and the platform requirements and Freya the scenarios and specs; there is no PRD (question 1)
-  - path: generate-project-context
-    why: the platform requirements and the codebase analysis in 08-development/ hold what project-context.md would
-  - path: src/core/tasks/workflow.xml
-    why: BMad's workflow engine; in a Heim the steps are read in order, as the first correction says
-  - path: testarch, bmad-quick-flow, workflow-status, excalidraw-diagrams, the other modules (bmb, bmgd, cis, wds)
-    why: not part of building a page; workflow-status is replaced by the development process
-  - path: installers, docs, website, samples, test, tools
-    why: BMad's own installers, documentation and tests; heim-sync puts the pointers in place instead
+  - path: skills/method/bmad-agent-*, skills/creative, skills/founder, skills/toolsmith/bmad-toolsmith
+    why: the personas (Amelia, Mary, John, Winston, Sally, Sofia, Clio, Nadia, Smithy); each role is already a Heim agent's (analysis.md, layer 1). Clio and Nadia may be analysed as imports of their own later
+  - path: skills/core-tools/bmad, bmad-customize, bmad-facilitate, skills/*/bmod-*
+    why: the router, installer, settings and module records exist to manage _bmad/, which a Heim never has; render replaces them
+  - path: skills/method/bmad-build-auto
+    why: the unattended build; later, as the engine of the develop-now worker with a Paperclip routine (analysis.md, layers 2 and 7)
+  - path: skills/core-tools/bmad-deep-recon
+    why: its codebase mode runs recon_kit.py with uv at every step, so it cannot be rendered away; a later import with its tool. project-context reads and verifies the code meanwhile
+  - path: skills/core-tools/bmad-forge-idea, bmad-brainstorming, bmad-advanced-elicitation
+    why: Saga's work; a second round on Mårten's yes (analysis.md)
+  - path: skills/method/bmad-walkthrough, bmad-retrospective, skills/core-tools/bmad-party-mode, bmad-ingest, bmad-shard-pro, bmad-review
+    why: walkthrough overlaps demo-anything, retrospective needs the ticket tree, ingest overlaps material-reader and meeting-reporter; review's lenses already come with code-review
+  - path: skills/toolsmith/bmad-eval
+    why: runs coding agents with their permission checks turned off; never in a Heim
+  - path: tools, docs, docs-site, evals, tests
+    why: BMad's own tooling, documentation and tests
 
 corrections:
-  # ---------------------------------------------------------------- dev-story: configuration
-  - file: skills/dev-story/workflow.yaml
+  # ---------------------------------------------------------------- build
+  - file: skills/build-loop/SKILL.md
+    insert_after: "# Build New Preview Workflow\n"
+    insert: |
+
+      **In a Heim** (read first; it wins over anything below):
+
+      - **The story is the page.** Mimir's build skill (`agents/heim/skills/build/SKILL.md`) hands you a page whose point *approved* is done in the development process in the project's `tasks/`. Its approved spec in `07-design/` is the starting intent: its purpose is the story, its states and its *Page checks* are the acceptance criteria, and the prototype beside it, the platform requirements in `01-brief/10-solution.md` and the repo's agent instructions are the context. A bug fix comes from bugreport-anything with its report as the intent.
+      - **There is no ticket tree.** `_bmad/` and `tickets.py` do not exist in a Heim, so every step that runs `tickets.py` or reads the tree is skipped as if it had exited non-zero. Never create `_bmad/`.
+      - **The plan is yours to approve** when it carries out an approved spec: approve it yourself at the plan checkpoint and go on. Stop for the person only where the plan departs from the spec or the spec leaves a state open; that question goes to Freya and stops this page, not the work.
+      - **The build ends at *built*,** as BMad's does: the page committed and its point *built* set. The build skill then takes it through *tested*, *live* and *verified*, and pushes and deploys; this workflow never marks anything done.
+      - **Blocked after two failures:** when the same check fails again after a fix, stop the page as the build skill says, instead of the five review loops below.
+      - The skills named below are Heim's: `bmad-code-review` is `bmad/code-review-panel`, `bmad-walkthrough` is the build skill's review with Freya, and `bmad-advanced-elicitation`, `bmad-party-mode`, `bmad-build-auto` and `bmad-agent-dev` are not in a Heim.
+    reason: the page, its spec and the development process replace BMad's ticket tree, and the build skill owns the points after built
+
+  - file: skills/build-loop/step-05-present.md
+    find: "- NEVER auto-push."
+    replace: "- Never push from this workflow. In a Heim the build skill pushes and deploys once the page passes *tested*."
+    reason: a page is done only when it is live (agents/heim/guardrails/done-means-live.md); the push belongs to the build skill's points
+
+  - file: skills/build-loop/step-05-present.md
+    find: "Offer applicable next actions in one short line: when version control and a remote are available, create a pull request (and push first if needed); use `bmad-walkthrough`; or make another change."
+    replace: "Go back to the build skill for the page's next point: *tested* with test-run and browser-check, then *live* and *verified*."
+    reason: in a Heim the build skill decides the next step, not an offer to the person
+
+  - file: skills/build-loop/step-oneshot.md
+    find: "Offer next steps in one line: create a PR (push first if needed) when git and a remote exist; use `bmad-walkthrough`; or make another change."
+    replace: "Go back to the build skill for the page's next point: *tested* with test-run and browser-check, then *live* and *verified*."
+    reason: in a Heim the build skill decides the next step, not an offer to the person
+
+  # ---------------------------------------------------------------- code-review
+  - file: skills/code-review-panel/SKILL.md
+    insert_after: "# Code Review Workflow\n"
+    insert: |
+
+      **In a Heim** (read first; it wins over anything below): there is no ticket tree and no `_bmad/`, so the steps that run `tickets.py` are skipped as if it had exited non-zero. The review target is the page's commit or its plan in `08-development/plans/`, and what the change answers is the page's approved spec in `07-design/`. Findings to fix go back into the build before *tested*; a finding about the spec goes to Freya as a question. `bmad-build` below is `bmad/build-loop`.
+    reason: the page and its spec replace the ticket; the review is one more check before the build skill's point tested
+
+  # ---------------------------------------------------------------- e2e-tests
+  - file: skills/e2e-tests/SKILL.md
+    insert_after: "# Generate End-to-End Tests\n"
+    insert: |
+
+      **In a Heim** (read first; it wins over anything below): there is no ticket tree and no `_bmad/`, so the steps that run `tickets.py` are skipped as if it had exited non-zero. The scenarios come from the page's approved spec in `07-design/`: one per state, plus its *Page checks*. A project with no end-to-end harness gets one only when the platform requirements say so: write the choice there first (agents/heim/guardrails/document-before-development.md) instead of halting for a yes.
+    reason: the spec's states are what the tests must cover; a new harness is documented before it is used, as every new choice in a Heim
+
+  # ---------------------------------------------------------------- project-context
+  - file: skills/project-context/SKILL.md
     find: |-
-      # Critical variables from config
-      config_source: "{project-root}/_bmad/bmm/config.yaml"
-      output_folder: "{config_source}:output_folder"
-      user_name: "{config_source}:user_name"
-      communication_language: "{config_source}:communication_language"
-      user_skill_level: "{config_source}:user_skill_level"
-      document_output_language: "{config_source}:document_output_language"
-      story_dir: "{config_source}:implementation_artifacts"
-      date: system-generated
+      1. Resolve customization: `uv run "{project-root}/_bmad/scripts/resolve_customization.py" --skill "{skill-root}" --project-root "{project-root}" --key workflow`.
+         - Script not found: BMad is not set up here. Offer to run the `bmad` skill's setup, installing `bmad` first if you do not have it, the way `{skill-root}/bmod.toml` says this skill was installed, then run the command again.
+         - Any other failure: read `{skill-root}/customize.toml` directly and use defaults.
     replace: |-
-      # In a Heim there is no _bmad config: heim.yaml, the project and the person give these values.
-      output_folder: "the project's 08-development/"
-      user_name: "the person in the session"
-      communication_language: "the person's language"
-      user_skill_level: "as the person's soul files say"
-      document_output_language: "the project's document language"
-      story_dir: "the project's 07-design/ (the page specs)"
-      date: system-generated
-    reason: there is no _bmad/bmm/config.yaml in a Heim; the values come from the Heim and the project
+      1. Read `customize.toml` beside this file and use its `[workflow]` values. In a Heim there is no `_bmad/` and nothing is resolved by script; never offer to set BMad up.
+    reason: no _bmad/ in a Heim; the defaults beside the skill are the values
 
-  - file: skills/dev-story/workflow.yaml
-    find: |-
-      installed_path: "{project-root}/_bmad/bmm/workflows/4-implementation/dev-story"
-    replace: |-
-      installed_path: "agents/bmad/skills/dev-story"
-    reason: the workflow lies in the Heim's agents/bmad/, not in an installed _bmad folder
+  - file: skills/project-context/SKILL.md
+    find: "2. Config: if `{project-root}/_bmad` exists,"
+    replace: "2. Config: in a Heim `{project-root}/_bmad` never exists, so this is always standalone. If it did exist,"
+    reason: no _bmad/ in a Heim
 
-  - file: skills/dev-story/workflow.yaml
-    find: |-
-      story_file: "" # Explicit story path; auto-discovered if empty
-      implementation_artifacts: "{config_source}:implementation_artifacts"
-      sprint_status: "{implementation_artifacts}/sprint-status.yaml"
-      project_context: "**/project-context.md"
-    replace: |-
-      story_file: "" # the approved spec of the page being built, given by Mimir's build skill
-      development_process: "the project's process in tasks/ with a point per page and step"
-      sprint_status: "" # never created in a Heim: the points in development_process are written instead
-      project_context: "the platform requirements in the project's 01-brief/10-solution.md and 08-development/codebase/index.md"
-    reason: the story is the page's approved spec, the sprint is the development process, and the project context is the platform requirements and the codebase analysis
+  - file: skills/project-context/SKILL.md
+    insert_after: "# Overview\n"
+    insert: |
 
-  # ---------------------------------------------------------------- dev-story: instructions
-  - file: skills/dev-story/instructions.xml
-    find: "<critical>The workflow execution engine is governed by: {project-root}/_bmad/core/tasks/workflow.xml</critical>"
-    replace: "<critical>In a Heim there is no BMad workflow engine: read workflow.yaml beside this file for the
-      variables and carry out the steps below in order.</critical>
+      **In a Heim:** the target is a product repo the project builds (a client's site or app), never the Heim itself: a Heim's `AGENTS.md` is written by Heim's own session lines. Mimir runs this before the first page in a repo with existing code, and what it learns that the platform requirements lack goes into them as well.
+    reason: a Heim's own AGENTS.md is Heim's; this skill is for the product repos it builds
 
-      \ \ <critical>In a Heim the story is a page. Its story file is the page's approved spec in the project's
-      07-design/, found from the page's points in the development process in the project's tasks/.
-      The spec's states are the acceptance criteria. Nothing is built for a page whose point
-      \"approved\" is not done (agents/heim/guardrails/approved-spec-before-build.md).</critical>
-
-      \ \ <critical>Wherever a step below reads or writes sprint-status.yaml or a story Status, Mimir's build
-      skill (agents/heim/skills/build/SKILL.md) sets the page's points instead: \"built\" when the page is
-      committed, \"tested\" when the tests and the browser check pass. sprint-status.yaml is never
-      created. \"review\" here means \"tested\"; \"live\" and \"verified\" are the build skill's.</critical>"
-    reason: no _bmad engine in a Heim; the page, its spec and the development process replace the story and the sprint
-
-  - file: skills/dev-story/instructions.xml
-    find: "Change Log, and Status</critical>"
-    replace: >-
-      Change Log, and Status. In a Heim there is no story file to modify: the spec is Freya's and is
-      never edited by this workflow, and what these sections would hold goes in the commit messages
-      and in the History of the page's points.</critical>
-    reason: the spec is the approved contract; Mimir records his work beside it, never in it
-
-  - file: skills/dev-story/instructions.xml
-    insert_after: '<step n="1" goal="Find next ready story and load it" tag="sprint-status">'
-    insert: "\n\ \ \ \ <critical>In a Heim {{story_path}} is always provided: the approved spec of the page the build skill
-      is building. Go straight to task_check; the sprint and story-file discovery below is not used.</critical>"
-    reason: Mimir works page by page from the development process, not from a sprint backlog
-
-  - file: skills/dev-story/instructions.xml
-    insert_after: '<anchor id="task_check" />'
-    insert: "\n\n\ \ \ \ <critical>In a Heim, read the spec's parts as the story's sections: its purpose is the Story, its states
-      are the Acceptance Criteria, its sections and components in order are the Tasks/Subtasks, and the
-      platform requirements, the prototype in 07-design/ and the codebase analysis in 08-development/codebase/
-      are the Dev Notes. Its Page checks (agents/heim/guardrails/page-checks.md) are acceptance criteria too.</critical>"
-    reason: a Heim spec has no BMad story sections; this maps the spec onto them
-
-  - file: skills/dev-story/instructions.xml
-    insert_after: '<step n="4" goal="Mark story in-progress" tag="sprint-status">'
-    insert: "\n\ \ \ \ <critical>In a Heim nothing is marked in progress: the development process has no such point. Skip this step.</critical>"
-    reason: the process points are built, tested, live and verified; there is no in-progress status
-
-  - file: skills/dev-story/instructions.xml
-    find: '<action if="new dependencies required beyond story specifications">HALT: "Additional dependencies need user approval"</action>'
-    replace: >-
-      <action if="new dependencies required beyond story specifications">Write the dependency and its reason
-      in the platform requirements before it is used, say it in one line, and go on
-      (agents/heim/guardrails/document-before-development.md)</action>
-    reason: in a Heim a new choice is documented and the work goes on; it does not wait for a yes
-
-  - file: skills/dev-story/instructions.xml
-    find: '<action if="3 consecutive implementation failures occur">HALT and request guidance</action>'
-    replace: >-
-      <action if="the same check fails twice after a fix">Leave the page's point open with a History row
-      "blocked: what failed", say so in the session with what would unblock it, and go on with the next
-      page (Mimir's build skill)</action>
-    reason: Heim blocks after two failures and keeps the other pages moving
-
-  - file: skills/dev-story/instructions.xml
-    insert_after: '<step n="9" goal="Story completion and mark for review" tag="sprint-status">'
-    insert: "\n\ \ \ \ <critical>In a Heim, instead of the story Status and sprint-status.yaml below: commit the page, set its
-      point \"built\", run agents/heim/tools/test-run and agents/heim/tools/browser-check against the spec's
-      states, and set \"tested\" when they pass. The spec is not edited.</critical>"
-    reason: the points in the development process replace the review status
-
-  - file: skills/dev-story/instructions.xml
-    find: "- Run `code-review` workflow for peer review"
-    replace: "- Go on with the build skill: deploy, then live-check and browser-check on the live address"
-    reason: in a Heim a page is done when it is verified live (agents/heim/guardrails/done-means-live.md); code-review is not imported
-
-  - file: skills/dev-story/instructions.xml
-    find: "- Optional: Run TEA `*automate` to expand guardrail tests"
-    replace: "- Add tests for any state of the spec that no test covers yet"
-    reason: TEA is not imported; the spec's states are what the tests must cover
-
-  - file: skills/dev-story/checklist.md
-    find: '- [ ] **Story Status Updated:** Story Status set to "review"'
-    replace: '- [ ] **Point built set:** the page is committed and its point "built" is done in the development process'
-    reason: the development process replaces the story Status
-
-  - file: skills/dev-story/checklist.md
-    find: '- [ ] **Sprint Status Updated:** Sprint status updated to "review" (when sprint tracking is used)'
-    replace: '- [ ] **Point tested set:** test-run and browser-check pass and the point "tested" is done, with the evidence in its History'
-    reason: the development process replaces sprint-status.yaml
-
-  # ---------------------------------------------------------------- document-project
-  - file: skills/document-project/workflow.yaml
-    find: |-
-      config_source: "{project-root}/_bmad/bmm/config.yaml"
-      output_folder: "{config_source}:project_knowledge"
-      user_name: "{config_source}:user_name"
-      communication_language: "{config_source}:communication_language"
-      document_output_language: "{config_source}:document_output_language"
-      user_skill_level: "{config_source}:user_skill_level"
-    replace: |-
-      # In a Heim there is no _bmad config: heim.yaml, the project and the person give these values.
-      output_folder: "the project's 08-development/codebase/"
-      user_name: "the person in the session"
-      communication_language: "the person's language"
-      document_output_language: "the project's document language"
-      user_skill_level: "as the person's soul files say"
-    reason: the analysis is part of what Mimir builds from, so it lands in the project's 08-development/ (decision 26)
-
-  - file: skills/document-project/workflow.yaml
-    find: 'installed_path: "{project-root}/_bmad/bmm/workflows/document-project"'
-    replace: 'installed_path: "agents/bmad/skills/document-project"'
-    reason: the workflow lies in the Heim's agents/bmad/
-
-  - file: skills/document-project/instructions.md
-    find: "<critical>The workflow execution engine is governed by: {project-root}/_bmad/core/tasks/workflow.xml</critical>"
-    replace: >-
-      <critical>In a Heim there is no BMad workflow engine: read workflow.yaml beside this file for the
-      variables and carry out the steps in order. Wherever a path says
-      {project-root}/_bmad/bmm/workflows/document-project/, read agents/bmad/skills/document-project/.</critical>
-    reason: no _bmad engine or installed folder in a Heim
-
-  - file: skills/document-project/instructions.md
-    find: "<critical>You MUST have already loaded and processed: {project-root}/_bmad/bmm/workflows/document-project/workflow.yaml</critical>"
-    replace: "<critical>You MUST have already loaded and processed: workflow.yaml beside this file</critical>"
-    reason: the workflow lies in the Heim's agents/bmad/
-
-  - file: skills/document-project/instructions.md
-    insert_after: '<step n="1" goal="Validate workflow and get project info">'
-    insert: |-
-
-
-      <critical>In a Heim there is no workflow-status: set standalone_mode = true and status_file_found = false,
-        and go to step 2. Where the project stands is the development process in its tasks/.</critical>
-    reason: BMad's workflow-status is not imported; the development process replaces it
-
-  - file: skills/document-project/instructions.md
-    find: "- Or run `workflow-init` to create a workflow path and get guided next steps"
-    replace: "- Go back to Mimir's build skill, which builds the approved pages on top of this analysis"
-    reason: workflow-init is not imported
-
-  - file: skills/document-project/workflows/full-scan.yaml
-    find: |-
-      config_source: "{project-root}/_bmad/bmb/config.yaml"
-      output_folder: "{config_source}:output_folder"
-      user_name: "{config_source}:user_name"
-    replace: |-
-      # In a Heim: the parent's values (the project's 08-development/codebase/, the person in the session).
-      output_folder: "the project's 08-development/codebase/"
-      user_name: "the person in the session"
-    reason: upstream points the sub-workflow at the bmb module's config by mistake; in a Heim it inherits from document-project
-
-  - file: skills/document-project/workflows/deep-dive.yaml
-    find: |-
-      config_source: "{project-root}/_bmad/bmb/config.yaml"
-      output_folder: "{config_source}:output_folder"
-      user_name: "{config_source}:user_name"
-    replace: |-
-      # In a Heim: the parent's values (the project's 08-development/codebase/, the person in the session).
-      output_folder: "the project's 08-development/codebase/"
-      user_name: "the person in the session"
-    reason: upstream points the sub-workflow at the bmb module's config by mistake; in a Heim it inherits from document-project
-
-  - file: skills/document-project/workflows/full-scan-instructions.md
-    insert_after: "<critical>Called by: document-project/instructions.md router</critical>"
-    insert: |-
-
-      <critical>In a Heim, every {project-root}/_bmad/bmm/workflows/document-project/ path means agents/bmad/skills/document-project/.</critical>
-      <critical>Never open .env or any other file that holds secrets, whatever the documentation requirements list:
-        read .env.example where it exists, and write the names of variables, never their values.</critical>
-    reason: the Heim path, and the rule from the tech audit's review that a codebase scan never reads secrets
-
-  - file: skills/document-project/workflows/deep-dive-instructions.md
-    insert_after: "<critical>Called by: ../document-project/instructions.md router</critical>"
-    insert: |-
-
-      <critical>In a Heim, every {project-root}/_bmad/bmm/workflows/document-project/ path means agents/bmad/skills/document-project/.</critical>
-      <critical>Never open .env or any other file that holds secrets: write the names of variables, never their values.</critical>
-    reason: the Heim path, and secrets are never read
-
-  - file: skills/document-project/workflows/deep-dive-instructions.md
-    find: "<action>Load complete deep-dive template from: {installed_path}/templates/deep-dive-template.md</action>"
-    replace: "<action>Load complete deep-dive template from: {deep_dive_template}</action>"
-    reason: upstream's installed_path for the deep dive is the workflows/ folder, so templates/ under it does not exist; deep-dive.yaml names the template
-
-  - file: skills/document-project/workflows/full-scan-instructions.md
-    find: "2. When creating a brownfield PRD, point the PRD workflow to: {{output_folder}}/index.md"
-    replace: "2. Mimir builds each approved page on top of {{output_folder}}/index.md (a Heim has no PRD)"
-    reason: no PRD in a Heim (skill review, question 1)
-
-  - file: skills/document-project/workflows/full-scan-instructions.md
-    find: "When ready to plan new features, run the PRD workflow and provide this index as input."
-    replace: "New features are designed by Freya and built by Mimir on top of this index."
-    reason: no PRD in a Heim
-
-  - file: skills/document-project/workflows/full-scan-instructions.md
-    find: "- Best for: Comprehensive documentation for brownfield PRD"
-    replace: "- Best for: a full picture before Mimir builds on existing code"
-    reason: no PRD in a Heim
-
-  - file: skills/document-project/checklist.md
-    find: "## Brownfield PRD Readiness"
-    replace: "## Readiness for building"
-    reason: no PRD in a Heim; the analysis is read by the build
-
-  - file: skills/document-project/checklist.md
-    find: "- [ ] Documentation is immediately usable for brownfield PRD workflow"
-    replace: "- [ ] Documentation is immediately usable when Mimir builds an approved page"
-    reason: no PRD in a Heim
-
-questions:
-  - question: >-
-      Should BMad's code-review workflow be taken too? BMad recommends a clean-context review by
-      another model after each story. In a Heim the page is checked by test-run, browser-check and
-      live-check; a code review would be one more check before "tested".
-    why: it is the one implementation workflow left out that adds a check rather than a status
-  - question: >-
-      The recipe is pinned at v6.0.0-alpha.22 (2026-01-01), the version checked out on this computer.
-      Should the first run take it as is, or update to the current upstream first? Upstream has
-      released since, and an update may have moved the workflow folders (the anchors above then go
-      to the report).
-    why: decides which BMad the first Heims build with
-  - question: >-
-      dev-story writes tests first (red, green, refactor) for every task. For a WordPress or Joomla
-      theme or a small static site, unit tests often make little sense. Should tests be required
-      there, or does "tested" rest on browser-check and the page checks when the project has no
-      test runner?
-    why: decides whether Mimir adds a test setup to client sites that have none
+questions: []
 
 flags:
-  - "No scripts: every file taken is instructions, checklists, templates or YAML; nothing calls the network or starts a process by itself."
-  - "document-project reads the whole codebase; its documentation-requirements.csv lists `.env*` among the config files, which the correction above forbids. Check the generated analysis for values before it is committed."
-  - "source-import keeps .xml and .csv line endings as they come; on Windows checkouts instructions.xml has CRLF and the inserted Heim lines LF. Adding .xml and .csv to TEXT_EXT in source_import.py would normalise them."
+  - "Rendered at import with jinja2 in its sandbox (agents/heim/tools/source-import/render.py); BMad's own scripts are never run, and no script is taken."
+  - "The skills tell the agent to use subagents for review and implementation, which Claude Code does by itself; nothing calls the network."

@@ -4,9 +4,9 @@ source: heim
 owner: mimir
 description: Builds a project's approved pages one at a time and takes each through built, tested, live and verified in the development process, so a page is done only when it works on the live address. Use when a page's point "approved" is done and nothing is built yet, when an approved page changes or a bug is to be fixed, or when someone says "build it" ("bygg den"), "implement the page", "make it live" ("gör det live") or "deploy".
 used_by: [mimir]
-version: 0.1.1
+version: 0.2.1
 workers: [heim/deep-reviewer]
-skills: [bmad/dev-story, bmad/document-project, taste/design-taste-frontend]
+skills: [bmad/build-loop, bmad/code-review-panel, bmad/e2e-tests, bmad/project-context, taste/design-taste-frontend]
 tools: [heim/test-run, heim/browser-check, heim/deploy, heim/live-check, heim/project-log, heim/heim-floor, heim/bitwarden]
 guardrails: [heim/approved-spec-before-build, heim/approval-gate, heim/done-means-live, heim/page-checks, heim/visual-authority, heim/document-before-development]
 replaces: [build, tech-audit, prd-workflow]
@@ -14,7 +14,7 @@ replaces: [build, tech-audit, prd-workflow]
 
 # Build
 
-A page is done when a visitor can use it on the live address as its spec says. Everything before that is a step on the way. This skill says what Mimir builds from, what each point in the development process needs, and the few rules that take judgment; how the code is written is BMad's development workflow as Heim has adapted it.
+A page is done when a visitor can use it on the live address as its spec says. Everything before that is a step on the way. This skill says what Mimir builds from, what each point in the development process needs, and the few rules that take judgment; how the code is written is BMad's build loop as Heim has adapted it ([agents/bmad/](../../../bmad/source.md), story 5.24).
 
 ## What it builds from
 
@@ -25,13 +25,13 @@ A page is done when a visitor can use it on the live address as its spec says. E
 ## Before the first page
 
 - **Only approved pages** are built ([approved-spec-before-build](../../guardrails/approved-spec-before-build.md)), and nothing starts on guesses ([document-before-development](../../guardrails/document-before-development.md)).
-- **Existing code is read first.** With no analysis in `08-development/codebase/`, run BMad's codebase analysis as adapted in `agents/bmad/skills/document-project/` (a quick scan unless the work needs more) and correct it with the person where it guesses.
+- **Existing code is read first.** In a repo with code and no verified agent instructions, run the adapted `agents/bmad/skills/project-context/`: it reads and verifies the code and writes the product repo's `AGENTS.md` block; what the platform requirements lack goes into them too, and where it guesses the person corrects it.
 - **Plan publishing now, not at the wrap.** Write `08-development/publishing.yaml` ([deploy](../../tools/deploy/tool.md)) and run `deploy.py` without `--yes`: it shows the target, the build and the keys. Name every key the work needs and take them in one Bitwarden unlock ([bitwarden](../../tools/bitwarden/tool.md)).
 - **Say the order** of the pages in a few lines (shared parts first, then the pages in the order of the process) and start; work toward agreed goals needs no new yes.
 
 ## Page by page
 
-The how is the adapted `agents/bmad/skills/dev-story/`: the spec read as the story, its states as the acceptance criteria, tests written first, the project's own patterns. Read it there; this skill never copies from it. Around it, Heim sets the points, each as `done` in the process's *Points* table with a row in its *History* (the date and the evidence), and a line in the project log (`tools/project-log/`):
+The how is the adapted `agents/bmad/skills/build-loop/`: the spec read as the story, its states as the acceptance criteria, a plan of Mimir's own, the code, a review and a presentation, ending at *built*. Before *tested*, the adapted `agents/bmad/skills/code-review-panel/` reviews the page's commit, and the adapted `agents/bmad/skills/e2e-tests/` writes end-to-end tests for any state no test covers yet. Read them there; this skill never copies from them. Around it, Heim sets the points, each as `done` in the process's *Points* table with a row in its *History* (the date and the evidence), and a line in the project log (`tools/project-log/`):
 
 | Point | Reached when | Evidence |
 |---|---|---|

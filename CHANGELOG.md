@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.3.0
+
+**Another method taken in through the nine layers.** An import of a whole method now starts with an analysis: the method is read as a whole and proposed in Heim's nine layers, with what is not taken and why and how its rules map onto Heim's, and shown to the person before anything is taken ([source-import](agents/heim/tools/source-import/tool.md#analyse-the-method-first)). The first is BMad 7.2.1 ([the analysis](agents/bmad/analysis.md)). BMad 7 ships its workflows as templates its own installer renders in each project, so source-import can now render them at import (`render:` in a recipe, in Jinja2's sandbox, the source's code never run): the Heim gets plain Markdown and no installer. Mimir builds with four of them: `build-loop` (plan, implement, review and present, from a page's approved spec to "built"), `code-review-panel`, `e2e-tests` and `project-context`. They replace BMad 6's dev-story and document-project. Running an import that renders needs jinja2 on that computer; a Heim needs nothing new.
+
 ### The agents 0.2.1
 
 **An imported skill reaches the agents that use it.** `source-import` now gives a source's skills to every agent its recipe names in `used_by:`, adding them to the persona's `skills:` (also on its own: `source_import.py give agents/<source>/import.yaml`), and rule-check finds one that is missing (`import-not-given`). Before, a Heim that woke Freya or Mimir never got Taste, since heim-sync takes only what a persona names. Freya, Mimir and Viska now have Taste's `design-taste-frontend`. See [Get and update your agents](docs/set-up/get-and-update-your-agents.md).
