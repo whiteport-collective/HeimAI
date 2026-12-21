@@ -46,9 +46,10 @@ except ImportError:  # the instructions hold lists of maps, which the flat reade
     yaml = None
 
 NUMBERS = ["read_at", "views", "likes", "shares", "comments"]
+CSV_HEADER = ["seen", "at", "kind", "by", "name", "profile", "id", "count", "state", "text", "link"]   # the post's CSV (where-things-lie)
 CASE_STATUSES = ["new", "proposed", "approved", "done", "ignored"]
 DEFAULT_PACE = "4h"
-POSTS = "posts"   # marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/: the one folder with post folders (where-things-lie)
+POSTS = "posts"   # marketing/posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<slug>.md and .csv: a post is two files (where-things-lie)
 
 
 class RoundError(Exception):
@@ -158,29 +159,41 @@ def marketing_of(folder: Path) -> Path:
 
 
 def post_records(p: Project) -> list[Path]:
-    """Every post.md in the project's marketing/posts/, one folder per post, published, sent to Hugin or found; never
-    anything in actions/ (an action and its versions per channel are no post)."""
-    return sorted(p.marketing.glob(f"{POSTS}/*/post.md"))
+    """Every post record in the project's marketing/posts/<yyyy>/<mm>/<stem>.md, published, sent to Hugin or found; never
+    anything in actions/ (an action and its versions per channel are no post), and no one-folder post (<name>/post.md)."""
+    return sorted(f for f in p.marketing.glob(f"{POSTS}/[0-9][0-9][0-9][0-9]/[0-9][0-9]/*.md") if f.is_file())
+
+
+def stem_dir(rec: Path) -> Path:
+    """The folder named like the post's stem, beside the record: case files, receipts, subtitles (made only when needed)."""
+    return rec.with_suffix("")
+
+
+def csv_of(rec: Path) -> Path:
+    """The post's CSV, beside the record, with the same stem."""
+    return rec.with_suffix(".csv")
 
 
 def is_post_record(p: Project, path: Path) -> bool:
-    """path is marketing/posts/<folder>/post.md in the project."""
+    """path is marketing/posts/<yyyy>/<mm>/<stem>.md in the project."""
     try:
         parts = path.relative_to(p.marketing.resolve()).parts
     except ValueError:
         return False
-    return len(parts) == 3 and parts[0] == POSTS and parts[2] == "post.md"
+    return (len(parts) == 4 and parts[0] == POSTS and parts[1].isdigit() and len(parts[1]) == 4
+            and parts[2].isdigit() and len(parts[2]) == 2 and parts[3].endswith(".md"))
 
 
 def is_case(p: Project, path: Path) -> bool:
-    """path is a case in the project: marketing/posts/<folder>/comments/<id>.md (a mention too, in its found post)."""
+    """path is a case in the project: marketing/posts/<yyyy>/<mm>/<stem>/<id>.md, beside its post's record (a mention too,
+    in its found post)."""
     try:
         parts = path.relative_to(p.marketing.resolve()).parts
     except ValueError:
         return False
-    if path.suffix != ".md":
-        return False
-    return len(parts) == 4 and parts[0] == POSTS and parts[2] == "comments" and (path.parent.parent / "post.md").is_file()
+    return (len(parts) == 5 and parts[0] == POSTS and parts[1].isdigit() and len(parts[1]) == 4
+            and parts[2].isdigit() and len(parts[2]) == 2 and parts[4].endswith(".md")
+            and (path.parent.parent / f"{parts[3]}.md").is_file())
 
 
 def channel_name(platform: str, account: str) -> str:
@@ -188,13 +201,19 @@ def channel_name(platform: str, account: str) -> str:
     return slug(f"{platform} {account}", words=99)
 
 
-def post_folder(p: Project, day: str, platform: str, name: str) -> Path:
-    """marketing/posts/<yyyy-mm-dd>-<platform>-<name>/, with -2, -3 and so on when that folder is taken."""
+def stem_taken(rec: Path) -> bool:
+    return rec.exists() or csv_of(rec).exists() or stem_dir(rec).exists()
+
+
+def post_record(p: Project, day: str, platform: str, name: str) -> Path:
+    """marketing/posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<name>.md, with -2, -3 and so on on the slug when the stem is
+    taken (by a record, its CSV or its folder)."""
     base = f"{day}-{platform.lower()}-{name}"
-    folder, n = p.marketing / POSTS / base, 2
-    while folder.exists():
-        folder, n = p.marketing / POSTS / f"{base}-{n}", n + 1
-    return folder
+    where = p.marketing / POSTS / day[:4] / day[5:7]
+    rec, n = where / f"{base}.md", 2
+    while stem_taken(rec):
+        rec, n = where / f"{base}-{n}.md", n + 1
+    return rec
 
 
 def queue_of(f: floor.Floor) -> Path:
@@ -251,7 +270,7 @@ def records(owner: Owner) -> dict[str, tuple[Project, Path]]:
         for post in post_records(p):
             meta, _ = front(post)
             if meta.get("address"):
-                out[str(meta["address"]).strip()] = (p, post.parent)
+                out[str(meta["address"]).strip()] = (p, post)
     return out
 
 
@@ -334,8 +353,8 @@ def author_lines(platform: str, who: dict) -> list[str]:
 def new_record(p: Project, platform: str, account: str, post: dict, now: datetime) -> Path:
     """A found post of the profile's own, made outside Viska Studio: no record was written when it was posted."""
     day = str(post.get("published") or now.date().isoformat())[:10]
-    folder = post_folder(p, day, platform, slug(post.get("text", "")))
-    write_new(folder / "post.md", "\n".join([
+    rec = post_record(p, day, platform, slug(post.get("text", "")))
+    write_new(rec, "\n".join([
         "---",
         f"address: {q(post.get('address'))}",
         f"channel: {q(channel_name(platform, account))}",
@@ -354,14 +373,15 @@ def new_record(p: Project, platform: str, account: str, post: dict, now: datetim
         f"Found by Munin's round on {now.date().isoformat()}: no record was written when it was posted.",
         "",
     ]))
-    return folder
+    ensure_csv(rec)
+    return rec
 
 
 def found_post(p: Project, platform: str, account: str, m: dict, now: datetime) -> Path:
     """Someone else's post that mentions or tags the profile: a found post, its author as a relation (where-things-lie)."""
     day = str(m.get("received") or now.date().isoformat())[:10]
-    folder = post_folder(p, day, platform, f"mention-{safe_id(m['id']).lower()}")
-    write_new(folder / "post.md", "\n".join([
+    rec = post_record(p, day, platform, f"mention-{safe_id(m['id']).lower()}")
+    write_new(rec, "\n".join([
         "---",
         f"address: {q(m.get('address'))}",
         f"channel: {q(channel_name(platform, account))}",
@@ -374,27 +394,58 @@ def found_post(p: Project, platform: str, account: str, m: dict, now: datetime) 
         "---",
         excerpt(m.get("context") or "", 400),
         "",
-        f"Found by Munin's round on {now.date().isoformat()}: a post that mentions {account}; the mention is a case in comments/.",
+        f"Found by Munin's round on {now.date().isoformat()}: a post that mentions {account}; the mention is a case beside it.",
         "",
     ]))
-    return folder
+    ensure_csv(rec)
+    return rec
 
 
-def add_numbers(folder: Path, read_at: str, numbers: dict) -> bool:
-    """One row in numbers.csv, unless this reading's time is already there. Rows are only appended."""
-    path = folder / "numbers.csv"
-    rows = path.read_text(encoding="utf-8").splitlines() if path.is_file() else []
-    if any(r.split(",", 1)[0] == read_at for r in rows[1:]):
-        return False
+def csv_line(row: dict) -> str:
     buf = io.StringIO()
-    w = csv.writer(buf, lineterminator="\n")
-    if not rows:
-        w.writerow(NUMBERS)
-    w.writerow([read_at] + [numbers.get(k, "") for k in NUMBERS[1:]])
-    if DRY:
-        return True
-    with path.open("a", encoding="utf-8", newline="") as f:
-        f.write(buf.getvalue())
+    csv.writer(buf, lineterminator="\n").writerow([row.get(k, "") for k in CSV_HEADER])
+    return buf.getvalue()
+
+
+def ensure_csv(rec: Path) -> None:
+    """The post's CSV with its header, made once; never rewritten (append only)."""
+    path = csv_of(rec)
+    if DRY or path.exists():
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8", newline="") as f:
+        f.write(csv_line(dict(zip(CSV_HEADER, CSV_HEADER))))
+
+
+def csv_rows(rec: Path) -> list[dict]:
+    path = csv_of(rec)
+    if not path.is_file():
+        return []
+    with path.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def append_rows(rec: Path, rows: list[dict]) -> None:
+    """Rows appended to the post's CSV, in the order given, quoted by the csv module; the CSV is never rewritten."""
+    if DRY or not rows:
+        return
+    ensure_csv(rec)
+    with csv_of(rec).open("a", encoding="utf-8", newline="") as f:
+        f.write("".join(csv_line(r) for r in rows))
+
+
+def add_numbers(rec: Path, read_at: str, numbers: dict) -> bool:
+    """A reading as rows of the post's CSV, unless a `views` row for this reading's time is already there: a `views` row
+    with `count`, and (a reading holds no individual reactions, only their numbers) a `like`, `share` and `comment` row with
+    `count` and no id for each number the reading has."""
+    seen = read_at[:16]
+    if any(r["kind"] == "views" and r["seen"] == seen for r in csv_rows(rec)):
+        return False
+    rows = [{"seen": seen, "kind": "views", "count": numbers.get("views", "")}]
+    for kind, key in (("like", "likes"), ("share", "shares"), ("comment", "comments")):
+        if key in numbers:
+            rows.append({"seen": seen, "kind": kind, "count": numbers[key]})
+    append_rows(rec, rows)
     return True
 
 
@@ -431,6 +482,13 @@ def write_case(r: Round, p: Project, path: Path, platform: str, item: dict, cont
     r.wrote(p.repo, path)
     r.counts["cases"] += 1
     r.note(p.key, path, f"{item.get('kind') or 'comment'} written as a case")
+    rec = path.parent.parent / f"{path.parent.name}.md"   # the case's row `comment` goes to its post's CSV as well
+    who = item.get("from") or {}
+    if not any(c["kind"] == "comment" and c["id"] == str(item["id"]) for c in csv_rows(rec)):
+        append_rows(rec, [{"seen": r.now.strftime("%Y-%m-%dT%H:%M"), "at": str(item.get("received") or ""), "kind": "comment",
+                           "name": who.get("name") or "", "profile": who.get("address") or who.get("handle") or "",
+                           "id": str(item["id"]), "text": (item.get("text") or "").strip(), "link": str(item.get("address") or "")}])
+        r.wrote(p.repo, csv_of(rec))
 
 
 def excerpt(text: str, n: int = 120) -> str:
@@ -452,8 +510,7 @@ def take_post(r: Round, platform: str, account: str, read_at: str, post: dict,
               f"which project is this {platform} post on {account} for? \"{excerpt(post.get('text', ''))}\" {address}{waiting} ({why})")
         return
     if address in known:
-        folder = known[address][1]
-        rec = folder / "post.md"
+        rec = known[address][1]
         text = rec.read_text(encoding="utf-8")
         meta, _ = front(rec)
         if meta.get("status") in ("posted", "approved"):
@@ -462,20 +519,21 @@ def take_post(r: Round, platform: str, account: str, read_at: str, post: dict,
             r.wrote(p.repo, rec)
             r.note(p.key, rec, "watching")
     else:
-        folder = new_record(p, platform, account, post, r.now)
-        known[address] = (p, folder)
-        r.wrote(p.repo, folder / "post.md")
+        rec = new_record(p, platform, account, post, r.now)
+        known[address] = (p, rec)
+        r.wrote(p.repo, rec)
+        r.wrote(p.repo, csv_of(rec))
         r.counts["records"] += 1
-        r.note(p.key, folder / "post.md", f"post found, record written ({why})")
-    if post.get("numbers") and add_numbers(folder, read_at, post["numbers"]):
-        r.wrote(p.repo, folder / "numbers.csv")
+        r.note(p.key, rec, f"post found, record written ({why})")
+    if post.get("numbers") and add_numbers(rec, read_at, post["numbers"]):
+        r.wrote(p.repo, csv_of(rec))
         r.counts["numbers"] += 1
         nums = ", ".join(f"{k} {post['numbers'][k]}" for k in NUMBERS[1:] if k in post["numbers"])
-        r.note(p.key, folder / "numbers.csv", f"numbers read ({nums})")
+        r.note(p.key, csv_of(rec), f"numbers read ({nums})")
     for c in post.get("comments") or []:
         if not c.get("id"):
             continue
-        write_case(r, p, folder / "comments" / f"{safe_id(c['id'])}.md", platform, c,
+        write_case(r, p, stem_dir(rec) / f"{safe_id(c['id'])}.md", platform, c,
                    f"**On:** [the post]({address})", account)
 
 
@@ -490,13 +548,13 @@ def take_mention(r: Round, platform: str, account: str, m: dict,
     if m.get("context"):
         context = (context + "\n\n" if context else "") + f"> {excerpt(m['context'], 400)}"
     if on and on in known:  # a mention in a comment on one of the profile's own posts
-        p, folder = known[on]
-        write_case(r, p, folder / "comments" / f"{safe_id(m['id'])}.md", platform, item,
+        p, rec = known[on]
+        write_case(r, p, stem_dir(rec) / f"{safe_id(m['id'])}.md", platform, item,
                    f"**On:** [the post]({on})" + (f"\n\n{context}" if context else ""), account)
         return
     if where and where in known:  # a post with a record already (a found post holding an earlier mention): placed by it
-        p, folder = known[where]
-        write_case(r, p, folder / "comments" / f"{safe_id(m['id'])}.md", platform, item, context, account)
+        p, rec = known[where]
+        write_case(r, p, stem_dir(rec) / f"{safe_id(m['id'])}.md", platform, item, context, account)
         return
     p, why = place(r.owner, platform, account, f"{m.get('text', '')} {m.get('context', '')}", None, known)
     if not p:
@@ -504,15 +562,16 @@ def take_mention(r: Round, platform: str, account: str, m: dict,
               f"which project is this {platform} mention of {account} for? \"{excerpt(m.get('text', ''))}\" {where} ({why})")
         return
     name = f"{safe_id(m['id'])}.md"
-    if any((f / "comments" / name).is_file() for f in p.marketing.glob(f"{POSTS}/*-mention-*")):
+    if any(f.is_file() for f in p.marketing.glob(f"{POSTS}/*/*/*-mention-*/{name}")):
         return  # the same mention read again, on a found post with no address: never written twice
-    folder = found_post(p, platform, account, m, r.now)
-    r.wrote(p.repo, folder / "post.md")
+    rec = found_post(p, platform, account, m, r.now)
+    r.wrote(p.repo, rec)
+    r.wrote(p.repo, csv_of(rec))
     r.counts["records"] += 1
-    r.note(p.key, folder / "post.md", f"found post written for a mention ({why})")
+    r.note(p.key, rec, f"found post written for a mention ({why})")
     if where:
-        known[where] = (p, folder)
-    write_case(r, p, folder / "comments" / name, platform, item, context, account)
+        known[where] = (p, rec)
+    write_case(r, p, stem_dir(rec) / name, platform, item, context, account)
 
 
 def take_reading(r: Round, reading: dict, known: dict[str, tuple[Project, Path]]) -> None:
@@ -540,7 +599,7 @@ def ask_missing(r: Round) -> None:
             if clicked(meta) and meta.get("status") == "approved":
                 continue
             if not str(meta.get("address") or "").strip() and meta.get("status") in ("approved", "posted"):
-                r.ask(f"address:{r.rel(rec.parent)}",
+                r.ask(f"address:{r.rel(rec)}",
                       f"where was this {meta.get('platform', '')} post of {p.key} posted? Its record has no address: {r.rel(rec)}")
 
 
@@ -664,7 +723,7 @@ def cmd_take(a, owner: Owner, now: datetime) -> int:
 def all_cases(owner: Owner) -> list[tuple[Project, Path, dict]]:
     out = []
     for p in owner.projects.values():
-        for path in [c for rec in post_records(p) for c in sorted((rec.parent / "comments").glob("*.md"))]:
+        for path in [c for rec in post_records(p) for c in sorted(stem_dir(rec).glob("*.md"))]:
             meta, _ = front(path)
             out.append((p, path, meta))
     return out
@@ -852,10 +911,53 @@ def cmd_posted(a, owner: Owner, now: datetime) -> int:
     text = text.rstrip("\n") + f"\n\nPosted by Hugin on {now:%Y-%m-%d %H:%M}{receipt}.\n"
     path.write_text(text, encoding="utf-8", newline="")
     r = Round(owner, now, source=a.issue or "Post click", raven="hugin")
+    path = rename_to_publishing_day(r, project, path, now)
+    ensure_csv(path)
     r.wrote(project.repo, path)
+    r.wrote(project.repo, csv_of(path))
     r.note(project.key, path, f"posted on {meta.get('platform')} {meta.get('account')}: {a.address}")
     finish(r, summary="post posted", dry=False, commit=a.commit)
     return 0
+
+
+def rename_to_publishing_day(r: Round, project: Project, rec: Path, now: datetime) -> Path:
+    """A planned post carries its planned date; the one who publishes renames it once (where-things-lie, *The format*): the
+    record, its CSV and its folder go to the publishing date and its `<yyyy>/<mm>` (`-2`, `-3` on the slug when the stem is
+    taken), and every link to it in the project's `actions/` is rewritten, all before the one commit."""
+    m = re.match(r"^\d{4}-\d{2}-\d{2}-(.+)$", rec.stem)
+    if not m:
+        return rec
+    base = f"{now:%Y-%m-%d}-{m.group(1)}"
+    where = project.marketing / POSTS / f"{now:%Y}" / f"{now:%m}"
+    new, n = where / f"{base}.md", 2
+    while stem_taken(new) and new != rec:
+        new, n = where / f"{base}-{n}.md", n + 1
+    if new == rec:
+        return rec
+    new.parent.mkdir(parents=True, exist_ok=True)
+    for old, to in ((rec, new), (csv_of(rec), csv_of(new)), (stem_dir(rec), stem_dir(new))):
+        if old.exists():
+            for f in ([old] if old.is_file() else [x for x in old.rglob("*") if x.is_file()]):
+                r.wrote(project.repo, f)
+            old.rename(to)
+    for f in ([stem_dir(new)] if stem_dir(new).is_dir() else []):
+        for x in f.rglob("*"):
+            if x.is_file():
+                r.wrote(project.repo, x)
+    parent = rec.parent
+    while parent != project.marketing / POSTS and parent.is_dir() and not any(parent.iterdir()):
+        parent.rmdir()
+        parent = parent.parent
+    old_ref = f"{POSTS}/{rec.parent.parent.name}/{rec.parent.name}/{rec.stem}"
+    new_ref = f"{POSTS}/{new.parent.parent.name}/{new.parent.name}/{new.stem}"
+    for doc in sorted((project.marketing / "actions").rglob("*.md")):
+        was = doc.read_text(encoding="utf-8")
+        now_text = re.sub(rf"{re.escape(old_ref)}(?![\w-])", lambda _: new_ref, was)
+        if now_text != was:
+            doc.write_text(now_text, encoding="utf-8", newline="")
+            r.wrote(project.repo, doc)
+    r.note(project.key, new, f"renamed to the publishing day from {rec.stem}")
+    return new
 
 
 # ---------- carrying out a case approved in the glass ----------
@@ -933,8 +1035,8 @@ def account_of(owner: Owner, project: Project, path: Path, meta: dict) -> str:
     that lists the project."""
     if meta.get("account"):
         return str(meta["account"])
-    rec = path.parent.parent / "post.md"
-    if path.parent.name == "comments" and rec.is_file():
+    rec = path.parent.parent / f"{path.parent.name}.md"
+    if rec.is_file():
         acc = front(rec)[0].get("account")
         if acc:
             return str(acc)
@@ -962,7 +1064,7 @@ def plan_of(owner: Owner, path: Path) -> dict:
     platform = platform_of(meta)
     account = account_of(owner, project, path, meta)
     plan = {"project": project.key, "case": str(path), "act": act, "platform": platform, "account": account,
-            "target": target_of(body), "comment": path.stem if path.parent.name == "comments" else "",
+            "target": target_of(body), "comment": path.stem,
             "text": words if act == "answer" else "", "way": "",
             "approved_by": approval["who"], "approved": approval["when"], "approval": approval["sha"][:7]}
     if act == "none":
@@ -1144,15 +1246,21 @@ def cmd_carried(a, owner: Owner, now: datetime) -> int:
             raise RoundError("the receipt is the screenshot of the platform's confirmation, a file that exists")
         if a.address and not re.match(r"^https?://", a.address):
             raise RoundError("the address is the answer's URL, as the platform shows it")
-        kept = path.parent.parent / "receipts" / f"{path.stem}-{now:%Y%m%d-%H%M}{receipt.suffix.lower()}"
+        kept = path.parent / "receipts" / f"{path.stem}-{now:%Y%m%d-%H%M}{receipt.suffix.lower()}"
         kept.parent.mkdir(parents=True, exist_ok=True)
         kept.write_bytes(receipt.read_bytes())
         r.wrote(project.repo, kept)
         at = f" at {a.address}" if a.address else ""
         line = (f"Carried out by Hugin, {now:%Y-%m-%d %H:%M}: {describe(plan)}{at}; "
-                f"the receipt: [{kept.name}](../receipts/{kept.name}).")
+                f"the receipt: [{kept.name}](receipts/{kept.name}).")
     path.write_text(set_front_value(add_done(text, line), "status", "done"), encoding="utf-8", newline="\n")
     r.wrote(project.repo, path)
+    if plan["act"] != "none":   # our own reaction: the `done` row, with its id and link (where-things-lie, *The post's CSV*)
+        rec = path.parent.parent / f"{path.parent.name}.md"
+        append_rows(rec, [{"seen": now.strftime("%Y-%m-%dT%H:%M"), "kind": "like" if plan["act"] == "like" else "reply",
+                           "by": plan["account"], "id": a.address or path.stem, "state": "done",
+                           "text": plan["text"], "link": a.address or ""}])
+        r.wrote(project.repo, csv_of(rec))
     r.note(project.key, path, ("done: " + describe(plan)) + (f" {a.address}" if a.address else ""))
     rel = path.relative_to(project.repo.resolve()).as_posix()
     if owner.queue.is_file():

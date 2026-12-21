@@ -10,10 +10,10 @@ fields:
     source: "the guardrail publish-approval: everything up to the last button, then the yes to exactly that post"
     date: 2026-12-12
   record:
-    what: "The post record, as the path of its post.md in the post's project, made by the ordering agent before the order (where-things-lie, the record at publish time)"
+    what: "The post record, as the path of its record `<yyyy>/<mm>/<stem>.md` under `marketing/posts/` in the post's project (its `.csv` beside it), made by the ordering agent before the order (where-things-lie, the record at publish time)"
     required: true
     format: [md]
-    source: "where-things-lie: the post record is post.md"
+    source: "where-things-lie: the post record is `<stem>.md`, with `<stem>.csv` beside it"
     date: 2026-12-12
   page:
     what: "The Facebook page's name exactly as Meta Business Suite's channel picker shows it, never a sign-in"
@@ -68,7 +68,7 @@ One post needs two orders: `step: prepare`, then, after the approver's yes to th
 ```yaml
 order:
   step: prepare
-  record: projects/spring-fair/marketing/posts/2026-12-16-facebook-stall-list/post.md
+  record: projects/spring-fair/marketing/posts/2026/12/2026-12-16-facebook-stall-list.md
   page: Riverside Allotments
   kind: post
   text: |

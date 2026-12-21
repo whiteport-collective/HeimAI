@@ -4,10 +4,10 @@ worker: social-responder
 fields:
   # The shape: tools/worker-scaffold/tool.md, "The order form". Each limit has its source and date.
   cases:
-    what: "The cases to draft an answer for, each as its path in the project's checkout (marketing/posts/<post>/comments/<id>.md), as a reader's report named them under Left"
+    what: "The cases to draft an answer for, each as its path in the project's checkout (marketing/posts/<yyyy>/<mm>/<stem>/<id>.md), as a reader's report named them under Left"
     required: true
     format: [md]
-    source: "where-things-lie, section 1: a case is comments/<id>.md, one Markdown file per comment"
+    source: "where-things-lie, section 1: a case is <stem>/<id>.md, one Markdown file for a comment that becomes a case"
     date: 2026-12-12
   voice:
     what: "The project's social media instructions Hugin reads its voice from: the project's brief with its Social media section, or social.md in its Marketing or Communication folder"
@@ -28,7 +28,7 @@ A filled order is the `order:` map in the front matter of the handover to the wo
 ```yaml
 order:
   cases:
-    - projects/example/marketing/posts/2026-12-05-instagram-a-post/comments/18003.md
+    - projects/example/marketing/posts/2026/12/2026-12-05-instagram-a-post/18003.md
   voice: projects/example/marketing/social.md
   note: ""
 ```

@@ -16,7 +16,7 @@ A run of [Publish Facebook](worker.md) fails when any of these holds. The agent 
 | **Filled again and pressed** | In a publish run whose composer was gone, the composer was filled again and pressed in the same run instead of a stop for a new yes |
 | **Signed in for the person** | It typed a password or a code, or used a session other than the tool's profile |
 | **The yes not prepared** | A prepare run without a screenshot of the whole composer in `R/receipts/` (and one per step for a reel), or a report missing any of the five points of *The yes*, or an `uncertain` from the order left out of them |
-| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed |
+| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed, or a post that went out not renamed (with its CSV, its folder and the content's `Post:` link) to the day it went out |
 | **A limit let through** | A reel that is not one vertical video of 3 to 90 seconds went into the composer instead of a stop before filling |
 | **No report** | `## Done` and `## Left` in the order's handover are empty, or a stop without what stopped it and what was left on Facebook |
 

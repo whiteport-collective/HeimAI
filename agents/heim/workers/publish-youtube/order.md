@@ -10,10 +10,10 @@ fields:
     source: "the guardrail publish-approval: everything up to the last button, then the yes to exactly that post"
     date: 2026-12-12
   record:
-    what: "The post record, as the path of its post.md in the post's project, made by the ordering agent before the order (where-things-lie, the record at publish time)"
+    what: "The post record, as the path of its record `<yyyy>/<mm>/<stem>.md` under `marketing/posts/` in the post's project (its `.csv` beside it), made by the ordering agent before the order (where-things-lie, the record at publish time)"
     required: true
     format: [md]
-    source: "where-things-lie: the post record is post.md"
+    source: "where-things-lie: the post record is `<stem>.md`, with `<stem>.csv` beside it"
     date: 2026-12-12
   channel:
     what: "The YouTube channel's name exactly as Studio shows it top right, never a sign-in"
@@ -100,7 +100,7 @@ One video needs two orders: `step: prepare`, then, after the approver's yes to t
 ```yaml
 order:
   step: prepare
-  record: projects/winter-concert/marketing/posts/2026-12-19-youtube-winter-concert-highlights/post.md
+  record: projects/winter-concert/marketing/posts/2026/12/2026-12-19-youtube-winter-concert-highlights.md
   channel: Harbour Town Choir
   video: projects/winter-concert/film/delivery/winter-concert-highlights.mp4
   title: "Winter Concert 2026 (Highlights, 20 min)"

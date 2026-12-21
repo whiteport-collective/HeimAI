@@ -26,6 +26,8 @@ API = DATA / "api"
 ACCOUNT = "Northwind Pottery"
 POST = "2026-12-01-youtube-wheel-basics"
 OLD = "2026-09-01-youtube-glaze-firing-day"
+CSV_HEADER = "seen,at,kind,by,name,profile,id,count,state,text,link"
+KEY = "2026/12/" + POST
 
 
 def run(fn, argv):
@@ -120,12 +122,12 @@ class WatchPlan(unittest.TestCase):
     def due(self, posted, last="", watch=None, today="2026-12-10", listed=False):
         tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, tmp)
-        folder = tmp / f"{posted}-a-film"
-        folder.mkdir()
+        rec = tmp / f"{posted}-youtube-a-film.md"
+        rec.write_text("---\n---\n", encoding="utf-8")
         if last:
-            (folder / "numbers.csv").write_text(f"read_at,views,likes,shares,comments\n{last},1,1,,1\n", encoding="utf-8")
+            rec.with_suffix(".csv").write_text(f"{CSV_HEADER}\n{last},,views,,,,,1,,,\n", encoding="utf-8")
         meta = {"watch": watch} if watch is not None else {}
-        return reader.is_due(folder, meta, self.RULES, date.fromisoformat(today), listed)
+        return reader.is_due(rec, meta, self.RULES, date.fromisoformat(today), listed)
 
     def test_daily(self):
         self.assertTrue(self.due("2026-12-01")[0])
@@ -163,7 +165,11 @@ class Reader(unittest.TestCase):
         shutil.copytree(DATA / "heim", self.tmp / "heim")
         self.project = self.tmp / "heim" / "projects" / "pottery"
         self.rules = self.tmp / "heim" / "ravens" / "accounts" / "youtube-northwind-pottery.md"
-        self.post = self.project / "marketing" / "posts" / POST
+        self.posts = self.project / "marketing" / "posts"
+        self.rec = self.posts / KEY
+        self.post = self.rec.with_suffix(".md")      # the record
+        self.csv = self.rec.with_suffix(".csv")
+        self.cases = self.rec                        # the folder of case files
         self.order = ["--project", str(self.project), "--rules", str(self.rules), "--account", ACCOUNT]
 
     def r(self, *args, now="2026-12-10T08:00"):
@@ -193,31 +199,32 @@ class Reader(unittest.TestCase):
     def test_write_matches_the_answer_key(self):
         code, out, err = self.r("write", str(DATA / "judged.json"), *self.order)
         self.assertEqual(code, 0, err)
-        expected = DATA / "expected" / POST
+        expected = DATA / "expected" / KEY
         for path in sorted(expected.rglob("*")):
             if path.is_file():
-                got = self.post / path.relative_to(expected)
+                got = self.cases / path.relative_to(expected)
                 self.assertEqual(got.read_text(encoding="utf-8"), path.read_text(encoding="utf-8"), path.name)
-        self.assertEqual(sorted(p.name for p in (self.post / "comments").iterdir()),
-                         sorted(p.name for p in (expected / "comments").iterdir()))
+        self.assertEqual(sorted(p.name for p in self.cases.iterdir()), sorted(p.name for p in expected.iterdir()))
+        self.assertEqual(self.csv.read_text(encoding="utf-8"),
+                         (DATA / "expected" / (KEY + ".csv")).read_text(encoding="utf-8"))
         self.assertIn("written: numbers 1, cases 4, replies 3", out)
         self.assertIn("unknown: no rule fits", out)
         self.assertIn("question: an answer to propose", out)
         self.assertIn("the case is done, so the coordinator looks again", out)
-        self.assertIn(f"- a reply on a done case: look again · marketing/posts/{POST}/comments/UgxExisting01.md", out)
+        self.assertIn(f"- a reply on a done case: look again · marketing/posts/{KEY}/UgxExisting01.md", out)
 
     def test_write_twice_writes_nothing_twice(self):
         self.r("write", str(DATA / "judged.json"), *self.order)
-        before = {p: p.read_text(encoding="utf-8") for p in self.post.rglob("*") if p.is_file()}
+        before = {p: p.read_text(encoding="utf-8") for p in self.posts.rglob("*") if p.is_file()}
         code, out, _ = self.r("write", str(DATA / "judged.json"), *self.order)
         self.assertEqual(code, 0)
         self.assertIn("nothing new to write", out)
         self.assertNotIn("for the coordinator", out)
-        self.assertEqual(before, {p: p.read_text(encoding="utf-8") for p in self.post.rglob("*") if p.is_file()})
+        self.assertEqual(before, {p: p.read_text(encoding="utf-8") for p in self.posts.rglob("*") if p.is_file()})
 
     def test_a_case_is_never_rewritten(self):
         self.r("write", str(DATA / "judged.json"), *self.order)
-        case = self.post / "comments" / "UgzPraise0001.md"
+        case = self.cases / "UgzPraise0001.md"
         case.write_text(case.read_text(encoding="utf-8").replace("status: proposed", "status: approved"), encoding="utf-8")
         self.r("write", str(DATA / "judged.json"), *self.order, now="2026-12-11T08:00")
         self.assertIn("status: approved", case.read_text(encoding="utf-8"))
@@ -240,14 +247,14 @@ class Reader(unittest.TestCase):
         self.assertIn("type 'compliment' is not one of the rules' types", err)
         self.assertIn("comment UgzQuestion03: topics", err)
         self.assertIn("comment UgzQuestion03.r1: no summary", err)
-        self.assertFalse((self.post / "comments" / "UgzPraise0001.md").exists())
-        self.assertEqual(len((self.post / "numbers.csv").read_text(encoding="utf-8").splitlines()), 2)
+        self.assertFalse((self.cases / "UgzPraise0001.md").exists())
+        self.assertEqual(len(self.csv.read_text(encoding="utf-8").splitlines()), 4)
 
     def test_check_only(self):
         code, out, _ = self.r("write", str(DATA / "judged.json"), *self.order, "--check")
         self.assertEqual(code, 0)
         self.assertIn("ready to write", out)
-        self.assertFalse((self.post / "comments" / "UgzPraise0001.md").exists())
+        self.assertFalse((self.cases / "UgzPraise0001.md").exists())
 
     def test_another_account_is_refused(self):
         code, _, err = self.r("plan", "--project", str(self.project), "--rules", str(self.rules), "--account", "Other Channel",
@@ -256,7 +263,7 @@ class Reader(unittest.TestCase):
         self.assertIn("the rules are for 'Northwind Pottery'", err)
 
     def test_a_listed_post_of_another_account_is_refused(self):
-        rec = self.post / "post.md"
+        rec = self.post
         rec.write_text(rec.read_text(encoding="utf-8").replace('account: "Northwind Pottery"', 'account: "Other"')
                        .replace('channel: "youtube-northwind-pottery"', 'channel: "youtube-other"'), encoding="utf-8")
         code, _, err = self.r("plan", *self.order, "--posts", POST)
@@ -264,21 +271,43 @@ class Reader(unittest.TestCase):
         self.assertIn("not of youtube 'Northwind Pottery'", err)
 
     def test_only_the_channels_youtube_posts_are_due(self):
-        posts = self.project / "marketing" / "posts"
-        other = posts / "2026-12-02-linkedin-wheel-basics"   # another channel's post in the same posts/ folder
-        other.mkdir()
-        (other / "post.md").write_text('---\naddress: "https://example.org/p/1"\nchannel: "linkedin-northwind-pottery"\n'
+        posts = self.posts / "2026" / "12"
+        other = posts / "2026-12-02-linkedin-wheel-basics.md"   # another channel's post in the same posts/ folder
+        (other).write_text('---\naddress: "https://example.org/p/1"\nchannel: "linkedin-northwind-pottery"\n'
                                        'platform: "linkedin"\naccount: "Northwind Pottery"\nstatus: watching\n---\n', encoding="utf-8")
-        old = posts / "2026-12-03-youtube-no-channel"   # a record from before channel: was written: platform and account
-        old.mkdir()
-        (old / "post.md").write_text('---\naddress: "https://www.youtube.com/watch?v=Np0tWheel01"\nplatform: "youtube"\n'
+        old = posts / "2026-12-03-youtube-no-channel.md"   # a record from before channel: was written: platform and account
+        old.write_text('---\naddress: "https://www.youtube.com/watch?v=Np0tWheel01"\nplatform: "youtube"\n'
                                      'account: "Northwind Pottery"\nstatus: watching\n---\n', encoding="utf-8")
         stray = self.project / "marketing" / "youtube" / "2026-12-04-old-layout"   # the layout before 2026-12-14 is not read
         stray.mkdir(parents=True)
-        shutil.copy(self.post / "post.md", stray / "post.md")
+        shutil.copy(self.post, stray / "post.md")
+        legacy = self.posts / "2026-12-05-youtube-one-folder"   # the one-folder post layout before HEI-374 is not read
+        legacy.mkdir()
+        shutil.copy(self.post, legacy / "post.md")
         code, out, _ = self.r("plan", *self.order, "--posts", "due")
         self.assertEqual(code, 0)
         self.assertEqual([p["post"] for p in json.loads(out)], [OLD, POST, "2026-12-03-youtube-no-channel"])
+
+    def test_discovery_reads_posts_yyyy_mm_only(self):
+        self.assertEqual([r.stem for r in reader.post_records(reader.project_of(str(self.project)), ACCOUNT, "due")[0]],
+                         [OLD, POST])
+
+    def test_csv_has_the_header_and_the_comment_rows_once(self):
+        self.r("write", str(DATA / "judged.json"), *self.order)
+        lines = self.csv.read_text(encoding="utf-8").splitlines()
+        self.assertEqual(lines[0], CSV_HEADER)
+        import csv as _csv
+        rows = list(_csv.DictReader(self.csv.open(encoding="utf-8", newline="")))
+        comments = [r for r in rows if r["kind"] in ("comment", "reply") and r["id"]]
+        self.assertEqual(len(comments), len({r["id"] for r in comments}))
+        self.assertIn("UgzPraise0001", {r["id"] for r in comments})
+        self.assertEqual([r["count"] for r in rows if r["kind"] == "views"], ["1502", "1843"])
+
+    def test_the_same_reading_time_adds_no_second_views_row(self):
+        self.r("write", str(DATA / "judged.json"), *self.order)
+        n = len(self.csv.read_text(encoding="utf-8").splitlines())
+        self.r("write", str(DATA / "judged.json"), *self.order)
+        self.assertEqual(len(self.csv.read_text(encoding="utf-8").splitlines()), n)
 
     def test_bad_rules(self):
         self.rules.write_text(self.rules.read_text(encoding="utf-8").replace("action: like", "action: answer"), encoding="utf-8")

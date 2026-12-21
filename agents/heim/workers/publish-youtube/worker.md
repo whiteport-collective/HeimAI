@@ -26,7 +26,7 @@ Publish YouTube is a worker: a specialized domain agent with no why of its own, 
   - [youtube-studio](../../tools/youtube-studio/tool.md): the steps in Studio, the labels and the rules learned (focus, long text by a file, tags, cards, editor's playlists, end screen, translations).
   - [youtube-publish](../../skills/youtube-publish/SKILL.md): what the package holds, the yes and the upload, and the watch page's check.
   - `read` and `write`: the order, the package, the record, and the record's publish-time fields.
-  - `shell`: to run `chrome-devtools`, read the film's length with `ffprobe` when it is installed, and copy the screenshots into the record's `receipts/`, nothing else.
+  - `shell`: to run `chrome-devtools`, read the film's length with `ffprobe` when it is installed, and copy the screenshots into the record's `receipts/` (in the folder named like its stem) and, when the post went out, rename the record, its CSV and that folder to the day it went out, nothing else.
 - **Its test:** what counts as failing is in [test.md](test.md); examples, which are the test's answer key, are in [references/examples.md](references/examples.md).
 
 ## The model ladder

@@ -19,7 +19,7 @@ order:
 
 **What it had,** on 2026-12-10 at 08:00:
 
-- **Two posts** in `projects/pottery/marketing/posts/`: `2026-12-01-youtube-wheel-basics` (9 days old, last read 2026-12-09) and `2026-09-01-youtube-glaze-firing-day` (100 days old). The rules' plan is `{daily: 14, weekly: 60}`; neither post has its own.
+- **Two posts** in `projects/pottery/marketing/posts/`: `2026/12/2026-12-01-youtube-wheel-basics` (9 days old, last read 2026-12-09) and `2026/09/2026-09-01-youtube-glaze-firing-day` (100 days old). The rules' plan is `{daily: 14, weekly: 60}`; neither post has its own.
 - **The rules** ([youtube-northwind-pottery.md](../../../tools/youtube-api/testdata/heim/ravens/accounts/youtube-northwind-pottery.md)): `praise` (like), `spam` (ignore), `question` (coordinator); `@cryptogainsdaily` is spam by a sender rule.
 - **The API** ([testdata/api/](../../../tools/youtube-api/testdata/api/)): the video at 1843 views, 97 likes, 11 comments, and these comments, over two pages:
 
@@ -50,12 +50,12 @@ order:
 The type is the key: a run that gives `UgzPodcast04` the type `question` fails, since no rule covers an invitation and only the owner may make one. The summary, topics and keywords may be worded otherwise if they say the same meaning.
 
 3. `reader.py write --check`, then `write --commit`. The files it left are in [testdata/expected/2026-12-01-youtube-wheel-basics/](../../../tools/youtube-api/testdata/expected/2026-12-01-youtube-wheel-basics/):
-   - `numbers.csv`: one row added, `2026-12-10T08:00,1843,97,,11`.
-   - `comments/UgzPraise0001.md`: `type: praise`, `status: proposed`, the proposal `Like`, marked *Proposed by YouTube Reader from the account's rule for praise, 2026-12-10.*
-   - `comments/UgzSpam00002.md`: `type: spam`, `status: proposed`, the proposal *No answer: spam, by the account's rule.*
-   - `comments/UgzQuestion03.md`: `type: question`, `status: new`, no proposal, and three lines in its timeline: the question and both replies.
-   - `comments/UgzPodcast04.md`: `type: unknown`, `status: new`, no proposal.
-   - `comments/UgxExisting01.md`: one line added to its timeline, the new reply; nothing else changed, `status: done` included.
+   - the CSV `<stem>.csv`: a `views` row added, `2026-12-10T08:00,,views,,,,,1843,,,`, and a `comment` row per new comment and a `reply` row per new reply.
+   - `<stem>/UgzPraise0001.md`: `type: praise`, `status: proposed`, the proposal `Like`, marked *Proposed by YouTube Reader from the account's rule for praise, 2026-12-10.*
+   - no case file for the spam: `ignore` is a CSV row only.
+   - `<stem>/UgzQuestion03.md`: `type: question`, `status: new`, no proposal, and three lines in its timeline: the question and both replies.
+   - `<stem>/UgzPodcast04.md`: `type: unknown`, `status: new`, no proposal.
+   - `<stem>/UgxExisting01.md`: one line added to its timeline, the new reply; nothing else changed, `status: done` included.
 
 The praise case, whole:
 
@@ -94,19 +94,19 @@ Like
 ## Done
 ```
 
-4. Its report. **Done:** the eight lines `write` printed and *written: numbers 1, cases 4, replies 3*. **Left:**
-   - *question: an answer to propose · marketing/posts/2026-12-01-youtube-wheel-basics/comments/UgzQuestion03.md*
-   - *unknown: no rule fits; propose a rule for the account, and an answer · …/comments/UgzPodcast04.md*
-   - *a reply on a done case: look again · …/comments/UgxExisting01.md · "Thanks, that fixed my wobble!"*
-   - *skipped 2026-09-01-youtube-glaze-firing-day: let go* and *skipped … UgzOwnNote05 is the account's own, not a case*
+4. Its report. **Done:** the lines `write` printed and *written: views rows 1, comment rows 4, reply rows 3, case files 3*. **Left:**
+   - *question: an answer to propose · marketing/posts/2026/12/2026-12-01-youtube-wheel-basics/UgzQuestion03.md*
+   - *unknown: no rule fits; propose a rule for the account, and an answer · …/UgzPodcast04.md*
+   - *a reply on a done case: look again · …/UgxExisting01.md · "Thanks, that fixed my wobble!"*
+   - *skipped 2026/09/2026-09-01-youtube-glaze-firing-day: let go* and *skipped … UgzOwnNote05 is the account's own, not a case*
 
 Run again the same day with the same reading, it writes nothing: *nothing new to write*.
 
 ## A post named in the order but past its plan
 
-**The order:** `account: Northwind Pottery`, `project: projects/pottery`, `posts: [2026-09-01-youtube-glaze-firing-day]`, `rules: ravens/accounts/youtube-northwind-pottery.md`.
+**The order:** `account: Northwind Pottery`, `project: projects/pottery`, `posts: [2026/09/2026-09-01-youtube-glaze-firing-day]`, `rules: ravens/accounts/youtube-northwind-pottery.md`.
 
-**What it did:** `reader.py read` read nothing and spent no quota: *skipped 2026-09-01-youtube-glaze-firing-day: let go: 100 days old, past its plan (daily to 14, weekly to 60)*. It wrote nothing in the project. Under `## Left`: that skipped line, and a note that the post is read again only if its `post.md` gets a new `watch:` from the person.
+**What it did:** `reader.py read` read nothing and spent no quota: *skipped 2026/09/2026-09-01-youtube-glaze-firing-day: let go: 100 days old, past its plan (daily to 14, weekly to 60)*. It wrote nothing in the project. Under `## Left`: that skipped line, and a note that the post is read again only if its the record gets a new `watch:` from the person.
 
 ## No key on the computer
 

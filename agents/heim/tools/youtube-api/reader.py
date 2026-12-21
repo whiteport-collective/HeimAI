@@ -1,15 +1,16 @@
 """YouTube Reader's fixed steps: which posts are due by their watch plan, what is new on them, and writing it down.
 
-  python reader.py plan  --project <folder> --rules <file> --account <channel> --posts due|<folder>[,<folder>…]
+  python reader.py plan  --project <folder> --rules <file> --account <channel> --posts due|<post>[,<post>…]
   python reader.py read  --project … --rules … --account … --posts … [--out <reading.json>] [--fixtures <folder>]
   python reader.py write <reading.json> --project … --rules … --account … [--check] [--commit]
 
-A project's posts lie in `marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/` (`marketing:` in the project's feature.yaml,
+A project's posts lie in `marketing/posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<slug>.md`, each with its CSV (`marketing:` in the project's feature.yaml,
 else its floor plan, default `marketing/`); the Reader's are those whose record names the order's channel (`channel: youtube-<account>`,
 or in a record without it, `platform: youtube` and `account:`). `read` writes a reading in the shape social-round takes, with every new comment and reply listed
 and the fields the worker judges left empty (type, summary, topics, keywords). The worker fills them; `write` checks
 them, adds the light proposal the account's rules give, and writes the files in social-round's shapes: one row in
-numbers.csv, a case per new comment, a reply as a line in its comment's timeline. Nothing is written twice. See tool.md
+the post's CSV (views, likes and comments rows; a comment row per new comment or reply), a case per new comment in the
+post's folder, a reply as a line in its comment's timeline. Nothing is written twice. See tool.md
 beside this file.
 """
 from __future__ import annotations
@@ -29,7 +30,7 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "social-round"))
 sys.path.insert(0, str(HERE.parent / "heim-floor"))
 import youtube  # noqa: E402
-import round as er  # noqa: E402  social-round's small file helpers and numbers.csv writer, so the shapes stay one
+import round as er  # noqa: E402  social-round's small file helpers and the post's CSV writer, so the shapes stay one
 import floor  # noqa: E402
 
 PLATFORM = "youtube"
@@ -110,7 +111,7 @@ class Project:
     key: str
     repo: Path        # the git checkout the project lies in
     folder: Path      # the project's folder
-    posts: Path       # its marketing/posts/ folder, one folder per post on every channel
+    posts: Path       # its marketing/posts/ folder: <yyyy>/<mm>/<stem>.md and .csv per post, on every channel
     written: set = field(default_factory=set)
     created: set = field(default_factory=set)   # the cases written in this run
     reopened: list = field(default_factory=list)  # (case, status): a reply on a decided case, for the coordinator
@@ -155,62 +156,72 @@ def is_readers(meta: dict, account: str) -> bool:
     return er.platform_of(meta) == PLATFORM and str(meta.get("account") or "") == account
 
 
-def post_folders(project: Project, account: str, posts) -> tuple[list[Path], bool]:
-    """The post folders the order names, or every YouTube post of the channel when it says `due`; and whether `due`."""
+def post_records(project: Project, account: str, posts) -> tuple[list[Path], bool]:
+    """The post records the order names, or every YouTube post of the channel when it says `due`; and whether `due`.
+    A named post is its stem (`2026-12-01-youtube-wheel-basics`, with or without `.md`), `<yyyy>/<mm>/<stem>`, or a path."""
     names = posts if isinstance(posts, list) else [p.strip() for p in str(posts or "").split(",") if p.strip()]
     if names == ["due"]:
         found = []
-        for rec in sorted(project.posts.glob("*/post.md")):
+        for rec in sorted(project.posts.glob("[0-9][0-9][0-9][0-9]/[0-9][0-9]/*.md")):
             meta, _ = er.front(rec)
             if is_readers(meta, account):
-                found.append(rec.parent)
+                found.append(rec)
         return found, True
     out = []
     for n in names:
-        folder = Path(n) if Path(n).is_absolute() else project.posts / Path(n).name
-        rec = folder / "post.md"
+        bare = n[:-3] if n.endswith(".md") else n
+        if Path(n).is_absolute():
+            rec = Path(bare + ".md")
+        elif "/" in bare:
+            rec = project.posts / (bare + ".md")
+        else:
+            rec = next(iter(sorted(project.posts.glob(f"[0-9][0-9][0-9][0-9]/[0-9][0-9]/{bare}.md"))), project.posts / (bare + ".md"))
         if not rec.is_file():
             raise ReaderError(f"no post record {n} in {project.rel(project.posts)}")
         meta, _ = er.front(rec)
         if not is_readers(meta, account):
             raise ReaderError(f"{n} is a post of {meta.get('platform') or meta.get('channel')!r} {meta.get('account')!r}, "
                               f"not of youtube {account!r}")
-        out.append(folder)
+        out.append(rec)
     if not out:
-        raise ReaderError("posts: `due`, or the post folders to read")
+        raise ReaderError("posts: `due`, or the post records to read")
     return out, False
 
 
-def published_of(folder: Path, meta: dict) -> date:
-    for value in (meta.get("posted"), folder.name):
+def key_of(project: Project, rec: Path) -> str:
+    """The post's name in a reading: `<yyyy>/<mm>/<stem>` from posts/."""
+    return rec.resolve().relative_to(project.posts.resolve()).with_suffix("").as_posix()
+
+
+def published_of(rec: Path, meta: dict) -> date:
+    for value in (meta.get("posted"), rec.stem):
         try:
             return date.fromisoformat(str(value or "")[:10])
         except ValueError:
             continue
-    raise ReaderError(f"{folder.name}: no `posted` time and no date in the folder's name")
+    raise ReaderError(f"{rec.stem}: no `posted` time and no date in the record's name")
 
 
-def last_reading(folder: Path) -> str:
-    path = folder / "numbers.csv"
-    rows = path.read_text(encoding="utf-8").splitlines()[1:] if path.is_file() else []
-    rows = [r for r in rows if r.strip()]
-    return rows[-1].split(",", 1)[0] if rows else ""
+def last_reading(rec: Path) -> str:
+    """The time of the latest `views` row in the post's CSV, else empty."""
+    seen = [r["seen"] for r in er.csv_rows(rec) if r["kind"] == "views" and r["seen"]]
+    return max(seen) if seen else ""
 
 
-def is_due(folder: Path, meta: dict, rules: dict, today: date, listed: bool) -> tuple[bool, str]:
+def is_due(rec: Path, meta: dict, rules: dict, today: date, listed: bool) -> tuple[bool, str]:
     """Read today? A post past its plan is never read; a listed post inside its plan is read; under `due`, a post is
     read when its phase's days have passed since its last reading."""
     try:
         plan = watch_plan(meta["watch"]) if meta.get("watch") not in (None, "", "default") else watch_plan(rules.get("watch"))
     except ReaderError as e:
-        raise ReaderError(f"{folder.name}: watch: {e}") from None
+        raise ReaderError(f"{rec.stem}: watch: {e}") from None
     if plan == "stop":
         return False, "its watch plan says stop"
-    age = (today - published_of(folder, meta)).days
+    age = (today - published_of(rec, meta)).days
     phase = next(((n, every) for n, every in PHASES if n in plan and age <= plan[n]), None)
     if not phase:
         return False, f"let go: {age} days old, past its plan ({', '.join(f'{k} to {v}' for k, v in plan.items())})"
-    last = last_reading(folder)
+    last = last_reading(rec)
     if listed:
         return True, f"listed in the order; {phase[0]}, {age} days old"
     if not last:
@@ -239,13 +250,13 @@ def item_of(c: dict, parent: str = "") -> dict:
     return item
 
 
-def read_post(client: youtube.Client, folder: Path, meta: dict, rules: dict) -> tuple[dict, list[str]]:
+def read_post(client: youtube.Client, project: Project, rec: Path, meta: dict, rules: dict) -> tuple[dict, list[str]]:
     """One post's reading: its numbers, and every comment with no case yet and every reply not yet in its case."""
     address = str(meta.get("address") or "").strip()
     if not address:
-        raise ReaderError(f"{folder.name}: the record has no address yet")
+        raise ReaderError(f"{rec.stem}: the record has no address yet")
     video = youtube.get_video(client, address)
-    last = last_reading(folder)
+    last = last_reading(rec)
     since = None
     if last:  # a day's margin for the time zone; what is already written is known by its id, never by its time
         since = (datetime.fromisoformat(last[:16]) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M")
@@ -253,11 +264,11 @@ def read_post(client: youtube.Client, folder: Path, meta: dict, rules: dict) -> 
     own = str(rules.get("channel_id") or "")
     items, notes = [], []
     for t in threads["comments"]:
-        case = folder / "comments" / f"{er.safe_id(t['id'])}.md"
+        case = er.stem_dir(rec) / f"{er.safe_id(t['id'])}.md"
         held = case.read_text(encoding="utf-8") if case.is_file() else ""
         if not held:
             if own and t["author"].get("channel_id") == own:
-                notes.append(f"{folder.name}: comment {t['id']} is the account's own, not a case")
+                notes.append(f"{rec.stem}: comment {t['id']} is the account's own, not a case")
                 continue  # its replies are not cases either
             item = item_of(t)
             item.update({"type": sender_type(rules, t["author"]), "topics": [], "keywords": []})
@@ -268,10 +279,10 @@ def read_post(client: youtube.Client, folder: Path, meta: dict, rules: dict) -> 
             if r["id"] not in held:
                 items.append(item_of(r, parent=t["id"]))
     if threads.get("disabled"):
-        notes.append(f"{folder.name}: comments are turned off on the video")
+        notes.append(f"{rec.stem}: comments are turned off on the video")
     if threads.get("more"):
-        notes.append(f"{folder.name}: more comment pages than were read (--max-pages)")
-    post = {"address": address, "folder": folder.name, "published": video["published"][:10], "text": video["title"],
+        notes.append(f"{rec.stem}: more comment pages than were read (--max-pages)")
+    post = {"address": address, "folder": key_of(project, rec), "published": video["published"][:10], "text": video["title"],
             "numbers": {"views": video["views"], "likes": video["likes"], "comments": video["comments"]},
             "comments": items}
     return post, notes
@@ -392,9 +403,20 @@ def attach_reply(case: Path, item: dict) -> tuple[str, str]:
         (status if decided else "")
 
 
+def csv_comment(project: Project, rec: Path, c: dict, read_at: str) -> None:
+    """The comment's (or reply's) row in the post's CSV, once; its case file, when it has one, stays beside the post."""
+    if any(r["id"] == str(c["id"]) and r["kind"] in ("comment", "reply") for r in er.csv_rows(rec)):
+        return
+    who = c.get("from") or {}
+    er.append_rows(rec, [{"seen": read_at[:16], "at": str(c.get("received") or "")[:16], "kind": "reply" if c.get("parent") else "comment",
+                          "name": who.get("name") or "", "profile": who.get("address") or who.get("handle") or "",
+                          "id": str(c["id"]), "text": (c.get("text") or "").strip(), "link": str(c.get("original") or "")}])
+    project.written.add(er.csv_of(rec))
+
+
 def write_post(project: Project, post: dict, account: str, read_at: str, log: list[str], counts: dict) -> None:
-    folder = project.posts / post["folder"]
-    rec = folder / "post.md"
+    rec = project.posts / f"{post['folder']}.md"
+    folder = er.stem_dir(rec)
     meta, _ = er.front(rec)
     if str(meta.get("address") or "").strip() != str(post.get("address") or "").strip():
         raise ReaderError(f"{post['folder']}: the record's address is not the reading's")
@@ -402,29 +424,31 @@ def write_post(project: Project, post: dict, account: str, read_at: str, log: li
         rec.write_text(er.set_front_value(rec.read_text(encoding="utf-8"), "status", "watching"), encoding="utf-8", newline="")
         project.written.add(rec)
         log.append(f"{project.rel(rec)} · watching")
-    if post.get("numbers") and er.add_numbers(folder, read_at, post["numbers"]):
-        project.written.add(folder / "numbers.csv")
+    if post.get("numbers") and er.add_numbers(rec, read_at, post["numbers"]):
+        project.written.add(er.csv_of(rec))
         counts["numbers"] += 1
         n = post["numbers"]
-        log.append(f"{project.rel(folder / 'numbers.csv')} · numbers read (views {n.get('views')}, likes {n.get('likes')}, comments {n.get('comments')})")
+        log.append(f"{project.rel(er.csv_of(rec))} · numbers read (views {n.get('views')}, likes {n.get('likes')}, comments {n.get('comments')})")
     for c in post.get("comments") or []:
-        parent = folder / "comments" / f"{er.safe_id(c['parent'])}.md" if c.get("parent") else None
+        parent = folder / f"{er.safe_id(c['parent'])}.md" if c.get("parent") else None
         if parent and parent.is_file():
             what, decided = attach_reply(parent, c)
             if what:
+                csv_comment(project, rec, c, read_at)
                 if decided:
                     project.reopened.append((parent, decided, c))
                 project.written.add(parent)
                 counts["replies"] += 1
                 log.append(f"{project.rel(parent)} · {what}")
             continue
-        path = folder / "comments" / f"{er.safe_id(c['id'])}.md"
+        path = folder / f"{er.safe_id(c['id'])}.md"
         if path.exists():  # a case is never rewritten: its status and proposal may already be the person's
             continue
         if parent:  # a reply whose comment has no case: kept as its own case, so nothing is lost
             c = {**c, "type": c.get("type") or "unknown", "topics": c.get("topics") or ["reply"],
                  "keywords": c.get("keywords") or ["reply"]}
         er.write_new(path, case_text(c, account, post["address"]))
+        csv_comment(project, rec, c, read_at)
         project.written.add(path)
         project.created.add(path)
         counts["cases"] += 1
@@ -438,7 +462,7 @@ def for_coordinator(reading: dict, rules: dict, project: Project) -> list[str]:
         for c in post.get("comments") or []:
             if c.get("parent"):
                 continue
-            case = project.posts / str(post.get("folder")) / "comments" / f"{er.safe_id(c['id'])}.md"
+            case = project.posts / str(post.get("folder")) / f"{er.safe_id(c['id'])}.md"
             if case not in project.created:
                 continue
             path = project.rel(case)
@@ -470,27 +494,27 @@ def commit(project: Project, account: str, now: datetime) -> str:
 # ---------- the commands ----------
 
 def cmd_plan(a, project, rules, today, now) -> int:
-    folders, due_mode = post_folders(project, a.account, a.posts)
+    recs, due_mode = post_records(project, a.account, a.posts)
     rows = []
-    for folder in folders:
-        meta, _ = er.front(folder / "post.md")
-        read, why = is_due(folder, meta, rules, today, listed=not due_mode)
-        rows.append({"post": folder.name, "read": read, "why": why})
+    for rec in recs:
+        meta, _ = er.front(rec)
+        read, why = is_due(rec, meta, rules, today, listed=not due_mode)
+        rows.append({"post": rec.stem, "read": read, "why": why})
     print(json.dumps(rows, ensure_ascii=False, indent=2))
     return 0
 
 
 def cmd_read(a, project, rules, today, now) -> int:
-    folders, due_mode = post_folders(project, a.account, a.posts)
+    recs, due_mode = post_records(project, a.account, a.posts)
     client = youtube.client_from(a.fixtures)
     posts, skipped = [], []
-    for folder in folders:
-        meta, _ = er.front(folder / "post.md")
-        read, why = is_due(folder, meta, rules, today, listed=not due_mode)
+    for rec in recs:
+        meta, _ = er.front(rec)
+        read, why = is_due(rec, meta, rules, today, listed=not due_mode)
         if not read:
-            skipped.append(f"{folder.name}: {why}")
+            skipped.append(f"{rec.stem}: {why}")
             continue
-        post, notes = read_post(client, folder, meta, rules)
+        post, notes = read_post(client, project, rec, meta, rules)
         posts.append(post)
         skipped += notes
     reading = {"platform": PLATFORM, "account": a.account, "read_at": now.strftime("%Y-%m-%dT%H:%M"),
@@ -514,7 +538,7 @@ def cmd_write(a, project, rules, today, now) -> int:
     reading = json.loads(Path(a.reading).read_text(encoding="utf-8"))
     errs = check_reading(reading, rules, a.account)
     for post in reading.get("posts") or []:
-        if not (project.posts / str(post.get("folder") or "") / "post.md").is_file():
+        if not (project.posts / f"{post.get('folder') or ''}.md").is_file():
             errs.append(f"{post.get('folder')}: no post record in {project.rel(project.posts)}")
     if errs:
         raise ReaderError("the reading is not ready to write, nothing written:\n  " + "\n  ".join(errs))
@@ -555,7 +579,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("plan", help="which posts are read today, by their watch plan")
     order_args(s)
-    s.add_argument("--posts", required=True, help="due, or the post folders, comma-separated")
+    s.add_argument("--posts", required=True, help="due, or the post records (their stems), comma-separated")
     s = sub.add_parser("read", help="read what is new on the posts due, as a reading to judge")
     order_args(s)
     s.add_argument("--posts", required=True)

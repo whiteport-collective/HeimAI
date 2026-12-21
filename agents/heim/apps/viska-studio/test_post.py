@@ -126,8 +126,8 @@ class Click(Base):
     def test_the_click_writes_the_record_commits_pushes_and_pings_hugin(self):
         self.heim()
         out = self.click(self.BODY)
-        rec = self.root / "projects" / PID / "marketing/posts/2026-12-09-linkedin-the-garden-teaser/post.md"
-        self.assertEqual(out["record"], f"alex-heim:projects/{PID}/marketing/posts/2026-12-09-linkedin-the-garden-teaser/post.md")
+        rec = self.root / "projects" / PID / "marketing/posts/2026/12/2026-12-09-linkedin-the-garden-teaser.md"
+        self.assertEqual(out["record"], f"alex-heim:projects/{PID}/marketing/posts/2026/12/2026-12-09-linkedin-the-garden-teaser.md")
         meta, body = post.R.front(rec)
         self.assertEqual(meta["status"], "approved")
         self.assertEqual((meta["channel"], meta["platform"], meta["account"]), ("linkedin-alex-example", "linkedin", "Alex Example"))
@@ -139,7 +139,10 @@ class Click(Base):
         self.assertIn("The garden is in bloom.", body)
         self.assertTrue(out["pushed"])
         self.assertEqual(out["issue"], "HEI-900")
-        self.assertIn("marketing/posts/2026-12-09-linkedin-the-garden-teaser/post.md", git(self.root, "show", "--name-only", "origin/main"))
+        shown = git(self.root, "show", "--name-only", "origin/main")
+        self.assertIn("marketing/posts/2026/12/2026-12-09-linkedin-the-garden-teaser.md", shown)
+        self.assertIn("marketing/posts/2026/12/2026-12-09-linkedin-the-garden-teaser.csv", shown)
+        self.assertEqual(rec.with_suffix(".csv").read_text(encoding="utf-8"), "seen,at,kind,by,name,profile,id,count,state,text,link" + chr(10))
         title, desc = self.pings[0]
         self.assertEqual(title, "Post: The garden teaser on linkedin Alex Example")
         self.assertIn("the approval of this post", desc)
@@ -158,7 +161,7 @@ class Click(Base):
         self.heim()
         out = self.click({**self.BODY, "when": "2026-12-12T09:30"})
         self.assertEqual(out["when"], "2026-12-12T09:30")
-        self.assertIn("/marketing/posts/2026-12-12-linkedin-", out["record"])
+        self.assertIn("/marketing/posts/2026/12/2026-12-12-linkedin-", out["record"])
         self.assertTrue(self.pings[0][0].endswith(" at 2026-12-12 09:30"))
 
     def test_refusals(self):
@@ -190,28 +193,28 @@ class Click(Base):
     def test_a_taken_folder_gets_2_and_only_posts_is_read(self):
         self.heim()
         marketing = self.root / "projects" / PID / "marketing"
-        closed = marketing / "posts/2026-12-09-linkedin-the-garden-teaser/post.md"
+        closed = marketing / "posts/2026/12/2026-12-09-linkedin-the-garden-teaser.md"
         closed.parent.mkdir(parents=True)
         closed.write_text(f"---\nplatform: linkedin\naccount: Alex Example\nstatus: closed\nproduction: {PID}/teaser\n---\n", encoding="utf-8")
-        for stray in ("campaigns/spring/post.md", "linkedin/2026-12-01-old-layout/post.md"):   # never a post folder
+        for stray in ("campaigns/spring/post.md", "linkedin/2026-12-01-old-layout/post.md", "posts/2026-12-01-linkedin-one-folder/post.md"):   # never a post
             (marketing / stray).parent.mkdir(parents=True)
             (marketing / stray).write_text(f"---\nplatform: linkedin\naccount: Alex Example\nstatus: approved\nproduction: {PID}/teaser\n---\n",
                                            encoding="utf-8")
         out = self.click(self.BODY)
-        self.assertTrue(out["record"].endswith("/marketing/posts/2026-12-09-linkedin-the-garden-teaser-2/post.md"))
+        self.assertTrue(out["record"].endswith("/marketing/posts/2026/12/2026-12-09-linkedin-the-garden-teaser-2.md"))
         records = post.records_of(post.project_of(post.owner_of(self.root, None)[0], self.h.project_dir(PID)))
-        self.assertEqual([r["folder"] for r in records],
-                         ["posts/2026-12-09-linkedin-the-garden-teaser", "posts/2026-12-09-linkedin-the-garden-teaser-2"])
-        self.assertEqual(records[1]["channel"], "linkedin-alex-example")
+        self.assertEqual(sorted(r["folder"] for r in records),
+                         ["posts/2026/12/2026-12-09-linkedin-the-garden-teaser", "posts/2026/12/2026-12-09-linkedin-the-garden-teaser-2"])
+        self.assertEqual(next(r for r in records if r["folder"].endswith("-2"))["channel"], "linkedin-alex-example")
 
     def test_the_project_floor_plan_key_marketing_names_the_folder(self):
         self.heim()
         (self.root / "projects" / PID / "heimai.yaml").write_text("marketing: outreach/\n", encoding="utf-8")
         out = self.click(self.BODY)
-        self.assertEqual(out["record"], f"alex-heim:projects/{PID}/outreach/posts/2026-12-09-linkedin-the-garden-teaser/post.md")
+        self.assertEqual(out["record"], f"alex-heim:projects/{PID}/outreach/posts/2026/12/2026-12-09-linkedin-the-garden-teaser.md")
         with self.assertRaises(post.PostError) as e:
             self.click(self.BODY)
-        self.assertIn("outreach/posts/2026-12-09-linkedin-the-garden-teaser", str(e.exception))
+        self.assertIn("outreach/posts/2026/12/2026-12-09-linkedin-the-garden-teaser", str(e.exception))
 
     def test_a_failed_push_keeps_the_commit_and_does_not_ping(self):
         self.heim()

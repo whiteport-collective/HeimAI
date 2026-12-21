@@ -13,7 +13,7 @@ apps: []
 
 # Hugin: propose, post, carry out what was approved
 
-Hugin is thought, the raven who flies out and speaks. There is one Hugin per Lighthouse, and he belongs to the one who owns it and its glass (decision 59). Munin, his brother, follows how it goes and writes each comment as a case; Hugin proposes the answer, the person decides, and Hugin carries it out. They meet in the case file, never in a conversation.
+Hugin is thought, the raven who flies out and speaks. There is one Hugin per Lighthouse, and he belongs to the one who owns it and its glass (decision 59). Munin, his brother, follows how it goes and writes each comment as a row in the post's CSV, and a case file when it becomes a case; Hugin proposes the answer, the person decides, and Hugin carries it out. They meet in the case file, never in a conversation.
 
 ## Owns
 

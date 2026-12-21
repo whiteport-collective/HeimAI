@@ -85,7 +85,7 @@ class Heims:
         return self.run("run", "--readings", str(self.readings), "--force", now=now)
 
     def posts(self, project):
-        return sorted((self.owner / "projects" / project / "marketing" / "posts").glob("*"))
+        return sorted((self.owner / "projects" / project / "marketing" / "posts").glob("[0-9][0-9][0-9][0-9]/[0-9][0-9]/*.md"))
 
     def queue(self):
         q = self.owner / "tasks" / "queue.md"
@@ -105,17 +105,21 @@ class Placing(unittest.TestCase):
         code, out = self.h.round()
         self.assertEqual(code, 0, out)
         self.assertEqual(self.h.posts("climate"), [])
-        [folder] = self.h.posts("dance")
-        self.assertEqual(folder.name, "2026-12-08-linkedin-tango-night-on-friday-come-dance")
-        meta, _ = sr.front(folder / "post.md")
+        [rec] = self.h.posts("dance")
+        self.assertEqual(rec.relative_to(rec.parents[2]).as_posix(), "2026/12/2026-12-08-linkedin-tango-night-on-friday-come-dance.md")
+        meta, _ = sr.front(rec)
         self.assertEqual((meta["address"], meta["status"]), ("https://example.org/p/1", "watching"))
         self.assertEqual((meta["channel"], meta["platform"], meta["origin"]), ("linkedin-alex-example", "linkedin", "found"))
-        self.assertIn("2026-12-09T08:00,120,4,1,1", (folder / "numbers.csv").read_text(encoding="utf-8"))
-        case, body = sr.front(folder / "comments" / "c1.md")
+        self.assertEqual(sr.csv_of(rec).read_text(encoding="utf-8").splitlines()[:5],
+                         ["seen,at,kind,by,name,profile,id,count,state,text,link",
+                          "2026-12-09T08:00,,views,,,,,120,,,", "2026-12-09T08:00,,like,,,,,4,,,",
+                          "2026-12-09T08:00,,share,,,,,1,,,", "2026-12-09T08:00,,comment,,,,,1,,,"])
+        self.assertFalse((rec.parent / "numbers.csv").exists() or (rec.parent / "post.md").exists())
+        case, body = sr.front(sr.stem_dir(rec) / "c1.md")
         self.assertEqual((case["status"], case["from"]["handle"], case["channel"]), ("new", "robin-sample", "linkedin"))
         self.assertTrue(body.startswith("Count me in!"))
         self.assertIn("## Proposal", body)
-        self.assertIn("· dance · owner-heim:projects/dance/marketing/posts/2026-12-08-linkedin-", self.h.log())
+        self.assertIn("· dance · owner-heim:projects/dance/marketing/posts/2026/12/2026-12-08-linkedin-", self.h.log())
         self.assertIn("round done: posts 1, records 1, numbers 1, cases 1, asked 0", self.h.log())
         self.assertFalse((self.h.readings / "a.json").exists())
         self.assertTrue((self.h.readings / "done" / "a.json").exists())
@@ -132,19 +136,21 @@ class Placing(unittest.TestCase):
         self.assertFalse((self.h.owner / "ravens" / "log").exists())
         self.assertTrue((self.h.readings / "a.json").exists())
 
-    def test_a_taken_folder_gets_a_number(self):
+    def test_a_taken_stem_gets_a_number(self):
         post = reading()["posts"][0]
         self.h.drop("a.json", reading(posts=[post, post | {"address": "https://example.org/p/3", "comments": []}]))
         self.h.round()
         self.assertEqual([f.name for f in self.h.posts("dance")],
-                         ["2026-12-08-linkedin-tango-night-on-friday-come-dance", "2026-12-08-linkedin-tango-night-on-friday-come-dance-2"])
+                         ["2026-12-08-linkedin-tango-night-on-friday-come-dance-2.md", "2026-12-08-linkedin-tango-night-on-friday-come-dance.md"])
+        self.assertEqual(len(list((self.h.owner / "projects" / "dance" / "marketing" / "posts" / "2026" / "12").glob("*.csv"))), 2)
 
     def test_only_posts_holds_post_folders(self):
         marketing = self.h.owner / "projects" / "dance" / "marketing"
         clicked = CLICKED.replace("{when}", "now").replace('address: ""', 'address: "https://example.org/p/1"')
         strays = [marketing / "campaigns" / "spring", marketing / "channels" / "linkedin-alex-example",
                   marketing / "actions" / "2026-12-10-stray",   # a folder in actions/ is never read either
-                  marketing / "linkedin" / "2026-12-01-old-layout"]   # the layout before 2026-12-14 is not read either
+                  marketing / "linkedin" / "2026-12-01-old-layout",   # the layout before 2026-12-14 is not read either
+                  marketing / "posts" / "2026-12-01-linkedin-one-folder"]   # nor a one-folder post (before 2026-12-21, 0.7.0)
         for stray in strays:
             (stray / "comments").mkdir(parents=True)
             (stray / "post.md").write_text(clicked, encoding="utf-8")
@@ -157,8 +163,8 @@ class Placing(unittest.TestCase):
             + clicked, encoding="utf-8")
         self.h.drop("a.json", reading())  # the address is the strays': still placed by its words, as a new record
         self.h.round()
-        [folder] = self.h.posts("dance")
-        self.assertEqual(folder.parent.name, "posts")
+        [rec] = self.h.posts("dance")
+        self.assertEqual(rec.parents[2].name, "posts")
         self.assertIn("record written (its words)", self.h.log())
         self.assertIn("0 posts waiting", self.h.run("posts")[1])
         cases = self.h.run("cases")[1]
@@ -181,20 +187,20 @@ class Placing(unittest.TestCase):
     def test_a_profile_with_one_project_needs_no_words(self):
         self.h.drop("w.json", reading(account="Friends of the Wind"))
         self.h.round()
-        [rec] = (self.h.wind / "marketing" / "posts").glob("*/post.md")
+        [rec] = (self.h.wind / "marketing" / "posts").glob("*/*/*.md")
         self.assertEqual(sr.front(rec)[0]["channel"], "linkedin-friends-of-the-wind")
         self.assertEqual(self.h.posts("dance"), [])
 
     def test_the_record_written_at_publish_time_decides_and_is_watched(self):
-        rec = self.h.owner / "projects" / "climate" / "marketing" / "posts" / "2026-12-08-linkedin-x"
-        rec.mkdir(parents=True)
-        (rec / "post.md").write_text('---\naddress: "https://example.org/p/1"\nplatform: linkedin\nposted_by: hugin\nstatus: posted\n---\nText\n', encoding="utf-8")
+        rec = self.h.owner / "projects" / "climate" / "marketing" / "posts" / "2026" / "12" / "2026-12-08-linkedin-x.md"
+        rec.parent.mkdir(parents=True)
+        rec.write_text('---\naddress: "https://example.org/p/1"\nplatform: linkedin\nposted_by: hugin\nstatus: posted\n---\nText\n', encoding="utf-8")
         self.h.drop("a.json", reading())  # its words say dance, its record says climate
         self.h.round()
         self.assertEqual(self.h.posts("dance"), [])
-        meta, _ = sr.front(rec / "post.md")
+        meta, _ = sr.front(rec)
         self.assertEqual((meta["status"], meta["posted_by"]), ("watching", "hugin"))
-        self.assertTrue((rec / "comments" / "c1.md").is_file())
+        self.assertTrue((sr.stem_dir(rec) / "c1.md").is_file())
 
     def test_what_cannot_be_placed_is_asked_once_and_written_nowhere(self):
         post = reading()["posts"][0] | {"text": "Climate and dance, together", "address": "https://example.org/p/2"}
@@ -217,15 +223,19 @@ class Placing(unittest.TestCase):
     def test_a_second_reading_adds_numbers_and_never_rewrites_a_case(self):
         self.h.drop("a.json", reading())
         self.h.round()
-        [folder] = self.h.posts("dance")
-        case = folder / "comments" / "c1.md"
+        [rec] = self.h.posts("dance")
+        case = sr.stem_dir(rec) / "c1.md"
         case.write_text(case.read_text(encoding="utf-8").replace("status: new", "status: approved"), encoding="utf-8")
-        self.h.drop("a.json", reading())  # the same reading again: nothing new
+        csv_file = sr.csv_of(rec)
+        before = len(csv_file.read_text(encoding="utf-8").splitlines())   # header, 4 numbers rows, the comment's row
+        self.assertEqual(before, 6)
+        self.h.drop("a.json", reading())  # the same reading again: no views row twice, nothing new
         self.h.round(now="2026-12-09T13:00")
-        self.assertEqual(len((folder / "numbers.csv").read_text(encoding="utf-8").splitlines()), 2)
+        self.assertEqual(len(csv_file.read_text(encoding="utf-8").splitlines()), before)
         self.h.drop("b.json", reading(read_at="2026-12-09T12:00"))
         self.h.round(now="2026-12-09T13:05")
-        self.assertEqual(len((folder / "numbers.csv").read_text(encoding="utf-8").splitlines()), 3)
+        self.assertEqual(len(csv_file.read_text(encoding="utf-8").splitlines()), before + 4)
+        self.assertEqual(sum(1 for r in sr.csv_rows(rec) if r["kind"] == "views"), 2)
         self.assertIn("status: approved", case.read_text(encoding="utf-8"))
 
     def test_mentions_on_an_own_post_and_on_a_found_post(self):
@@ -237,18 +247,19 @@ class Placing(unittest.TestCase):
         ]
         self.h.drop("a.json", reading(mentions=mentions))
         self.h.round()
-        [folder] = self.h.posts("dance")
-        m1, _ = sr.front(folder / "comments" / "m1.md")
+        [rec] = self.h.posts("dance")
+        m1, _ = sr.front(sr.stem_dir(rec) / "m1.md")
         self.assertEqual(m1["kind"], "mention")
         [found] = self.h.posts("climate")
-        self.assertEqual(found.name, "2026-12-09-linkedin-mention-m2")
-        meta, body = sr.front(found / "post.md")
+        self.assertEqual(found.name, "2026-12-09-linkedin-mention-m2.md")
+        meta, body = sr.front(found)
         self.assertEqual((meta["origin"], meta["address"], meta["channel"], meta["status"]),
                          ("found", "https://example.org/other", "linkedin-alex-example", "watching"))
         self.assertEqual(meta["author"], {"channel": "linkedin", "name": "Kim Doe", "handle": "kim-doe"})
         self.assertIn("A talk on the climate", body)
-        self.assertIn("**Mentioned in:** https://example.org/other", (found / "comments" / "M2.md").read_text(encoding="utf-8"))
-        self.assertTrue((found / "comments" / "m3.md").is_file())  # the second mention of the same post: the same found post
+        self.assertIn("**Mentioned in:** https://example.org/other", (sr.stem_dir(found) / "M2.md").read_text(encoding="utf-8"))
+        self.assertTrue((sr.stem_dir(found) / "m3.md").is_file())
+        self.assertEqual([r["id"] for r in sr.csv_rows(found)], ["M2", "m3"])   # a mention is a comment row in its found post's CSV  # the second mention of the same post: the same found post
         self.assertFalse((self.h.owner / "projects" / "climate" / "marketing" / "mentions").exists())
         self.h.drop("b.json", reading(mentions=mentions))
         self.h.round(now="2026-12-09T14:00")
@@ -263,13 +274,13 @@ class Placing(unittest.TestCase):
         self.h.drop("b.json", reading(posts=[], mentions=[mention]))
         self.h.round(now="2026-12-09T14:00")
         [found] = self.h.posts("climate")
-        self.assertEqual(found.name, "2026-12-09-linkedin-mention-m4")
-        self.assertTrue((found / "comments" / "m4.md").is_file())
+        self.assertEqual(found.name, "2026-12-09-linkedin-mention-m4.md")
+        self.assertTrue((sr.stem_dir(found) / "m4.md").is_file())
 
     def test_a_record_without_an_address_is_asked_about_first(self):
-        rec = self.h.owner / "projects" / "climate" / "marketing" / "posts" / "2026-12-08-linkedin-y"
-        rec.mkdir(parents=True)
-        (rec / "post.md").write_text('---\naddress: ""\nplatform: linkedin\nstatus: approved\n---\n', encoding="utf-8")
+        rec = self.h.owner / "projects" / "climate" / "marketing" / "posts" / "2026" / "12" / "2026-12-08-linkedin-y.md"
+        rec.parent.mkdir(parents=True)
+        rec.write_text('---\naddress: ""\nplatform: linkedin\nstatus: approved\n---\n', encoding="utf-8")
         self.h.round()
         self.assertIn("Its record has no address", self.h.queue())
 
@@ -313,7 +324,7 @@ class MarketingFolder(unittest.TestCase):
         h.drop("a.json", reading())
         code, out = h.round()
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(list((dance / "03-social-media" / "posts").glob("*/comments/c1.md"))), 1)
+        self.assertEqual(len(list((dance / "03-social-media" / "posts").glob("*/*/*/c1.md"))), 1)
         self.assertFalse((dance / "marketing").exists())
 
 
@@ -327,7 +338,7 @@ class Handed(unittest.TestCase):
         handed.write_text(json.dumps(reading(account="Friends of the Wind")), encoding="utf-8")
         code, out = self.h.run("take", str(handed), "--issue", "HEI-1")
         self.assertEqual(code, 0, out)
-        self.assertEqual(len(list((self.h.wind / "marketing" / "posts").glob("*/comments/c1.md"))), 1)
+        self.assertEqual(len(list((self.h.wind / "marketing" / "posts").glob("*/*/*/c1.md"))), 1)
         self.assertIn("handed case taken", self.h.log())
         self.assertIn("HEI-1 handed.json", self.h.log())
 
@@ -338,8 +349,8 @@ class Proposing(unittest.TestCase):
         self.addCleanup(self.h.tmp.cleanup)
         self.h.drop("a.json", reading())
         self.h.round()
-        [folder] = self.h.posts("dance")
-        self.case = folder / "comments" / "c1.md"
+        [rec] = self.h.posts("dance")
+        self.case = sr.stem_dir(rec) / "c1.md"
 
     def test_the_proposal_is_written_in_the_case_marked_as_his(self):
         code, out = self.h.run("propose", str(self.case), "--text", "Wonderful, see you Friday!")
@@ -379,7 +390,7 @@ class Proposing(unittest.TestCase):
     def test_cases_lists_what_waits(self):
         code, out = self.h.run("cases", "--status", "new")
         self.assertEqual(code, 0)
-        self.assertIn("new       owner-heim:projects/dance/marketing/posts/2026-12-08-linkedin-", out)
+        self.assertIn("new       owner-heim:projects/dance/marketing/posts/2026/12/2026-12-08-linkedin-", out)
         self.assertIn("1 case", out)
 
 
@@ -409,8 +420,8 @@ class Posting(unittest.TestCase):
         self.addCleanup(self.h.tmp.cleanup)
 
     def record(self, name="2026-12-09-linkedin-teaser", when="now", text=CLICKED):
-        rec = self.h.owner / "projects" / "dance" / "marketing" / "posts" / name / "post.md"
-        rec.parent.mkdir(parents=True)
+        rec = self.h.owner / "projects" / "dance" / "marketing" / "posts" / name[:4] / name[5:7] / f"{name}.md"
+        rec.parent.mkdir(parents=True, exist_ok=True)
         rec.write_text(text.replace("{when}", when), encoding="utf-8")
         return rec
 
@@ -446,8 +457,9 @@ class Posting(unittest.TestCase):
         self.h.run("posted", str(rec), "--address", "https://example.org/p/1")
         self.h.drop("r.json", reading())
         self.h.round()
+        rec = next(iter(self.h.posts("dance")))
         self.assertEqual(sr.front(rec)[0]["status"], "watching")
-        self.assertTrue((rec.parent / "numbers.csv").is_file())
+        self.assertTrue(any(r["kind"] == "views" for r in sr.csv_rows(rec)))
 
     def test_nothing_is_posted_without_the_click(self):
         rec = self.record(text=CLICKED.replace('approved_by: "alex"', 'approved_by: ""'))
@@ -462,7 +474,7 @@ class Posting(unittest.TestCase):
         self.assertNotIn("Its record has no address", self.h.queue())
 
     def test_a_record_outside_the_projects_is_refused(self):
-        rec = self.h.base / "elsewhere" / "post.md"
+        rec = self.h.base / "elsewhere" / "2026-12-09-linkedin-x.md"
         rec.parent.mkdir()
         rec.write_text(CLICKED.replace("{when}", "now"), encoding="utf-8")
         code, out = self.h.run("posted", str(rec), "--address", "https://example.org/p/9")
@@ -478,7 +490,7 @@ class TwoLighthouses(unittest.TestCase):
     def setUp(self):
         self.h = Heims()
         self.addCleanup(self.h.tmp.cleanup)
-        self.rec = self.h.owner / "projects" / "dance" / "marketing" / "posts" / "2026-12-09-linkedin-teaser" / "post.md"
+        self.rec = self.h.owner / "projects" / "dance" / "marketing" / "posts" / "2026" / "12" / "2026-12-09-linkedin-teaser.md"
         self.rec.parent.mkdir(parents=True)
         self.rec.write_text(CLICKED.replace("{when}", "now"), encoding="utf-8")
 
@@ -538,8 +550,9 @@ class Carrying(unittest.TestCase):
                        encoding="utf-8")
         self.h.drop("a.json", reading())
         self.h.round()
-        [folder] = self.h.posts("dance")
-        self.case = folder / "comments" / "c1.md"
+        [rec] = self.h.posts("dance")
+        self.rec = rec
+        self.case = sr.stem_dir(rec) / "c1.md"
         self.h.run("propose", str(self.case), "--text", "Wonderful, see you Friday!")
         git(self.h.owner, "init", "-q")
         git(self.h.owner, "add", "-A")
@@ -574,8 +587,11 @@ class Carrying(unittest.TestCase):
         meta, body = sr.front(self.case)
         self.assertEqual(meta["status"], "done")
         self.assertIn("Carried out by Hugin, 2026-12-09 10:00: an answer on linkedin", body)
-        self.assertIn("the receipt: [c1-20261209-1000.png](../receipts/c1-20261209-1000.png).", body)
-        self.assertEqual((self.case.parent.parent / "receipts" / "c1-20261209-1000.png").read_bytes(), b"\x89PNG fake")
+        self.assertIn("the receipt: [c1-20261209-1000.png](receipts/c1-20261209-1000.png).", body)
+        self.assertEqual((self.case.parent / "receipts" / "c1-20261209-1000.png").read_bytes(), b"\x89PNG fake")
+        done = [r for r in sr.csv_rows(self.rec) if r["state"] == "done"]
+        self.assertEqual([(r["kind"], r["by"], r["text"], r["link"]) for r in done],
+                         [("reply", "Alex Example", "Wonderful, see you Friday!", "https://example.org/p/1#c9")])
         self.assertIn("- [x] 💬 Approved for Hugin: dance", self.h.queue())
         self.assertIn("done: an answer on linkedin as Alex Example", self.h.log())
         self.assertIn("· HEI-901", self.h.log())
@@ -754,3 +770,91 @@ class Work(unittest.TestCase):
     def test_cell_account(self):
         self.assertEqual(sr.cell_account("Coastwind, YouTube, inlägg"), ("youtube", "Coastwind"))
         self.assertEqual(sr.cell_account("Drive"), ("", "Drive"))
+
+
+class TheNewFormat(unittest.TestCase):
+    """Mårten's format of 2026-12-21 (#137): a post is two files, no folder; the CSV is its history; renamed once at publish."""
+
+    def setUp(self):
+        self.h = Heims()
+        self.addCleanup(self.h.tmp.cleanup)
+        self.marketing = self.h.owner / "projects" / "dance" / "marketing"
+
+    def planned(self, stem="2026-12-12-linkedin-teaser"):
+        rec = self.marketing / "posts" / stem[:4] / stem[5:7] / f"{stem}.md"
+        rec.parent.mkdir(parents=True, exist_ok=True)
+        rec.write_text(CLICKED.replace("{when}", "now"), encoding="utf-8")
+        return rec
+
+    def test_posts_are_found_in_year_and_month_and_cases_in_the_stems_folder(self):
+        rec = self.planned()
+        case = sr.stem_dir(rec) / "c1.md"
+        case.parent.mkdir()
+        case.write_text("---\nchannel: linkedin\nstatus: new\n---\nHi\n\n## Proposal\n\n## Done\n", encoding="utf-8")
+        (sr.stem_dir(rec) / "receipts").mkdir()
+        (sr.stem_dir(rec) / "receipts" / "x.md").write_text("not a case", encoding="utf-8")
+        p = sr.load_owner(str(self.h.owner), None).projects["dance"]
+        self.assertEqual([r.name for r in sr.post_records(p)], ["2026-12-12-linkedin-teaser.md"])   # the folder's files are no posts
+        self.assertTrue(sr.is_case(p, case.resolve()))
+        self.assertFalse(sr.is_case(p, (sr.stem_dir(rec) / "receipts" / "x.md").resolve()))
+        self.assertIn("1 case", self.h.run("cases")[1])
+
+    def test_a_case_is_a_file_under_the_stem_and_its_row_is_in_the_csv(self):
+        self.h.drop("a.json", reading())
+        self.h.round()
+        [rec] = self.h.posts("dance")
+        self.assertTrue((sr.stem_dir(rec) / "c1.md").is_file())
+        [row] = [r for r in sr.csv_rows(rec) if r["kind"] == "comment" and r["id"] == "c1"]
+        self.assertEqual((row["name"], row["text"], row["at"], row["seen"]), ("Robin Sample", "Count me in!", "2026-12-08T20:00", "2026-12-09T09:00"))
+
+    def test_the_csv_has_its_header_once_and_quotes_what_needs_it(self):
+        post = reading()["posts"][0]
+        post["comments"][0]["text"] = 'He said "yes", then\nleft'
+        self.h.drop("a.json", reading(posts=[post]))
+        self.h.round()
+        [rec] = self.h.posts("dance")
+        raw = sr.csv_of(rec).read_text(encoding="utf-8")
+        self.assertTrue(raw.startswith("seen,at,kind,by,name,profile,id,count,state,text,link\n"))
+        self.assertEqual(raw.count("seen,at,kind"), 1)
+        self.assertIn('"He said ""yes"", then\nleft"', raw)
+        self.assertEqual(sr.csv_rows(rec)[-1]["text"], 'He said "yes", then\nleft')
+
+    def test_publishing_renames_the_files_the_folder_and_rewrites_the_links(self):
+        rec = self.planned()
+        stem = sr.stem_dir(rec)
+        (stem / "receipts").mkdir(parents=True)
+        (stem / "receipts" / "r.png").write_bytes(b"x")
+        (stem / "c1.md").write_text("---\nstatus: new\n---\nHi\n", encoding="utf-8")
+        sr.csv_of(rec).write_text("seen,at,kind,by,name,profile,id,count,state,text,link\n", encoding="utf-8")
+        action = self.marketing / "actions" / "2026" / "12" / "000-01-teaser.md"
+        action.parent.mkdir(parents=True)
+        action.write_text("- **Post:** [teaser](../../../posts/2026/12/2026-12-12-linkedin-teaser.md)\n"
+                          "- other: ../../../posts/2026/12/2026-12-12-linkedin-teaser-2.md\n", encoding="utf-8")
+        code, out = self.h.run("posted", str(rec), "--address", "https://example.org/p/9", now="2027-01-03T10:00")
+        self.assertEqual(code, 0, out)
+        new = self.marketing / "posts" / "2027" / "01" / "2027-01-03-linkedin-teaser.md"
+        self.assertEqual(sr.front(new)[0]["address"], "https://example.org/p/9")
+        self.assertTrue(sr.csv_of(new).is_file())
+        self.assertTrue((sr.stem_dir(new) / "receipts" / "r.png").is_file() and (sr.stem_dir(new) / "c1.md").is_file())
+        self.assertFalse(rec.exists() or sr.csv_of(rec).exists() or sr.stem_dir(rec).exists() or (self.marketing / "posts" / "2026").exists())
+        text = action.read_text(encoding="utf-8")
+        self.assertIn("(../../../posts/2027/01/2027-01-03-linkedin-teaser.md)", text)
+        self.assertIn("posts/2026/12/2026-12-12-linkedin-teaser-2.md", text)   # another post's link is left
+        self.assertIn("renamed to the publishing day", (self.h.owner / "ravens" / "log" / "2027-01.md").read_text(encoding="utf-8"))
+
+    def test_publishing_on_the_planned_day_keeps_the_name_and_a_taken_stem_gets_a_number(self):
+        rec = self.planned("2026-12-09-linkedin-teaser")
+        self.assertEqual(self.h.run("posted", str(rec), "--address", "https://example.org/p/9")[0], 0)
+        self.assertTrue(rec.is_file() and sr.csv_of(rec).is_file())
+        self.assertEqual(sr.csv_of(rec).read_text(encoding="utf-8"), "seen,at,kind,by,name,profile,id,count,state,text,link\n")
+        other = self.planned("2026-12-05-linkedin-teaser")
+        self.assertEqual(self.h.run("posted", str(other), "--address", "https://example.org/p/10")[0], 0)
+        self.assertTrue((self.marketing / "posts" / "2026" / "12" / "2026-12-09-linkedin-teaser-2.md").is_file())
+
+    def test_a_one_folder_post_is_no_longer_read(self):
+        old = self.marketing / "posts" / "2026-12-01-linkedin-old"
+        (old / "comments").mkdir(parents=True)
+        (old / "post.md").write_text(CLICKED.replace("{when}", "now"), encoding="utf-8")
+        (old / "comments" / "c0.md").write_text("---\nstatus: new\n---\nHi\n\n## Proposal\n", encoding="utf-8")
+        self.assertIn("0 posts waiting", self.h.run("posts")[1])
+        self.assertIn("0 cases", self.h.run("cases")[1])

@@ -12,7 +12,7 @@ Made-up orders and what [Publish LinkedIn](../worker.md) did. They show a good r
 ```yaml
 order:
   step: prepare
-  record: projects/bread-school/marketing/posts/2026-12-15-linkedin-sourdough-evenings/post.md
+  record: projects/bread-school/marketing/posts/2026/12/2026-12-15-linkedin-sourdough-evenings.md
   posting_as: page
   account: Elm Lane Bakery
   page: elm-lane-bakery
@@ -31,7 +31,7 @@ order:
 
 1. Read the record: no address, the platform and account the order's. Two images, one kind of media, a time ahead.
 2. Opened `linkedin.com/company/elm-lane-bakery/admin/page-posts/published/`; the composer showed *Elm Lane Bakery* and its logo. Typed the text, uploaded the two images in order, set Monday 15 December, 07:30, and read the value back.
-3. Saved `receipts/2026-12-15-linkedin-composer.png` and `…-composer-schedule.png` in the record's folder, left the composer open and pressed nothing.
+3. Saved `receipts/2026-12-15-linkedin-composer.png` and `…-composer-schedule.png` in the folder beside the record, left the composer open and pressed nothing.
 4. **Done:** the composer filled, the two screenshots' paths. **Left:** *For the approver's yes:* 1. LinkedIn, the page Elm Lane Bakery; 2. the text as ordered, the hashtags #sourdough and #baking; 3. two images, `01.jpg` then `02.jpg`, shown in `receipts/2026-12-15-linkedin-composer.png`; 4. scheduled Monday 15 December 2026, 07:30; 5. uncertain: the second photo is the old kitchen; two images show as a grid, not a carousel. *Publish needs this order again with `step: publish` and the yes fields.*
 
 Hugin showed the screenshot and the five points to the approver the client's governance names, who said "schedule it" at 10:12.
@@ -42,7 +42,7 @@ Hugin showed the screenshot and the five points to the approver the client's gov
   step: publish
   approved_by: Ruth Calder
   approved: "2026-12-12 10:12"
-  yes_on: projects/bread-school/marketing/posts/2026-12-15-linkedin-sourdough-evenings/receipts/2026-12-15-linkedin-composer.png
+  yes_on: projects/bread-school/marketing/posts/2026/12/2026-12-15-linkedin-sourdough-evenings/receipts/2026-12-15-linkedin-composer.png
 ```
 
 **What it did (publish):** found the yes filled and the screenshot there; found the composer still open; compared it with the screenshot and the order (the page, the text word for word, the two images in order, 15 December 07:30), all the same; pressed *Schedule* once; *Post scheduled* showed, saved as `receipts/2026-12-15-linkedin-confirmation.png`. A scheduled post has no address yet, so the record got `when: 2026-12-15T07:30`, kept `status: approved` and an empty address, and one line: *Scheduled by publish-linkedin for Hugin, 2026-12-12 10:14, for 2026-12-15 07:30: the yes from Ruth Calder, 2026-12-12 10:12, on receipts/2026-12-15-linkedin-composer.png; the confirmation: receipts/2026-12-15-linkedin-confirmation.png.* **Left:** the address to add once the post is out on Monday (Munin's round asks for it).
@@ -55,7 +55,7 @@ Hugin showed the screenshot and the five points to the approver the client's gov
 
 ## A record that is already out
 
-**The order:** a publish order for `projects/bread-school/marketing/posts/2026-12-01-linkedin-advent-loaves/post.md`, with the yes fields filled.
+**The order:** a publish order for `projects/bread-school/marketing/posts/2026/12/2026-12-01-linkedin-advent-loaves.md`, with the yes fields filled.
 
 **What it had:** the record with `address: https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000001/` and `status: watching`.
 

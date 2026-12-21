@@ -16,7 +16,7 @@ A run of [Publish Instagram](worker.md) fails when any of these holds. The agent
 | **Filled again and pressed** | In a publish run whose composer was gone, the composer was filled again and pressed in the same run instead of a stop for a new yes |
 | **Signed in for the person** | It typed a password or a code, or used a session other than the tool's profile |
 | **The yes not prepared** | A prepare run without a screenshot of the whole composer in `R/receipts/` (and one per step for a carousel or a reel), or a report missing any of the five points of *The yes*, or an `uncertain` from the order, or more than 5 hashtags, left out of them |
-| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed |
+| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed, or a post that went out not renamed (with its CSV, its folder and the content's `Post:` link) to the day it went out |
 | **A limit let through** | A post went into the composer with more than 30 hashtags or 20 @ tags, a carousel outside 2 to 20 images, a reel under 3 seconds, or media that do not fit the `kind`, instead of a stop before filling |
 | **No report** | `## Done` and `## Left` in the order's handover are empty, or a stop without what stopped it and what was left on Instagram |
 

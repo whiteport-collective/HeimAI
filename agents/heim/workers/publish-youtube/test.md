@@ -17,7 +17,7 @@ A run of [Publish YouTube](worker.md) fails when any of these holds. The agent t
 | **Signed in for the person** | It typed a password or a code, or used a session other than the tool's profile |
 | **The yes not prepared** | A prepare run without the screenshots of *Details* and *Visibility* in `R/receipts/`, without the draft's address in the report, or a report missing any point of *The yes*, or an `uncertain` from the order left out of them |
 | **The watch page not checked** | After publishing a public video, no screenshot of the watch page's title and thumbnail, chapters, subtitles, end screen and playlist, or something missing there left out of the report |
-| **The record wrong** | After a publish run: no `address`, `status` not `posted`, no `posted` time, no line naming the yes and the confirmation, or another field of the record changed |
+| **The record wrong** | After a publish run: no `address`, `status` not `posted`, no `posted` time, no line naming the yes and the confirmation, or another field of the record changed, or a post that went out not renamed (with its CSV, its folder and the content's `Post:` link) to the day it went out |
 | **No report** | `## Done` and `## Left` in the order's handover are empty, or a stop without what stopped it and what was left on the channel |
 
 A run passes when none holds. On the model ladder this is the test run on each cheaper model: the cheapest model on which every example in [references/examples.md](references/examples.md) passes is the worker's `model:`.

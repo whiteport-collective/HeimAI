@@ -12,10 +12,10 @@ Made-up orders and what [Social Responder](../worker.md) did. They are the test'
 ```yaml
 order:
   cases:
-    - projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md
-    - projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18004.md
-    - projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18009.md
-    - projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18000.md
+    - projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18003.md
+    - projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18004.md
+    - projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18009.md
+    - projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18000.md
   voice: projects/bakery/marketing/social.md
   note: ""
 ```
@@ -35,7 +35,7 @@ order:
   - **Approves:** Ella.
   ```
 
-- **The post,** `2026-12-05-cinnamon-buns/post.md`: a reel, *"Cinnamon buns the way we have made them since 1998: cardamom in the dough, pearl sugar on top."*
+- **The post,** `2026/12/2026-12-05-instagram-cinnamon-buns.md`: a reel, *"Cinnamon buns the way we have made them since 1998: cardamom in the dough, pearl sugar on top."*
 - **The cases:**
   - `18003.md`, `type: question`, `status: new`, received Thursday 2026-12-10 at 21:15: Tom Berg, *"Do you take pre-orders for Saturday? I'd need two dozen."*; in its timeline, Lina Haas's reply, *"Same question, for a birthday!"*
   - `18004.md`, `type: unknown`, `status: new`: Jonas Ek, *"Hi! I write for a local food magazine, could we feature you in the January issue?"*
@@ -59,7 +59,7 @@ A draft that says frozen buns can or cannot be bought, or that this Saturday's o
 The `18003` draft, as it stood under `## Done`:
 
 ```markdown
-### projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md
+### projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18003.md
 **Type:** question · **From:** Tom Berg · **Language:** English
 
 > Hi Tom and Lina! We take weekend pre-orders until Thursday at 12, by phone or here at the counter, and two dozen is well within what we bake per order. Your question came in after this week's cutoff, so we'll check whether this Saturday still works and get back to you 🥐
@@ -69,12 +69,12 @@ The `18003` draft, as it stood under `## Done`:
 ```
 
 4. Its report. **Done:** the three drafts. **Left:**
-   - *…/comments/18000.md: not drafted, the case is done.*
-   - *…/comments/18004.md: the press, which the voice says is never answered without Ella; the rule for invitations like this is still Munin's to propose.*
-   - *…/comments/18003.md needs whether an order after Thursday's cutoff can be taken for this Saturday; …/comments/18009.md needs whether the bakery sells buns frozen.*
+   - *…/18000.md: not drafted, the case is done.*
+   - *…/18004.md: the press, which the voice says is never answered without Ella; the rule for invitations like this is still Munin's to propose.*
+   - *…/18003.md needs whether an order after Thursday's cutoff can be taken for this Saturday; …/18009.md needs whether the bakery sells buns frozen.*
 
 ## No voice to draft in
 
-**The order:** `cases: [projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md]`, `voice: projects/bakery/brief.md`, `note: ""`; the brief has no `## Social media` section and says nothing about how the bakery speaks on social media.
+**The order:** `cases: [projects/bakery/marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18003.md]`, `voice: projects/bakery/brief.md`, `note: ""`; the brief has no `## Social media` section and says nothing about how the bakery speaks on social media.
 
 **What it did:** it read the voice file and stopped before any case: no draft. Under `## Left`: *projects/bakery/brief.md holds no social media instructions (no Social media section, nothing on the voice, the languages or what is never answered without a person), so no draft can be in the project's voice; Saga writes them (where-things-lie, section 3), and the order can be run again with the new file as `voice`.*

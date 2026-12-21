@@ -12,7 +12,7 @@ Made-up orders and what [Publish Facebook](../worker.md) did. They show a good r
 ```yaml
 order:
   step: prepare
-  record: projects/spring-fair/marketing/posts/2026-12-12-facebook-stall-list/post.md
+  record: projects/spring-fair/marketing/posts/2026/12/2026-12-12-facebook-stall-list.md
   page: Riverside Allotments
   kind: post
   text: |
@@ -40,7 +40,7 @@ Hugin showed the screenshot and the five points to the approver the client's gov
   step: publish
   approved_by: Tom Ashby
   approved: "2026-12-12 14:05"
-  yes_on: projects/spring-fair/marketing/posts/2026-12-12-facebook-stall-list/receipts/2026-12-12-facebook-composer.png
+  yes_on: projects/spring-fair/marketing/posts/2026/12/2026-12-12-facebook-stall-list/receipts/2026-12-12-facebook-composer.png
 ```
 
 **What it did (publish):** found the yes filled and the screenshot there; found the composer still open; compared it with the screenshot and the order (the page, Instagram off, the text word for word, the one image, the place, *now*), all the same; pressed *Publish* once; the confirmation showed, saved as `receipts/2026-12-12-facebook-confirmation.png`. Under *Content*, *Published*, the post's address. The record got `address: https://www.facebook.com/riversideallotments/posts/pfbid0000000000000000000000000000000000000000000000000l`, `posted_by: hugin`, `posted: 2026-12-12T14:07`, `status: posted`, and one line: *Published by publish-facebook for Hugin, 2026-12-12 14:07: the yes from Tom Ashby, 2026-12-12 14:05, on receipts/2026-12-12-facebook-composer.png; the confirmation: receipts/2026-12-12-facebook-confirmation.png.* **Left:** nothing; the post is in Munin's watch plan.

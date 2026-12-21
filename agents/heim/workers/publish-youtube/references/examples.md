@@ -12,7 +12,7 @@ Made-up orders and what [Publish YouTube](../worker.md) did. They show a good ru
 ```yaml
 order:
   step: prepare
-  record: projects/winter-concert/marketing/posts/2026-12-19-youtube-winter-concert-highlights/post.md
+  record: projects/winter-concert/marketing/posts/2026/12/2026-12-19-youtube-winter-concert-highlights.md
   channel: Harbour Town Choir
   video: projects/winter-concert/film/delivery/winter-concert-highlights.mp4
   title: "Winter Concert 2026 (Highlights, 20 min)"
@@ -56,7 +56,7 @@ Hugin showed the screenshots and the points to the approver the client's governa
   step: publish
   approved_by: Maria Lind
   approved: "2026-12-12 15:20"
-  yes_on: projects/winter-concert/marketing/posts/2026-12-19-youtube-winter-concert-highlights/receipts/2026-12-19-youtube-composer.png
+  yes_on: projects/winter-concert/marketing/posts/2026/12/2026-12-19-youtube-winter-concert-highlights/receipts/2026-12-19-youtube-composer.png
 ```
 
 **What it did (publish):** found the yes filled and the screenshot there; found the one draft with the title and compared it with the screenshot, the order and the package, all the same; the checks were done and HD processed. Chose *Schedule*, 19 December 18:00, and pressed *Schedule* once; the confirmation showed, saved as `receipts/2026-12-19-youtube-confirmation.png`. Added thumbnails b and c to *Test & compare*; the package had no further language. The pinned comment waits for the video to go public. The record got `address: https://www.youtube.com/watch?v=Hc0Highl202`, `posted_by: hugin`, `posted: 2026-12-19T18:00`, `when: 2026-12-19T18:00`, `status: posted`, and one line: *Scheduled by publish-youtube for Hugin, 2026-12-12 15:26, for 2026-12-19 18:00: the yes from Maria Lind, 2026-12-12 15:20, on receipts/2026-12-19-youtube-composer.png; the confirmation: receipts/2026-12-19-youtube-confirmation.png.* **Done** also held the links to hand over: the video, `…&t=0s`, `…&t=130s`, `…&t=585s`, `…&t=1050s`, and `thumb-a.jpg` for the newsletter. **Left:** the pinned comment, *Which carol should open next year's concert?*, on 19 December after 18:00; the watch page's check after 18:00; the playlist for the owner.

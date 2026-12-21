@@ -10,10 +10,10 @@ fields:
     source: "the guardrail publish-approval: everything up to the last button, then the yes to exactly that post"
     date: 2026-12-12
   record:
-    what: "The post record, as the path of its post.md in the post's project, made by the ordering agent before the order (where-things-lie, the record at publish time)"
+    what: "The post record, as the path of its record `<yyyy>/<mm>/<stem>.md` under `marketing/posts/` in the post's project (its `.csv` beside it), made by the ordering agent before the order (where-things-lie, the record at publish time)"
     required: true
     format: [md]
-    source: "where-things-lie: the post record is post.md"
+    source: "where-things-lie: the post record is `<stem>.md`, with `<stem>.csv` beside it"
     date: 2026-12-12
   posting_as:
     what: "page, to post as a company or showcase page from its admin view; person, to post as the signed-in person"
@@ -85,7 +85,7 @@ One post needs two orders: `step: prepare`, then, after the approver's yes to th
 ```yaml
 order:
   step: prepare
-  record: projects/autumn-course/marketing/posts/2026-12-14-linkedin-wheel-course/post.md
+  record: projects/autumn-course/marketing/posts/2026/12/2026-12-14-linkedin-wheel-course.md
   posting_as: page
   account: Northwind Pottery
   page: northwind-pottery

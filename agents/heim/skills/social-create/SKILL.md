@@ -32,7 +32,7 @@ Judge it from the context and say in one line which you chose and why (Mårten, 
 |---|---|---|
 | Several actions over time toward one goal: a product to market, a launch, a series, a season ("I want to market my soles") | **A campaign**, its actions planned as lines | `campaigns/ideas/` while it is proposed; `campaigns/<id>-<slug>.md` when the person starts it |
 | One thing that goes out once, on one or several channels: an announcement, a new job, an event, one film | **An action** | `actions/<sub-ID>-<slug>.md`: in a campaign whose goal it serves (`001-03`), else loose (`000-<nn>`) |
-| Something on one account only ("just a post on Instagram") | **A post** | `posts/<yyyy-mm-dd>-<platform>-<slug>/post.md`, or `posts/<platform>-<slug>/` until it has a date; loose: no action, no number |
+| Something on one account only ("just a post on Instagram") | **A post** | `posts/<yyyy>/<mm>/<yyyy-mm-dd>-<platform>-<slug>.md` and its `.csv` (the planned date until it is published); loose: no action, no number |
 
 - **Look for a home first.** An action that serves the goal of an active campaign is proposed as that campaign's next action, not a loose one; say which campaign in the line.
 - **Unsure:** take the smallest object that holds the whole request, and say it can grow: a post becomes an action when it goes out on more channels, an action joins a campaign when more actions follow it (renamed with the campaign's number in the same commit).

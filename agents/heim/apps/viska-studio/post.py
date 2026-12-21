@@ -3,13 +3,14 @@
 The person chooses the account and the time on a finished production and clicks Post. That click is the approval of
 that post, on that account, at that time (hugin-mandate). The studio then:
 
-1. writes the post record in the production's project, `marketing/posts/<date>-<platform>-<slug>/post.md` (the
-   platform's name in lowercase; the marketing folder `marketing:` in the project's feature.yaml or floor plan, else `marketing/`),
+1. writes the post record in the production's project, `marketing/posts/<yyyy>/<mm>/<date>-<platform>-<slug>.md`
+   with its `.csv` beside it (the header only; the post format of 2026-12-21, HEI-374; the date is the planned one, and
+   Hugin's `posted` renames both to the publishing day; the platform's name in lowercase; the marketing folder `marketing:` in the project's feature.yaml or floor plan, else `marketing/`),
    naming its `channel:` (`<platform>-<account>` in lowercase, its document in `marketing/channels/`), with
    `status: approved` and no address (where-things-lie, the record at publish time), found through the ravens'
    instructions in the owner's Heim, which name the projects Hugin and Munin follow and the profiles each can be
    posted on;
-2. commits that one file and pushes it, so Hugin on the Lighthouse reads it;
+2. commits those two files and pushes them, so Hugin on the Lighthouse reads it;
 3. pings Hugin through Paperclip with an issue naming the record. Hugin posts it when its time comes and writes the
    address in the record (social-round `posts` and `posted`); Munin watches it from there. A ping that fails is not
    lost: Hugin's round takes every approved record that is due (his run file, `.heimai/paperclip/hugin.md`).
@@ -85,7 +86,7 @@ def records_of(project, production: str | None = None) -> list[dict]:
         meta, _ = R.front(rec)
         if production and str(meta.get("production") or "") != production:
             continue
-        out.append({"folder": rec.parent.relative_to(marketing).as_posix(), "channel": str(meta.get("channel") or ""),
+        out.append({"folder": rec.with_suffix("").relative_to(marketing).as_posix(), "channel": str(meta.get("channel") or ""),
                     "platform": str(meta.get("platform") or ""), "account": str(meta.get("account") or ""),
                     "status": str(meta.get("status") or ""), "address": str(meta.get("address") or ""),
                     "when": str(meta.get("when") or ""), "approved_by": str(meta.get("approved_by") or ""),
@@ -159,13 +160,13 @@ def git(repo: Path, *args, timeout=60):
     return p.returncode, (p.stdout + p.stderr).strip()
 
 
-def commit_and_push(repo: Path, path: Path, message: str) -> str | None:
-    """Commit this one file and push it; None when pushed, else why not (the commit stays)."""
-    rel = path.resolve().relative_to(repo.resolve()).as_posix()
-    code, out = git(repo, "add", "--", rel)
+def commit_and_push(repo: Path, path: Path | list[Path], message: str) -> str | None:
+    """Commit these files (a record and its CSV) and push; None when pushed, else why not (the commit stays)."""
+    rels = [q.resolve().relative_to(repo.resolve()).as_posix() for q in (path if isinstance(path, list) else [path])]
+    code, out = git(repo, "add", "--", *rels)
     if code:
         return f"git add failed: {out[:200]}"
-    code, out = git(repo, "commit", "-q", "-m", message, "--", rel)
+    code, out = git(repo, "commit", "-q", "-m", message, "--", *rels)
     if code:
         return f"git commit failed: {out[:200]}"
     code, out = git(repo, "push", "-q", timeout=120)
@@ -221,14 +222,14 @@ def approve(*, studio_root: Path, project_dir: Path, production: str, prod: dict
         if r["platform"] == platform and r["account"] == account and r["status"] in OPEN:
             raise PostError(409, f"already approved for {platform} {account}: {p.marketing.name}/{r['folder']}")
     day = now.date().isoformat() if when == "now" else when[:10]
-    folder = R.post_folder(p, day, platform, R.slug(prod.get('title') or production))
     approved = now.isoformat(timespec="minutes")
-    path = folder / "post.md"
+    path = R.post_record(p, day, platform, R.slug(prod.get('title') or production))
     R.write_new(path, record_text(platform=platform, account=account, campaign=str(prod.get("campaign") or p.key), user=user,
                                   approved=approved, when=when, production=production, prod=prod, text=text))
+    R.ensure_csv(path)
     rel = path.resolve().relative_to(p.repo.resolve()).as_posix()
     out = {"record": f"{p.repo.name}:{rel}", "when": when, "platform": platform, "account": account, "pushed": False, "issue": "", "ping": ""}
-    unpushed = push(p.repo, path, f"viska-studio: Post approved, {prod.get('title') or production} on {platform} {account}")
+    unpushed = push(p.repo, [path, R.csv_of(path)], f"viska-studio: Post approved, {prod.get('title') or production} on {platform} {account}")
     if unpushed:
         out["ping"] = unpushed
         return out

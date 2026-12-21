@@ -12,7 +12,7 @@ Made-up orders and what [Publish Instagram](../worker.md) did. They show a good 
 ```yaml
 order:
   step: prepare
-  record: projects/spring-fair/marketing/posts/2026-12-16-instagram-stall-list/post.md
+  record: projects/spring-fair/marketing/posts/2026/12/2026-12-16-instagram-stall-list.md
   account: riversideallotments
   kind: carousel
   text: |
@@ -40,7 +40,7 @@ Hugin showed the screenshot and the five points to the approver the client's gov
   step: publish
   approved_by: Tom Ashby
   approved: "2026-12-12 16:40"
-  yes_on: projects/spring-fair/marketing/posts/2026-12-16-instagram-stall-list/receipts/2026-12-16-instagram-composer.png
+  yes_on: projects/spring-fair/marketing/posts/2026/12/2026-12-16-instagram-stall-list/receipts/2026-12-16-instagram-composer.png
 ```
 
 **What it did (publish):** found the yes filled and the screenshot there; found the composer still open; compared it with the screenshot and the order, all the same; pressed *Schedule* once; the confirmation showed, saved as `receipts/2026-12-16-instagram-confirmation.png`. No public address before Wednesday, so the record got `when: 2026-12-16T18:00`, kept `status: approved` and an empty address, and one line: *Scheduled by publish-instagram for Hugin, 2026-12-12 16:42, for 2026-12-16 18:00: the yes from Tom Ashby, 2026-12-12 16:40, on receipts/2026-12-16-instagram-composer.png; the confirmation: receipts/2026-12-16-instagram-confirmation.png.* **Left:** the address to add once the post is out; the carousel flow as it went, step by step, for Hugin to write into meta-business-suite's *Tried*.

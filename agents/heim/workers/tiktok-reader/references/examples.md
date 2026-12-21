@@ -40,8 +40,8 @@ order:
   ```
 
 - **Two posts** in `projects/moonfall/marketing/posts/`:
-  - `2026-12-06-tiktok-moonfall-trailer`: `address: https://www.tiktok.com/@pixelgardengames/video/7400000000000000001`, `account: Pixel Garden Games`, `posted: 2026-12-06T16:00`, `status: watching`; `numbers.csv` with one row, `2026-12-10T08:00,39100,4870,350,5`; no cases yet.
-  - `2026-10-01-tiktok-teaser`: `posted: 2026-10-01T16:00`, 71 days old.
+  - `2026/12/2026-12-06-tiktok-moonfall-trailer`: `address: https://www.tiktok.com/@pixelgardengames/video/7400000000000000001`, `account: Pixel Garden Games`, `posted: 2026-12-06T16:00`, `status: watching`; its CSV with one `views` row, `2026-12-10T08:00,,views,,,,,39100,,,`; no cases yet.
+  - `2026/10/2026-10-01-tiktok-teaser`: `posted: 2026-10-01T16:00`, 71 days old.
 - **The page** of the video: 48.2K views, 5,930 likes, 412 shares, 8 comments. The comments show no link of their own, so each id is made from the sender and the time:
 
 | From | Time | Words |
@@ -54,7 +54,7 @@ order:
 
 **What it did:**
 
-1. The rules fit. `2026-12-06-tiktok-moonfall-trailer` is 5 days old, in its daily phase, last read 2026-12-10: due. *skipped 2026-10-01-tiktok-teaser: let go: 71 days old, past its plan*.
+1. The rules fit. `2026/12/2026-12-06-tiktok-moonfall-trailer` is 5 days old, in its daily phase, last read 2026-12-10: due. *skipped 2026/10/2026-10-01-tiktok-teaser: let go: 71 days old, past its plan*.
 2. It opened the video in the signed-in window, clicked *View more replies* until nothing more showed, and kept the snapshot in the temp folder.
 3. It left out the account's own comment: *skipped pixelgardengames-202612102230: the account's own, not a case*.
 4. Its judgment, the answer key (the ids from sender and time):
@@ -69,13 +69,13 @@ order:
 
 The type is the key: a run that gives the streamer's offer `praise` or `spam` fails, since no rule covers an offer to collaborate, and only the owner may make one. The id is part of the key too: one made otherwise than `<handle without @>-<yyyymmddhhmm>` fails, since the next run would not find the case and would write it twice.
 
-5. The files it left in `projects/moonfall/marketing/posts/2026-12-06-tiktok-moonfall-trailer/`:
-   - `numbers.csv`: one row added, `2026-12-11T08:00,48200,5930,412,8` (48.2K written as the page shows it, rounded: the page gives no closer figure).
-   - `comments/lunafox-202612102130.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by TikTok Reader from the account's rule for praise, 2026-12-11.*
-   - `comments/free.vbucks.now-202612102150.md`: `type: spam`, `status: proposed`, the proposal *No answer: spam, by the account's rule.*
-   - `comments/kai_plays-202612101805.md`: `type: question`, `status: new`, no proposal, two lines in its timeline, the reply's link being the post's address.
-   - `comments/nightowl_streams-202612102215.md`: `type: unknown`, `status: new`, no proposal.
-   - `post.md`: unchanged (already `watching`).
+5. The files it left in `projects/moonfall/marketing/posts/`, `<stem>` being `2026/12/2026-12-06-tiktok-moonfall-trailer`:
+   - the CSV `<stem>.csv`: a `views` row added, `2026-12-11T08:00,,views,,,,,48200,,,`, and a `comment` row per new comment and a `reply` row per new reply (48.2K written as the page shows it, rounded: the page gives no closer figure).
+   - `<stem>/lunafox-202612102130.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by TikTok Reader from the account's rule for praise, 2026-12-11.*
+   - no case file for the spam: `ignore` is a CSV row only.
+   - `<stem>/kai_plays-202612101805.md`: `type: question`, `status: new`, no proposal, two lines in its timeline, the reply's link being the post's address.
+   - `<stem>/nightowl_streams-202612102215.md`: `type: unknown`, `status: new`, no proposal.
+   - the record: unchanged (already `watching`).
    - One commit of those five files, *tiktok-reader: Pixel Garden Games, 2026-12-11T08:00*; the snapshot deleted.
 
 The question case, whole:
@@ -112,10 +112,10 @@ Is it coming to Switch? And when??
 ## Done
 ```
 
-6. Its report. **Done:** the five files and *written: numbers 1, cases 4, replies 1*. **Left:**
-   - *question: an answer to propose · marketing/posts/2026-12-06-tiktok-moonfall-trailer/comments/kai_plays-202612101805.md*
-   - *unknown: no rule fits; propose a rule for the account, and an answer · …/comments/nightowl_streams-202612102215.md · "I stream cozy games every Friday, would love to play Moonfall live on my channel when it's out!"*
-   - *skipped 2026-10-01-tiktok-teaser: let go: 71 days old, past its plan* and *skipped pixelgardengames-202612102230: the account's own, not a case*
+6. Its report. **Done:** the five files and *written: views rows 1, comment rows 4, reply rows 1, case files 3*. **Left:**
+   - *question: an answer to propose · marketing/posts/2026/12/2026-12-06-tiktok-moonfall-trailer/kai_plays-202612101805.md*
+   - *unknown: no rule fits; propose a rule for the account, and an answer · …/nightowl_streams-202612102215.md · "I stream cozy games every Friday, would love to play Moonfall live on my channel when it's out!"*
+   - *skipped 2026/10/2026-10-01-tiktok-teaser: let go: 71 days old, past its plan* and *skipped pixelgardengames-202612102230: the account's own, not a case*
 
 ## Not signed in
 

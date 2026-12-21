@@ -4,6 +4,12 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.4.2
+
+**The first install ends only when the agents answer.** The sync is the last step of the foundation and gates Idun's first handover: it is checked that `~/.heimai/me.md` names the person's own Heim and that `/idun` points to it from any folder, and an installation that stopped earlier is picked up where it stopped instead of done again ([first-install](agents/heim/skills/onboarding/references/first-install.md)). PyYAML is installed in the person's own folder also on a Python that calls itself externally managed, and the steps for Mac and Windows name every program with its check.
+
+Also in this release: the post format for social media (two files per post, its record and its numbers over time as CSV, in year and month folders), followed by the readers, the publish workers, social-round, youtube-api and Viska Studio, and checked by rule-check.
+
 ### The agents 0.4.1
 
 **Idun finds the Heims you were added to.** The first install now looks for a Heim in every repo the person can reach, also one they were added to as a collaborator without being in its organization, which is how people often join a client's or a team's Heim. The glass is checked by its own Heim menu: a Heim whose organization already has HeimAI Glass shows there and needs nothing more.

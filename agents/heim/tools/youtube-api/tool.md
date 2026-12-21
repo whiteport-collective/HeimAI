@@ -4,7 +4,7 @@ used_by: [youtube-reader]
 skills: []
 tools: [bitwarden, keys, social-round, heim-floor]
 needs: Python 3.10+ (youtube.py is standard library only); PyYAML for reader.py, as social-round needs it; a YouTube Data API v3 key, the Bitwarden item "YouTube Data API key (Heim)"
-version: 0.2.0
+version: 0.3.0
 ---
 
 # youtube-api
@@ -23,7 +23,7 @@ python $T/youtube.py video <video id or address>
 python $T/youtube.py comments <video id or address> [--since 2026-12-09T08:00] [--max-pages 50]
 
 python $T/reader.py plan  --project <project folder> --rules <rules file> --account "<channel>" --posts due
-python $T/reader.py read  --project … --rules … --account … --posts due|<folder>[,<folder>…] --out <reading.json>
+python $T/reader.py read  --project … --rules … --account … --posts due|<post>[,<post>…] --out <reading.json>
 python $T/reader.py write <reading.json> --project … --rules … --account … [--check] [--commit]
 ```
 
@@ -39,7 +39,7 @@ Every `youtube.py` command and `reader.py read` take `--fixtures <folder>` (or t
 
 ## Where it reads and writes
 
-A project's posts lie in `marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/` in the project, one folder per post on every channel (the key `marketing:` in the project's `feature.yaml`, else in its own floor plan, overrides `marketing/`; feature.yaml from HEI-63); a YouTube post's folder is `<yyyy-mm-dd>-youtube-<slug>`. Inside a post folder the shapes are [where-things-lie](../../../../../../ravens/where-things-lie.md)'s: `post.md`, `numbers.csv`, `comments/<id>.md`. A post is the Reader's when its record's `channel:` is `youtube-<the order's channel>` in lowercase (`youtube-northwind-pottery`, the same name as the account's rules file); a record without `channel:` (written before 2026-12-14) is the Reader's when it says `platform: youtube` and its `account:` is the order's channel. Named folders (`--posts <folder>`) are folder names in `marketing/posts/`. From 0.2.0; before it, posts lay in `marketing/youtube/<yyyy-mm-dd>-<slug>/`.
+A project's posts lie in `marketing/posts/<yyyy>/<mm>/` in the project, every channel's together (the key `marketing:` in the project's `feature.yaml`, else in its own floor plan, overrides `marketing/`; feature.yaml from HEI-63); a YouTube post is `<yyyy-mm-dd>-youtube-<slug>.md` with its `.csv` beside it and its cases in `<stem>/<id>.md`, the shapes of [where-things-lie](../../../../../../ravens/where-things-lie.md) (the post format of 2026-12-21, HEI-374). Discovery is `posts/<yyyy>/<mm>/*.md`. A post is the Reader's when its record's `channel:` is `youtube-<the order's channel>` in lowercase (`youtube-northwind-pottery`, the same name as the account's rules file); a record without `channel:` (written before 2026-12-14) is the Reader's when it says `platform: youtube` and its `account:` is the order's channel. Named posts (`--posts <post>`) are stems (`2026-12-01-youtube-wheel-basics`), or `<yyyy>/<mm>/<stem>`. 0.3.0 (minor, HEI-374): a legacy one-folder post (`posts/<name>/post.md` with `numbers.csv` and `comments/`) is no longer read, and nothing is written in that layout. From 0.2.0; before it, posts lay in `marketing/youtube/<yyyy-mm-dd>-<slug>/`.
 
 ## The account's rules
 
@@ -68,16 +68,16 @@ senders:                              # a sender's own rule wins over what the c
 
 ## The watch plan
 
-A post is read by a plan that thins out. The account's `watch:` is the default; a post's own `watch:` in its `post.md` changes it (`{daily: 7, weekly: 30}`) or stops it (`stop`). The phases are `daily` (every day), `weekly` (every 7 days) and `monthly` (every 30 days), each up to the post's age in days that it names; past the last one the post is let go and never read again unless its plan is changed. The age counts from `posted:` in the record, else the date in its folder's name.
+A post is read by a plan that thins out. The account's `watch:` is the default; a post's own `watch:` in its record changes it (`{daily: 7, weekly: 30}`) or stops it (`stop`). The phases are `daily` (every day), `weekly` (every 7 days) and `monthly` (every 30 days), each up to the post's age in days that it names; past the last one the post is let go and never read again unless its plan is changed. The age counts from `posted:` in the record, else the date in its folder's name.
 
-- With `--posts due`, a post is read when its phase's days have passed since its last row in `numbers.csv`, or it has none. A run missed while the computer slept reads at the next one; nothing is lost but time.
-- With named folders, each is read now if it is inside its plan. A named post past its plan is skipped, with why.
+- With `--posts due`, a post is read when its phase's days have passed since its latest `views` row in the post's CSV (its `seen` time), or it has none. A run missed while the computer slept reads at the next one; nothing is lost but time.
+- With named posts, each is read now if it is inside its plan. A named post past its plan is skipped, with why.
 
 ## The reading
 
 `read` writes social-round's reading (`platform`, `account`, `read_at`, `posts` with `address`, `published`, `text`, `numbers`, `comments`), with these additions:
 
-- each post's `folder`, the post folder's name;
+- each post's `folder`, the post's name from `posts/`: `<yyyy>/<mm>/<stem>` (the key `write` finds the record, CSV and cases by);
 - each comment's `original` (its link on YouTube), `likes` and `summary`; a top-level comment's `type`, `topics` and `keywords`; a reply's `parent`, the comment it answers. A sender rule fills `type` and says `typed_by: sender rule`;
 - `skipped` (posts not read and comments not taken, each with why), `units` (the quota spent) and `to_judge`.
 
@@ -87,10 +87,10 @@ The worker fills, for every comment and reply, `summary`: its meaning in one lin
 
 | Where | What |
 |---|---|
-| `…/numbers.csv` | One row per reading, social-round's `read_at,views,likes,shares,comments`; `shares` is empty, since YouTube's API gives none. A reading already there is not added twice |
-| `…/comments/<id>.md` | A case per new top-level comment, in social-round's case shape, with `type`, `summary`, `topics`, `keywords` and `original` in its front matter, the comment's own words, `**On:**` the post, a `## Timeline` with its first line, and `## Proposal` and `## Done`. `status: proposed` with the rule's proposal, else `status: new`. A case that exists is never rewritten |
+| `…/<stem>.csv` | Appended with the csv module, the header `seen,at,kind,by,name,profile,id,count,state,text,link` written when the file is made. A reading is a `views` row with `count` at the read time `seen`, and the likes and the comments of the reading as `like` and `comment` rows with `count` and no `id` (YouTube gives no shares); a reading already there for that `seen` time is not added twice. Each new comment or reply is a `comment` or `reply` row (`id`, `name`, `profile`, `text`, `link`), once per `id`. `numbers.csv` is gone |
+| `…/<stem>/<id>.md` | A case per new top-level comment, in social-round's case shape, with `type`, `summary`, `topics`, `keywords` and `original` in its front matter, the comment's own words, `**On:**` the post, a `## Timeline` with its first line, and `## Proposal` and `## Done`. `status: proposed` with the rule's proposal, else `status: new`. A case that exists is never rewritten |
 | the case's `## Timeline` | A reply as one line: `- <date time> · youtube · <sender> · <its meaning> · [original](<link>)`, once. Nothing else in the case changes; a reply on a case that is approved, done or ignored is named to the coordinator |
-| `…/post.md` | `status: posted` or `approved` moved to `watching`, as social-round's round does; nothing else |
+| `…/<stem>.md` | `status: posted` or `approved` moved to `watching`, as social-round's round does; nothing else |
 
 It prints one line per thing written, `written: numbers N, cases N, replies N`, the lines *for the coordinator* (each `unknown` case, each case whose type leaves the answer to Hugin, each reply on a decided case), and what was skipped. The worker copies them into its report.
 
@@ -121,7 +121,7 @@ An API key, read-only, public data only. `youtube.py` writes nothing. `reader.py
 
 ## Tests
 
-`python -m unittest test_youtube` in this folder (29), no network and no key: the video id from every address form; a video, a gone video, quota and an HTTP error that never shows the key; comments over two pages, a thread's missing replies from `comments.list`, `--since`, comments turned off; no key gives exit 2; the watch plan (daily, weekly, let go, listed inside and past the plan, a post's own plan and `stop`); and the whole path on the made-up project in [testdata/](testdata/): `plan`, `read` (the account's own comment skipped, a sender rule's type), `write` against the answer key in [testdata/expected/](testdata/expected/) from the judged reading [testdata/judged.json](testdata/judged.json), written twice with nothing twice, a decided case never rewritten, an unjudged reading refused with nothing written, another account refused, only the channel's YouTube posts in `marketing/posts/` due (another channel's post skipped, a record without `channel:` read by platform and account, the layout before not read), bad rules, and the `marketing:` key in the floor plan and in `feature.yaml` before it.
+`python -m unittest test_youtube` in this folder (32), no network and no key: the video id from every address form; a video, a gone video, quota and an HTTP error that never shows the key; comments over two pages, a thread's missing replies from `comments.list`, `--since`, comments turned off; no key gives exit 2; the watch plan (daily, weekly, let go, listed inside and past the plan, a post's own plan and `stop`); and the whole path on the made-up project in [testdata/](testdata/): `plan`, `read` (the account's own comment skipped, a sender rule's type), `write` against the answer key in [testdata/expected/](testdata/expected/) from the judged reading [testdata/judged.json](testdata/judged.json), written twice with nothing twice, a decided case never rewritten, an unjudged reading refused with nothing written, another account refused, only the channel's YouTube posts in `marketing/posts/<yyyy>/<mm>/` due (another channel's post skipped, a record without `channel:` read by platform and account, the one-folder layout and the layout before not read), the CSV's header, comment rows once and views row once per reading, the CSV against the answer key, bad rules, and the `marketing:` key in the floor plan and in `feature.yaml` before it.
 
 ## Not tried yet
 

@@ -26,7 +26,7 @@ Publish Instagram is a worker: a specialized domain agent with no why of its own
   - [meta-business-suite](../../tools/meta-business-suite/tool.md): the *Publish* steps, the labels and the rules learned; what it marks as not tried (a carousel, a reel) is done with a screenshot per step and what differed is reported.
   - [social-publish](../../skills/social-publish/SKILL.md): the flow and the five points of *The yes* it reports.
   - `read` and `write`: the order, the record, and the record's publish-time fields.
-  - `shell`: to run `chrome-devtools`, read a film's length with `ffprobe` when it is installed, and copy the screenshots into the record's `receipts/`, nothing else.
+  - `shell`: to run `chrome-devtools`, read a film's length with `ffprobe` when it is installed, and copy the screenshots into the record's `receipts/` (in the folder named like its stem) and, when the post went out, rename the record, its CSV and that folder to the day it went out, nothing else.
 - **Its test:** what counts as failing is in [test.md](test.md); examples, which are the test's answer key, are in [references/examples.md](references/examples.md).
 
 ## The model ladder

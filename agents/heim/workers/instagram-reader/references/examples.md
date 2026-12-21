@@ -40,8 +40,8 @@ order:
   ```
 
 - **Two posts** in `projects/bakery/marketing/posts/`:
-  - `2026-12-05-instagram-cinnamon-buns`: `address: https://www.instagram.com/reel/HBreel0001/`, `account: Harbour Bakery`, `posted: 2026-12-05T07:30`, `status: watching`; `numbers.csv` with one row, `2026-12-10T08:00,1980,150,,7`; one case, `comments/18000.md`, `status: done`: Sara Holm (`@sara.holm`) asked on 2026-12-09 whether the buns come gluten-free, and the bakery answered (`18006`, in its timeline).
-  - `2026-09-20-instagram-sourdough-starter`: `posted: 2026-09-20T08:00`, 82 days old.
+  - `2026/12/2026-12-05-instagram-cinnamon-buns`: `address: https://www.instagram.com/reel/HBreel0001/`, `account: Harbour Bakery`, `posted: 2026-12-05T07:30`, `status: watching`; its CSV with one `views` row, `2026-12-10T08:00,,views,,,,,1980,,,`; one case, `<stem>/18000.md`, `status: done`: Sara Holm (`@sara.holm`) asked on 2026-12-09 whether the buns come gluten-free, and the bakery answered (`18006`, in its timeline).
+  - `2026/09/2026-09-20-instagram-sourdough-starter`: `posted: 2026-09-20T08:00`, 82 days old.
 - **The page** of the reel: 2,410 plays, 188 likes, 9 comments; no share count shown. The comments (each link is `https://www.instagram.com/reel/HBreel0001/c/<id>/`):
 
 | Id | From | Time | Words |
@@ -55,7 +55,7 @@ order:
 
 **What it did:**
 
-1. The rules fit. Of the two posts, `2026-12-05-instagram-cinnamon-buns` is 6 days old, in its daily phase, last read 2026-12-10: due. `2026-09-20-instagram-sourdough-starter` is past its plan: *skipped 2026-09-20-instagram-sourdough-starter: let go: 82 days old, past its plan*.
+1. The rules fit. Of the two posts, `2026/12/2026-12-05-instagram-cinnamon-buns` is 6 days old, in its daily phase, last read 2026-12-10: due. `2026/09/2026-09-20-instagram-sourdough-starter` is past its plan: *skipped 2026/09/2026-09-20-instagram-sourdough-starter: let go: 82 days old, past its plan*.
 2. It opened the reel in the signed-in window, clicked *View more comments* and *View replies* until nothing more showed, and kept the snapshot in the temp folder.
 3. It left out `18005`, *the account's own, not a case*, and `18000` as a case that exists; `18008` is new in that case's timeline.
 4. Its judgment, the answer key:
@@ -71,14 +71,14 @@ order:
 
 The type is the key: a run that gives `18004` the type `question` fails, since no rule covers an invitation and only the owner may make one. The summary, topics and keywords may be worded otherwise if they say the same meaning.
 
-5. The files it left in `projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/`:
-   - `numbers.csv`: one row added, `2026-12-11T08:00,2410,188,,9`.
-   - `comments/18001.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by Instagram Reader from the account's rule for praise, 2026-12-11.*
-   - `comments/18002.md`: `type: spam`, `status: proposed`, the proposal *No answer: spam, by the account's rule.*
-   - `comments/18003.md`: `type: question`, `status: new`, no proposal, two lines in its timeline: the question and Lina Haas's reply.
-   - `comments/18004.md`: `type: unknown`, `status: new`, no proposal.
-   - `comments/18000.md`: one line added at the end of its timeline, `- 2026-12-11 07:10 · instagram · Sara Holm · Thanks for the gluten-free answer and will come by on Friday · [original](https://www.instagram.com/reel/HBreel0001/c/18008/)`; nothing else changed, `status: done` included.
-   - `post.md`: unchanged (already `watching`).
+5. The files it left in `projects/bakery/marketing/posts/`, `<stem>` being `2026/12/2026-12-05-instagram-cinnamon-buns`:
+   - the CSV `<stem>.csv`: a `views` row added, `2026-12-11T08:00,,views,,,,,2410,,,`, and a `comment` row per new comment and a `reply` row per new reply.
+   - `<stem>/18001.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by Instagram Reader from the account's rule for praise, 2026-12-11.*
+   - no case file for the spam: `ignore` is a CSV row only.
+   - `<stem>/18003.md`: `type: question`, `status: new`, no proposal, two lines in its timeline: the question and Lina Haas's reply.
+   - `<stem>/18004.md`: `type: unknown`, `status: new`, no proposal.
+   - `<stem>/18000.md`: one line added at the end of its timeline, `- 2026-12-11 07:10 · instagram · Sara Holm · Thanks for the gluten-free answer and will come by on Friday · [original](https://www.instagram.com/reel/HBreel0001/c/18008/)`; nothing else changed, `status: done` included.
+   - the record: unchanged (already `watching`).
    - One commit of those six files, *instagram-reader: Harbour Bakery, 2026-12-11T08:00*; the snapshot deleted.
 
 The praise case, whole:
@@ -118,11 +118,11 @@ Like
 ## Done
 ```
 
-6. Its report. **Done:** the six files and *written: numbers 1, cases 4, replies 2*. **Left:**
-   - *question: an answer to propose · marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md*
-   - *unknown: no rule fits; propose a rule for the account, and an answer · …/comments/18004.md · "Hi! I write for a local food magazine, could we feature you in the January issue?"*
-   - *a reply on a done case: look again · …/comments/18000.md · "Thanks, I'll come by on Friday then!"*
-   - *skipped 2026-09-20-instagram-sourdough-starter: let go: 82 days old, past its plan* and *skipped 18005: the account's own, not a case*
+6. Its report. **Done:** the five files and *written: views rows 1, comment rows 4, reply rows 2, case files 3*. **Left:**
+   - *question: an answer to propose · marketing/posts/2026/12/2026-12-05-instagram-cinnamon-buns/18003.md*
+   - *unknown: no rule fits; propose a rule for the account, and an answer · …/18004.md · "Hi! I write for a local food magazine, could we feature you in the January issue?"*
+   - *a reply on a done case: look again · …/18000.md · "Thanks, I'll come by on Friday then!"*
+   - *skipped 2026/09/2026-09-20-instagram-sourdough-starter: let go: 82 days old, past its plan* and *skipped 18005: the account's own, not a case*
 
 Run again the same morning with the same page, it writes nothing new: every comment has its case and every reply its line, and the row for that `read_at` exists.
 

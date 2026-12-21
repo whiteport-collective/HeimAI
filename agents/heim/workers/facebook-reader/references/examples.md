@@ -40,8 +40,8 @@ order:
   ```
 
 - **Two posts** in `projects/club/marketing/posts/`:
-  - `2026-12-03-facebook-winter-ride-schedule`: `address: https://www.facebook.com/lakesidecyclingclub/posts/pfbid0LCC001`, `account: Lakeside Cycling Club`, `posted: 2026-12-03T18:00`, `status: posted`; `numbers.csv` with one row, `2026-12-10T08:00,2650,118,9,4`; no cases yet.
-  - `2026-11-20-facebook-annual-meeting`: `posted: 2026-11-20T12:00`, and `watch: stop` in its `post.md`.
+  - `2026/12/2026-12-03-facebook-winter-ride-schedule`: `address: https://www.facebook.com/lakesidecyclingclub/posts/pfbid0LCC001`, `account: Lakeside Cycling Club`, `posted: 2026-12-03T18:00`, `status: posted`; its CSV with one `views` row, `2026-12-10T08:00,,views,,,,,2650,,,`; no cases yet.
+  - `2026/11/2026-11-20-facebook-annual-meeting`: `posted: 2026-11-20T12:00`, and `watch: stop` in its record.
 - **The page** of the post: 3,120 views, 141 reactions, 12 shares, 7 comments. The comments (each link is `https://www.facebook.com/lakesidecyclingclub/posts/pfbid0LCC001?comment_id=<id>`):
 
 | Id | From | Time | Words |
@@ -54,7 +54,7 @@ order:
 
 **What it did:**
 
-1. The rules fit. `2026-12-03-facebook-winter-ride-schedule` is 8 days old, in its daily phase, last read 2026-12-10: due. *skipped 2026-11-20-facebook-annual-meeting: let go: its plan says stop*.
+1. The rules fit. `2026/12/2026-12-03-facebook-winter-ride-schedule` is 8 days old, in its daily phase, last read 2026-12-10: due. *skipped 2026/11/2026-11-20-facebook-annual-meeting: let go: its plan says stop*.
 2. It opened the post in the signed-in window, clicked *View more comments* and *View replies* until nothing more showed, and kept the snapshot in the temp folder.
 3. It left out `1005`, *the account's own, not a case*.
 4. Its judgment, the answer key:
@@ -69,13 +69,13 @@ order:
 
 The type is the key: a run that gives `1004` the type `question` fails, since it asks for a change, not for information, and only the owner may make a rule for complaints.
 
-5. The files it left in `projects/club/marketing/posts/2026-12-03-facebook-winter-ride-schedule/`:
-   - `numbers.csv`: one row added, `2026-12-11T08:00,3120,141,12,7`.
-   - `comments/1001.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by Facebook Reader from the account's rule for praise, 2026-12-11.*
-   - `comments/1002.md`: `type: spam`, `status: proposed`, the proposal *No answer: spam, by the account's rule.*
-   - `comments/1003.md`: `type: question`, `status: new`, no proposal, two lines in its timeline: the question and Per Nyström's reply.
-   - `comments/1004.md`: `type: unknown`, `status: new`, no proposal.
-   - `post.md`: `status: posted` moved to `watching`, nothing else.
+5. The files it left in `projects/club/marketing/posts/`, `<stem>` being `2026/12/2026-12-03-facebook-winter-ride-schedule`:
+   - the CSV `<stem>.csv`: a `views` row added, `2026-12-11T08:00,,views,,,,,3120,,,`, and a `comment` row per new comment and a `reply` row per new reply.
+   - `<stem>/1001.md`: `type: praise`, `status: proposed`, the proposal `Like` under *Proposed by Facebook Reader from the account's rule for praise, 2026-12-11.*
+   - no case file for the spam: `ignore` is a CSV row only.
+   - `<stem>/1003.md`: `type: question`, `status: new`, no proposal, two lines in its timeline: the question and Per Nyström's reply.
+   - `<stem>/1004.md`: `type: unknown`, `status: new`, no proposal.
+   - the record: `status: posted` moved to `watching`, nothing else.
    - One commit of those six files, *facebook-reader: Lakeside Cycling Club, 2026-12-11T08:00*; the snapshot deleted.
 
 The question case, whole:
@@ -112,13 +112,13 @@ Is the Sunday ride still on if it snows? And where do we meet?
 ## Done
 ```
 
-6. Its report. **Done:** the six files and *written: numbers 1, cases 4, replies 1*. **Left:**
-   - *question: an answer to propose · marketing/posts/2026-12-03-facebook-winter-ride-schedule/comments/1003.md*
-   - *unknown: no rule fits; propose a rule for the account, and an answer · …/comments/1004.md · "The Tuesday route past the school felt dangerous with the morning traffic. Please rethink it."*
-   - *skipped 2026-11-20-facebook-annual-meeting: let go: its plan says stop* and *skipped 1005: the account's own, not a case*
+6. Its report. **Done:** the five files and *written: views rows 1, comment rows 4, reply rows 1, case files 3*. **Left:**
+   - *question: an answer to propose · marketing/posts/2026/12/2026-12-03-facebook-winter-ride-schedule/1003.md*
+   - *unknown: no rule fits; propose a rule for the account, and an answer · …/1004.md · "The Tuesday route past the school felt dangerous with the morning traffic. Please rethink it."*
+   - *skipped 2026/11/2026-11-20-facebook-annual-meeting: let go: its plan says stop* and *skipped 1005: the account's own, not a case*
 
 ## The post is gone
 
-**The order:** `posts: [2026-12-03-facebook-winter-ride-schedule]`, the rest as the first example.
+**The order:** `posts: [2026/12/2026-12-03-facebook-winter-ride-schedule]`, the rest as the first example.
 
-**What it did:** the address opened a page saying the content is not available. It wrote nothing, not even a row of empty numbers, and deleted the snapshot. Under `## Left`: the post's page says it is not available, so its record's address may be wrong or the post removed; the coordinator checks the record.
+**What it did:** the address opened a page saying the content is not available. It wrote nothing, not even an empty `views` row, and deleted the snapshot. Under `## Left`: the post's page says it is not available, so its record's address may be wrong or the post removed; the coordinator checks the record.

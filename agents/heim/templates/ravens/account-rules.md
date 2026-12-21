@@ -24,9 +24,9 @@ senders: []
 
 The rules the reader follows for this account, and nothing else ([where-things-lie](../../../../../../ravens/where-things-lie.md), the readers' `rules` field). The owner sets a rule, or approves one the coordinator proposes; the reader never adds one.
 
-- **Watch plan:** every post is read daily until it is `daily` days old, weekly until it is `weekly` days old, then let go. A post changes or stops its own plan with `watch:` in its `post.md`.
+- **Watch plan:** every post is read daily until it is `daily` days old, weekly until it is `weekly` days old, then let go. A post changes or stops its own plan with `watch:` in its record (`<stem>.md`).
 - **Types:** each new comment gets one type. Its action is what the reader proposes: `like` proposes a like, `ignore` proposes no answer, `coordinator` leaves the answer to Hugin. A comment no type fits is `unknown` and goes to Munin, who proposes a rule.
 - **Senders:** a sender with a rule of its own gets that type whatever the comment says: `- {handle: "@…", type: spam, said: "<who> in the glass, <date>"}`.
-- **What is read:** per due post one row in `numbers.csv`, `read_at,views,likes,shares,comments` (social-round, What it writes), and each new comment as a case.
+- **What is read:** per due post a `views` row and a row per new comment or reply in its CSV, header `seen,at,kind,by,name,profile,id,count,state,text,link` ([where-things-lie](../../../../../../ravens/where-things-lie.md), "The post's CSV"), and a case file for a comment that is to be answered.
 
 Made from `templates/ravens/account-rules.md`; one file per account in the owner's `ravens/accounts/<platform>-<account-slug>.md`.

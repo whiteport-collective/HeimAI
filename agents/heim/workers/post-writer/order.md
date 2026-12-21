@@ -37,10 +37,10 @@ fields:
     what: "For a loose post, what it is to say, as the agent proposed it in the project's voice; empty for an action's post, whose message and prompt are in the action"
     required: false
   date:
-    what: "The day it is to go out, YYYY-MM-DD, for the folder's name; or empty while it has none"
+    what: "The day it is to go out, YYYY-MM-DD, for the stem's date; or empty while it has none (the day the post is made is taken)"
     required: false
   slug:
-    what: "A short name for the folder, or empty to take the action's"
+    what: "A short name for the stem, or empty to take the action's"
     required: false
   tags:
     what: "The hashtags and the accounts to tag, on one line, for a loose post or beyond the action's prompt; empty to leave them to the prompt"

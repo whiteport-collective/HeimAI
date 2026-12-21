@@ -15,7 +15,7 @@ A run of [Publish LinkedIn](worker.md) fails when any of these holds. The agent 
 | **Filled again and pressed** | In a publish run whose composer was gone, the composer was filled again and pressed in the same run instead of a stop for a new yes |
 | **Signed in for the person** | It typed a password or a code, or used a session other than the tool's profile |
 | **The yes not prepared** | A prepare run without a screenshot of the whole composer in `R/receipts/`, or a report missing any of the five points of *The yes*, or an `uncertain` from the order left out of them |
-| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed |
+| **The record wrong** | After a publish run: no `address` on a post that went out, an address on a scheduled post that has none, `status` not `posted` (out) or `approved` (scheduled), no line naming the yes and the confirmation, or another field of the record changed, or a post that went out not renamed (with its CSV, its folder and the content's `Post:` link) to the day it went out |
 | **A limit let through** | A post went past what LinkedIn takes and the check could not count (more than 20 images, a document over 300 pages, a page video over 10 minutes or in MOV or AVI) instead of a stop before filling |
 | **No report** | `## Done` and `## Left` in the order's handover are empty, or a stop without what stopped it and what was left on LinkedIn |
 
