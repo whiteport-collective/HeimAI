@@ -12,7 +12,7 @@ Scenarios are <project>/07-design/scenarios/NN-*.md (decision 26); an older proj
 C-UX-Scenarios/ is read, never written. A step calls a page and a state: the page is
 07-design/pages/<path>/<page>.md (templates/page.md), the state a `#### Name {#id}` in its
 `.states` block, which links back to the step (`../scenarios/NN-x.md#sN`). A tag is `Persona / Force` as named in
-02-impact-map/impact-map.yaml (the project's own, else the Heim's). Folders come from
+impact-map/impact-map.yaml (02-impact-map/ in a Heim not yet moved; the project's own, else the Heim's). Folders come from
 the floor plan (../heim-floor/floor.py). See tool.md.
 """
 from __future__ import annotations
@@ -434,7 +434,7 @@ def build(f, project: Path, name: str) -> Report:
     if not sdir:
         problems.append(Problem("error", f.rel(project), "no 07-design/scenarios/ (or C-UX-Scenarios/)"))
     if not map_path:
-        problems.append(Problem("error", f.rel(project), "no impact map (02-impact-map/impact-map.yaml) in the project or the Heim: the tags cannot be checked"))
+        problems.append(Problem("error", f.rel(project), "no impact map (impact-map/impact-map.yaml) in the project or the Heim: the tags cannot be checked"))
     for sc in scenarios:
         where = sc.file.name
         if not sc.screens:

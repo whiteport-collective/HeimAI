@@ -72,7 +72,7 @@ class Workers(unittest.TestCase):
     def test_a_whole_worker_passes_and_names_host_tools_skills_and_tools(self):
         import tempfile
         with tempfile.TemporaryDirectory() as d:
-            root = self.make(Path(d), "worker: w\ndescription: Does one thing.\nmodel: opus\neffort: high\ntools: [read, shell, git, t]\nskills: [s]\ntest: tests green\nused_by: [ada]")
+            root = self.make(Path(d), "worker: w\ndescription: Does one thing.\nmodel: opus\neffort: high\ntools: [read, shell, git, t]\nskills: [s]\ntest: tests green\nused_by: [ada]\nversion: 0.1.0")
             self.assertEqual(self.results(root), [])
             c = lint.catalog.scan(root)
             self.assertIn("heim/workers/w", c.objects["heim/agents/ada"].uses["workers"])

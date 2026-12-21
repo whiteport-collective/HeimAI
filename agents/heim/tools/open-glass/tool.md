@@ -5,7 +5,7 @@ type: format, addresses and a script (open-glass.mjs, a window linked to a sessi
 used_by: [heim/skills/open-glass/SKILL.md]
 skills: [open-glass, demo-anything]
 see_also: [vscode-browser (../vscode-browser/tool.md)]
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Open Glass: addresses and tours
@@ -16,7 +16,7 @@ How an agent moves through the glass and lights things up. The glass is https://
 
 The address lives in the hash. `<heim>` is the Heim's id: the repo's name as the glass lists it, the last part of `git remote get-url origin` (`heim-test`, `HeimAI-Dev`, `friends-of-the-coast`); a sub-Heim has no id of its own and is reached through its root's. Segments are URL-encoded.
 
-**Paths in an address are relative to the root Heim's `.heimai/`**, where its documents begin: `.heimai/01-brief/01-brief.md` is `#/<heim>/d/01-brief/01-brief.md`. A path outside the root's `.heimai/` is from the repo's root and starts with `~/`: a sub-Heim at `<sub>/` (its own `.heimai/` inside) has its brief at `#/<heim>/d/~/<sub>/.heimai/01-brief/01-brief.md` and its brief folder at `#/<heim>/f/~/<sub>/.heimai/01-brief`. Without the `~/` the glass looks in the root's `.heimai/` and says the file is not in the Heim. A sub-Heim's brief lies in its own `.heimai/01-brief/` (the `brief:` of its floor plan), never in the root's.
+**Paths in an address are relative to the root Heim's `.heimai/`**, where its documents begin: `.heimai/brief/brief.md` is `#/<heim>/d/brief/brief.md`. A path outside the root's `.heimai/` is from the repo's root and starts with `~/`: a sub-Heim at `<sub>/` (its own `.heimai/` inside) has its brief at `#/<heim>/d/~/<sub>/.heimai/brief/brief.md` and its brief folder at `#/<heim>/f/~/<sub>/.heimai/brief`. Without the `~/` the glass looks in the root's `.heimai/` and says the file is not in the Heim. A sub-Heim's brief lies in its own `.heimai/brief/` (the `brief:` of its floor plan; `01-brief/` in a Heim not yet moved), never in the root's.
 
 | What | Address |
 |---|---|

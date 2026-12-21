@@ -6,7 +6,7 @@ owner: idun
 description: Send the person a Telegram message from any agent on any computer, through the Lighthouse and the person's own agent's bot, and get their answer to a question back.
 type: script
 used_by: [lighthouse]
-version: "2"
+version: "3.2.0"
 ---
 
 # Lighthouse
@@ -73,6 +73,18 @@ computer: <a name the person knows this computer by>         # in the header; el
 ```
 
 `TELEGRAM_CHAT` and `LIGHTHOUSE_REPO` in the environment override them.
+
+## The social media speak through Viska
+
+Mårten, 2026-12-20, translated: "Viska is to talk social media." A message from Hugin, Munin or Viska goes to Viska's agent in OpenClaw, who tells him in one or two short Swedish lines on her own bot (@your_viska_bot), never through the development bot or Ivonne's: `notify.py --from Hugin --event needs --text "…" --needs "…"`. Her direct messages share her main session, so the turn names it (`--session-key agent:viska:main`, or `social_bot_session:` in `~/.heimai/me.md`) and delivers to the chat by `--reply-channel telegram --reply-to`; `social_bot_agent:` and `social_bot_account:` override `viska`. A question with an id, or a file, goes the own agent's way, as does a message OpenClaw does not take. **Checked** 2026-12-20 on the Surface: a test from Hugin arrived from Viska.
+
+## Development's own bot
+
+Mårten, 2026-12-18, translated: "I think we should set up an Idun channel of her own, so that no development things come to my Ivonne." A computer whose `~/.heimai/me.md` has `dev_bot_key:` (`heim/idun-telegram`, kept on the device by the [keys tool](../keys/tool.md) from Bitwarden's `Idun Telegram bot`, @your_idun_bot) sends every message from Idun, Mimir, Develop Now, Deep Reviewer, Heim Upgrader, Paperclip or the chain through that bot by the Bot API, never through the own agent's bot or OpenClaw. The script runs itself again through `keys.py run` when the key is not in its environment, so a caller does nothing different. A question asked there carries `bot:` in its file, and `wait` reads the person's reply straight from the bot (a reply to the message with `(#id)`), saves it as the answer and prints it: no own agent reads that bot, and nothing else polls it. Without `dev_bot_key:` everything goes the way it did.
+
+**Short lines** (Mårten, 2026-12-18, translated: "short lines when something is planned, delivered or failed; each message should be very clear on if progress continues or if I need to do anything"): `notify.py --from <agent> --event planned|delivered|failed|stopped|needs|running --text "<what>" [--next "<what comes by itself>"] [--needs "<what he must do>"]` sends `<sender> · <computer>`, then `<mark>: <what>`, then one line: `▶ … Goes on by itself` or `✋ You: …`. Paperclip's round sends them as its issues move (`paperclip.py events`): planned when an issue is made, delivered with its number only when Idun has reviewed and merged it, with the `Try it:` place from her closing note, failed when one is blocked, needs you when one waits for the board, and stopped with its cause (memory, a run that died) when the queue stands still.
+
+**The listener**, `devbot.py` beside it, reads the development bot on the Lighthouse (the round keeps it alive with `devbot.py ensure`; `serve`, `once`, `summary`). Only the person's own chat is heard. **"progress"** (status, läge, ?) is answered with a status summary: the queue, the agents' health, the computer's memory and disk, what runs, what was delivered last, and what Idun works on in her dialogue sessions, ending with whether it goes on by itself. **A reply to a question** asked there is saved as its answer. **Anything else**, a photo, a video or words from the phone, is a message to Idun, read for what it means and never taken for a bug unasked: a handover to her in `heim_dev:`, pushed without touching a working copy, which she answers on the bot with the answer itself (a question answered, a thing to keep put where it belongs, only a bug or a wish planned; `.heimai/paperclip/idun-triage.md`, A message from the phone; Mårten, 2026-12-19); a file stays on the Lighthouse in the state folder's `idun-inbox/`, never in git, since a screen may show something private (a bot fetches at most 20 MB). A message is marked read only once it is handled.
 
 ## How it chooses
 

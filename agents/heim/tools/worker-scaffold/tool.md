@@ -7,7 +7,7 @@ needs: Python 3.10+; ffprobe, when installed, to measure a film's minutes in che
 packages:
   mac: [brew:ffmpeg-full!link]
   windows: [winget:Gyan.FFmpeg]
-version: 0.1.0
+version: 0.2.0
 ---
 
 # worker-scaffold
@@ -29,7 +29,7 @@ In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quart
 **`new <name> --model <m>`** takes `--max-turns N`, `--skills a,b`, `--tools a,b`, `--used-by a,b` and `--source`. It writes `workers/<name>/` with `worker.md`, `prompt.md`, `order.md`, `test.md` and `references/examples.md`.
 
 - **The name** is kebab-case English, the domain or channel and the action: `resolve-editor`, `instagram-reader`, `develop-now`. One word alone is refused.
-- **The source** is where the worker goes. Default: the agents source this tool lives in (`agents/heim`, HeimAI's own, which every Heim gets). A Heim's own worker goes in its own source: `--source own` reads the floor plan's agents folder and `own_source:` (default `local`), so it lands in `agents/local/workers/<name>/`. Any other folder can be given as a path. The template is the source's own `templates/worker/` when it has one, else the one beside this tool.
+- **The source** is where the worker goes. Default: the agents source this tool lives in (`agents/heim`, HeimAI's own, which every Heim gets), and in a Heim, where the tool runs from a synced copy (its folder has `.source`), the Heim's own source, so a worker made there lands in the repo it was made for (Mårten, 2026-12-17). A Heim's own worker goes in its own source: `--source own` reads the floor plan's agents folder and `own_source:` (default `local`), so it lands in `agents/local/workers/<name>/`. Any other folder can be given as a path. The template is the source's own `templates/worker/` when it has one, else the one beside this tool.
 - **The model:** `max_turns:` is written when given. On an expensive model (`opus`, `fable`) without `--max-turns`, it is written as `[needed]`, since a worker fences an expensive model with a ceiling on its steps.
 - Without `--yes` it prints the tree, the filled `worker.md` front matter and the `[needed]` markers, then `Nothing written: add --yes to write it.`
 - With `--yes` it writes the five files, prints `wrote` per file, writes one line in `.heimai/made.log` (`<date> worker.py new worker <path>`), prints each `[needed: …]` still in the files, and ends with the structure check: capability-lint on the new worker.

@@ -52,6 +52,7 @@ class Cloudflare:
         req = urllib.request.Request(API + path, data=data, method=method)
         req.add_header("Authorization", f"Bearer {self.token}")
         req.add_header("Content-Type", "application/json")
+        req.add_header("User-Agent", "heim-r2-setup/1.0")
         for k, v in (headers or {}).items():
             req.add_header(k, v)
         try:
@@ -209,7 +210,7 @@ class Run:
 
     def go(self, f: floor.Floor, glasses: list[str], repo: str, token: str) -> int:
         a, cf, dry = self.a, self.cf, self.a.dry
-        s = slug(f.name)
+        s = slug(a.name or f.name)
         bucket = a.bucket or f"{s}-previews"
         worker = a.worker or f"storage-{s}"
         key_id_name, secret_name = f"r2-{s}-key-id", f"r2-{s}-secret"
@@ -342,7 +343,8 @@ def main(argv: list[str] | None = None, cf=None, vault=None, deployer=None, out=
     p = argparse.ArgumentParser(description="Give a Heim its R2 storage (story 7.8 AC2).")
     p.add_argument("--heim", help="the Heim's folder (default: the one around the current folder)")
     p.add_argument("--glass", action="append", help="the glass's address, repeatable (default https://heim.heimai.org)")
-    p.add_argument("--repo", help="the Heim's GitHub repo, owner/name (default: read from origin)")
+    p.add_argument("--repo", action="append", help="a GitHub repo the storage takes, owner/name or owner/* for every repo of an owner; repeatable (default: the Heim's, read from origin)")
+    p.add_argument("--name", help="the storage's name, for the bucket, the Worker and the keys (default: the Heim's name); one name shared by several Heims gives them one storage")
     p.add_argument("--account", help="the Cloudflare account id (default: the token's only account)")
     p.add_argument("--bucket"), p.add_argument("--worker")
     p.add_argument("--jurisdiction", choices=["eu", "default"], default="eu")
@@ -365,10 +367,16 @@ def main(argv: list[str] | None = None, cf=None, vault=None, deployer=None, out=
     try:
         glasses = [g.rstrip("/") for g in (args.glass or ["https://heim.heimai.org"])]
         for g in glasses:
-            if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:\d+)?", g):
-                raise Stop(f"--glass must be an https origin like https://heim.heimai.org, not {g}.", 5)
+            # https, or a glass on this computer for development (Mårten, 2026-12-17: "Ja, localhost", to see the
+            # thumbnails in the local glass before a deploy).
+            if not re.fullmatch(r"https://[A-Za-z0-9.-]+(:\d+)?|http://(localhost|127\.0\.0\.1):\d+", g):
+                raise Stop(f"--glass must be an https origin like https://heim.heimai.org, or http://localhost:<port>, not {g}.", 5)
         run = Run(cf or Cloudflare(token), vault or Vault(), deployer or Deployer(Path(args.app) if args.app else find_app(HERE)), args, out)
-        return run.go(f, glasses, args.repo or repo_of(f.root), token)
+        repos = args.repo or [repo_of(f.root)]
+        for r in repos:
+            if not re.fullmatch(r"[A-Za-z0-9-]+/([A-Za-z0-9_.-]+|\*)", r) or r.split("/")[1] in (".", ".."):
+                raise Stop(f"--repo must be owner/name or owner/*, not {r}.", 5)
+        return run.go(f, glasses, ",".join(repos), token)
     except Stop as e:
         out(("PERSON: " if e.code == 2 else "ERROR: ") + str(e))
         return e.code

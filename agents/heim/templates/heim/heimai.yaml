@@ -6,8 +6,8 @@ kind: {{kind}}                # private | business | project
 
 heimdocs: {{heimdocs}}        # where everything the Heim writes lives; the paths below are from the Heim's root
 decisions: {{hd}}00-decisions.md
-brief: {{hd}}01-brief/
-impact_map: {{hd}}02-impact-map/
+brief: {{hd}}brief/
+impact_map: {{hd}}impact-map/
 brand: {{hd}}03-brand/
 progress: {{hd}}05-progress/
 projects: {{hd}}projects/     # one folder per project, each with feature.yaml

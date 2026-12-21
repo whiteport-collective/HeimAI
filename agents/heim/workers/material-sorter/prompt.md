@@ -22,7 +22,7 @@ Stop and write nothing, with the reason under `## Left`, when:
 - no folder in `markdown` holds a `.md` file other than `index.md`.
 
 ## How to do it
-1. **The floor plan** (read): `floor_plan`. Note every line under `structure:` (its key, and what it says goes there), the `_:` line, the keys they point at (`brief: .heimai/01-brief/` and so on), and `language:` (the language of the summaries; English when none).
+1. **The floor plan** (read): `floor_plan`. Note every line under `structure:` (its key, and what it says goes there), the `_:` line, the keys they point at (`brief: .heimai/brief/` and so on; `.heimai/01-brief/` in a Heim not yet moved), and `language:` (the language of the summaries; English when none).
 2. **The duplicates and the inventories** (read): `dedupe`, and each of `inventories`, when given.
 3. **Each document** (read), every `.md` under `markdown` but docs-to-md's `index.md`, one at a time: its front matter and its text, all of it when it is short, else the start, every heading and the end, and the row says `read in part`. Then:
    - **Place:** the one `structure:` key whose line says this kind of document goes there, and when the line asks for one, the sub-path its line describes (`sites/ → north-ridge/`). Two lines that fit: the closer one, the other named in the row. **No line fits: `question`**, never a folder of its own (the `_:` rule). By the rule (below) or a duplicate: `leave-out`, with why.

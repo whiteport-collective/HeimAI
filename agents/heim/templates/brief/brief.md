@@ -1,4 +1,4 @@
-# {{project}}
+# Brief
 
 ## Vision
 [needed: why it exists and what change it creates]

@@ -106,7 +106,7 @@ An agent or skill only your Heim has goes in `.heimai/agents/local/`, with the s
 |---|---|
 | A file in the copy was changed | Move the change into `customizations/`, or pass `--discard-edits` to drop it |
 | Something an agent names is missing from HeimAI | Check that HeimAI is up to date. `--allow-missing` copies the rest |
-| The HeimAI clone is not on its default branch, or has changes not committed | Switch to `main` and pull. `--allow-unreleased` is for trying a branch on a scratch Heim |
+| The HeimAI clone is neither on its default branch nor on a release tag, or has changes not committed | Switch to `main` and pull, or check out a release (`git checkout agents-v0.4.0`). `--allow-unreleased` is for trying a branch on a scratch Heim |
 | A file in `customizations/` matches nothing in HeimAI | Fix the path, or move it to `agents/local/` |
 
 The full reference, with every option, is the tool's own page, `agents/heim/tools/heim-sync/tool.md`.

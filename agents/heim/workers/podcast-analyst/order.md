@@ -22,7 +22,7 @@ fields:
     what: "The podcast's brief, as the path of its file: why it exists, what it should lead to, its tone and its form"
     required: true
     format: [md]
-    source: "the brief templates, templates/brief/01-brief.md and templates/media-brief.md: a brief is a Markdown file"
+    source: "the brief templates, templates/brief/brief.md and templates/media-brief.md: a brief is a Markdown file"
     date: 2026-12-12
   script:
     what: "The script NotebookLM was given, as the path of its file, its sections under headings"

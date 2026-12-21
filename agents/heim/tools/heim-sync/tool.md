@@ -2,9 +2,9 @@
 tool: heim-sync
 used_by: [idun]
 skills: [manage-capabilities]
-tools: [heim-floor]
+tools: [heim-floor, heimapp]
 needs: Python 3.10+, PyYAML
-version: 0.2.0
+version: 0.4.2
 ---
 
 # heim-sync
@@ -32,7 +32,7 @@ In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quart
 The rules are the Heim's governance framework, not this file. In HeimAI-Dev they are [agents.md](../../../../../../../governance-compliance/heimai/agents.md) (a sync into another repo asks first; a dry run does not) and [framework.md](../../../../../../../governance-compliance/heimai/framework.md) (a copy is a mirror of its source, `.source` shows its version, a copy is never edited). In a Heim they are in the folder its floor plan names with `governance:`. The tool enforces them:
 
 - `run` writes nothing without `--yes`, and the agent passes `--yes` only after the person has seen the dry run and said yes. Unknown options stop with the help text, and never sync.
-- **The source must be reviewed content**: its checkout on the default branch, with nothing uncommitted under the sources folder. Otherwise `run` stops; `--allow-unreleased` is for trying a branch on a scratch Heim.
+- **The source must be reviewed content**: its checkout on the default branch or on a release tag (`<feature>-v<version>`, as a clone pinned to a release is in [first-install](../../skills/onboarding/references/first-install.md), decision 67), with nothing uncommitted under the sources folder. Otherwise `run` stops; `--allow-unreleased` is for trying a branch on a scratch Heim.
 - **A reference that does not resolve stops `run`** and is listed in the dry run. `--allow-missing` copies what resolves and records the rest in `.source` under `missing:`.
 - **A copy edited in place stops `run`,** and so does a file added to it. The change belongs in `customizations/`, at the same path, or upstream. `--discard-edits` overwrites it.
 
@@ -50,7 +50,7 @@ The floor plan says what is woken: in `heim.yaml` (`heim: 1`) `agents:` (a list 
 
 From each source's root it also copies `source.md`, `structures.md` (the catalog of structure scripts the session lines send every agent to) and a licence, when present.
 
-`used_by:` and a tool's `skills:` point backwards and are never followed, with one exception: a worker whose `used_by:` lists `all` (Start Page, which every agent orders at its wrap) is taken into every Heim, with the skills and tools it names, whether or not a woken agent names it (HEI-48). A reference with a source prefix (`taste/design-taste-frontend`) comes from that source; without one it means the referrer's own source when that is not heim, then heim, then the Heim's own source. A tool that loads another from beside it (`parent / "heim-floor"`) without listing it in `tools:` gets it anyway, with a note asking for the front matter to say so. A worker (a specialized domain agent with no why of its own, which any agent may call) is copied when a woken agent or one of its skills names it, with the skills and tools it names; it gets a Claude Code subagent (below), and the skills only it names get no pointer. Agents, workers, skills, tools and apps are copied as whole folders, templates and guardrails as the file or folder named. `__pycache__` and `.pyc` are never copied.
+**A Heim on the new glass** (`glass:` in its floor plan, decision 62) also gets the apps that run its folders: the folder app, every app its `glass:` names, and their shared runtime `apps/_runtime/` (open-glass story 8.8). That a folder is an app lies in its `heimapp.yaml`; `glass:`'s `apps:` is its cache (story 8.2 AC9), so the sync first rewrites the cache from the folders' files, the folder's app first ([heimapp](../heimapp/tool.md)'s `cache`): the dry run names each folder whose cache it would change and plans the apps the files name, and a run writes heimai.yaml with the rest. An app a folder's `heimapp.yaml` fetches from its own address, which the sources lack, is never a missing reference; `heimapp copy` makes it the Heim's. `used_by:` and a tool's `skills:` point backwards and are never followed, with one exception: a worker whose `used_by:` lists `all` (Start Page, which every agent orders at its wrap) is taken into every Heim, with the skills and tools it names, whether or not a woken agent names it (HEI-48). A reference with a source prefix (`taste/design-taste-frontend`) comes from that source; without one it means the referrer's own source when that is not heim, then heim, then the Heim's own source. A tool that loads another from beside it (`parent / "heim-floor"`) without listing it in `tools:` gets it anyway, with a note asking for the front matter to say so. A worker (a specialized domain agent with no why of its own, which any agent may call) is copied when a woken agent or one of its skills names it, with the skills and tools it names; it gets a Claude Code subagent (below), and the skills only it names get no pointer. Agents, workers, skills, tools and apps are copied as whole folders, templates and guardrails as the file or folder named. `__pycache__` and `.pyc` are never copied.
 
 ## Where it writes
 

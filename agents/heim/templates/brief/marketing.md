@@ -12,7 +12,7 @@ How the target users hear about it and what they hear. The voice is the organiza
 [needed: which languages, which comes first, and who writes or checks each one]
 
 ## Audiences and Search Intent
-[needed: what each target user is looking for when they arrive, in their own words; the keyword work itself is in 21-keyword-analysis.md]
+[needed: what each target user is looking for when they arrive, in their own words; the keyword work itself is in keyword-analysis.md]
 
 ## Content Structure
 [needed: the main content areas and how deep each goes; see the brief skill's content-and-seo reference]

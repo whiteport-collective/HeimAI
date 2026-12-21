@@ -4,7 +4,7 @@ source: heim
 owner: saga
 description: "Builds the impact map with the person in workshops: the business goals with measurable objectives, the people the goals depend on, and the forces that drive those people toward and away. Use when the brief exists and the work needs to know whom it serves and what drives them, when the map needs updating, or when someone says \"let's do the impact map\" (\"vi gör effektkartan\")."
 used_by: [saga]
-version: 0.1.1
+version: 0.1.2
 tools: [heim/impact-map, heim/project-log, heim/decide]
 workers: [heim/web-researcher, heim/text-checker]
 templates: [heim/impact-map]
@@ -16,15 +16,15 @@ replaces: [trigger-map]
 
 The impact map connects what the organization wants to what drives the people it depends on: the goals, the people who reach them, and the forces that pull those people forward or push them away. Freya designs from it, and every later choice can be checked against it: which person does this serve, and which force does it answer? It is built in workshops with the person, because the forces have to be recognised, not invented.
 
-It needs the brief (`01-brief/01-brief.md`), agreed. Without one, start there. The folder `02-impact-map/` does not exist before the brief is done (Mårten, 2026-11-29): the first workshop makes it, beside `01-brief/`, and adds `impact_map: <path>/02-impact-map/` to the floor plan in the same commit.
+It needs the brief (`brief/brief.md`, `01-brief/01-brief.md` in a Heim not yet moved), agreed. Without one, start there. The folder `impact-map/` does not exist before the brief is done (Mårten, 2026-11-29): the first workshop makes it, beside `brief/`, and adds `impact_map: <path>/impact-map/` to the floor plan in the same commit. A Heim not yet moved keeps its `02-impact-map/`, which the tools read the same way.
 
 ## The folder
 
-The first workshop copies [the folder template](../../templates/impact-map/) into `02-impact-map/`, or into `02-impact-map/<map>/` when a Heim keeps several maps (one per market, say; how they are kept is still open, open-glass story 3.22 AC10). It holds `impact-map.yaml` and `workshop.md`. The yaml starts with three goals and three personas, each with one force each way, all `[needed]`: the places the glass draws as a skeleton from the start, each saying which workshop fills it. Saga fills in the `{{…}}`, removes the places the person does not need and adds what comes out. Each workshop gets a note from `workshop.md`, `workshop-<n>-<topic>.md`, which the glass shows as a tab under the map; the note keeps what was said and why, never a copy of the map. The summary under the map is drawn from the yaml, so the folder needs no `presentation.md` (story 3.22).
+The first workshop copies [the folder template](../../templates/impact-map/) into `impact-map/`, or into `impact-map/<map>/` when a Heim keeps several maps (one per market, say; how they are kept is still open, open-glass story 3.22 AC10). It holds `impact-map.yaml` and `workshop.md`. The yaml starts with three goals and three personas, each with one force each way, all `[needed]`: the places the glass draws as a skeleton from the start, each saying which workshop fills it. Saga fills in the `{{…}}`, removes the places the person does not need and adds what comes out. Each workshop gets a note from `workshop.md`, `workshop-<n>-<topic>.md`, which the glass shows as a tab under the map; the note keeps what was said and why, never a copy of the map. The summary under the map is drawn from the yaml, so the folder needs no `presentation.md` (story 3.22).
 
 ## Content and form are kept apart
 
-The content lives in one file, `02-impact-map/impact-map.yaml`, in the format of [the template](../../templates/impact-map/impact-map.yaml). The glass draws the map from it (zoomable, a card per goal, persona and force), so every Heim's map looks the same and nobody draws one by hand. Saga changes the map only in the yaml, and a person who sharpens a word in the glass changes the same field. `tools/impact-map/validate.py` checks the file after every change: the goals, the objectives' targets, the personas' fields, the forces and their scores, every `[needed: …]` (a place still `[needed]` is a warning, not an error), and the forces ranked.
+The content lives in one file, `impact-map/impact-map.yaml`, in the format of [the template](../../templates/impact-map/impact-map.yaml). The glass draws the map from it (zoomable, a card per goal, persona and force), so every Heim's map looks the same and nobody draws one by hand. Saga changes the map only in the yaml, and a person who sharpens a word in the glass changes the same field. `tools/impact-map/validate.py` checks the file after every change: the goals, the objectives' targets, the personas' fields, the forces and their scores, every `[needed: …]` (a place still `[needed]` is a warning, not an error), and the forces ranked.
 
 ## The workshops
 

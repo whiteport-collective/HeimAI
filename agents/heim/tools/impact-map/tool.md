@@ -4,7 +4,7 @@ used_by: [saga]
 skills: [impact-map]
 tools: [heim/heim-floor]
 needs: Python 3.10+, PyYAML
-version: 0.1.0
+version: 0.1.1
 ---
 
 # impact-map
@@ -15,16 +15,16 @@ Checks an impact map's content in `impact-map.yaml` and ranks each persona's dri
 
 ```bash
 python agents/heim/tools/impact-map/new.py --project "Ekdala Bageri" --person "Åsa"
-python agents/heim/tools/impact-map/new.py 02-impact-map --workshop "The goals"
+python agents/heim/tools/impact-map/new.py impact-map --workshop "The goals"
 ```
 
-**`new.py [folder]`** starts a map from [the template folder](../../templates/impact-map/): `impact-map.yaml` with the project, person and date filled and every place `[needed: …]`, in the folder given, else the Heim's impact map folder (heim-floor), else `02-impact-map/` under heimdocs. `--workshop "topic"` adds the next `workshop-<n>-<topic>.md` note. It never overwrites (`skipped`), says when the floor plan does not point at the folder (add `impact_map:` to it, or the glass and scenario-index do not find the map), and ends with `validate.py` on the result, so the agent sees every `[needed: …]` it fills. The workshops fill the content; the folder and its names are the script's (story 5.21 AC6).
+**`new.py [folder]`** starts a map from [the template folder](../../templates/impact-map/): `impact-map.yaml` with the project, person and date filled and every place `[needed: …]`, in the folder given, else the Heim's impact map folder (heim-floor; an old `02-impact-map/` is found too), else `impact-map/` under heimdocs (no number in the name, open-glass story 8.8 AC6). `--workshop "topic"` adds the next `workshop-<n>-<topic>.md` note. It never overwrites (`skipped`), says when the floor plan does not point at the folder (add `impact_map:` to it, or the glass and scenario-index do not find the map), and ends with `validate.py` on the result, so the agent sees every `[needed: …]` it fills. The workshops fill the content; the folder and its names are the script's (story 5.21 AC6).
 
 Checking:
 
 ```bash
-python agents/heim/tools/impact-map/validate.py 02-impact-map
-python agents/heim/tools/impact-map/validate.py 02-impact-map/impact-map.yaml
+python agents/heim/tools/impact-map/validate.py impact-map
+python agents/heim/tools/impact-map/validate.py impact-map/impact-map.yaml
 python agents/heim/tools/impact-map/validate.py --heim <folder>
 ```
 

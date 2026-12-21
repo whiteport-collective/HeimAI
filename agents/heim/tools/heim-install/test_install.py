@@ -312,6 +312,67 @@ class Permissions(NoRealComputer):
         self.assertIn("npx heimai", e.exception.fix)
 
 
+    def test_a_heim_that_has_its_agents_is_synced_from_its_own_copy(self):
+        # Mårten, 2026-12-20, before Robin's Mac: the released HeimAI is older than the agents her Heim already has
+        heim = self.tmp / "robin" / "robin-studio"
+        (heim / ".heimai" / "agents" / "heim" / "tools" / "heim-sync").mkdir(parents=True)
+        (heim / ".heimai" / "agents" / "heim" / "tools" / "heim-sync" / "sync.py").write_text("", encoding="utf-8")
+        self.assertEqual(install.own_agents(heim), heim / ".heimai" / "agents")
+        self.assertIsNone(install.own_agents(self.tmp / "robin" / "new-heim"))
+        c = install.RealComputer(str(self.tmp / "heim"), dry=True)
+        with mock.patch.object(c, "sources", side_effect=AssertionError("the released HeimAI was asked for")):
+            c.sync(heim)
+        own = (heim / ".heimai" / "agents").as_posix()
+        self.assertTrue(any(f"--from {Path(own)}" in line for line in c.ran), c.ran)
+
+
+    def test_a_heim_without_a_watchdog_gets_the_template_s(self):
+        # Mårten, 2026-12-20: every Heim has its Watchdog, whatever it is for; Robin's had none
+        heim = self.tmp / "robin" / "robin-studio"
+        (heim / ".heimai" / "agents" / "heim" / "tools" / "heim-sync").mkdir(parents=True)
+        (heim / ".heimai" / "agents" / "heim" / "tools" / "heim-sync" / "sync.py").write_text("", encoding="utf-8")
+        c = install.RealComputer(str(self.tmp / "heim"), dry=False)
+
+        def out(cmd, cwd=None):
+            if cmd[:3] == ["gh", "api", "-i"]:
+                return "HTTP/2.0 200 OK\nX-Oauth-Scopes: gist, read:org, repo, workflow\n\n{}"
+            return "name: Watchdog" if cmd[:2] == ["gh", "api"] else None
+
+        with mock.patch.object(c, "act"), mock.patch.object(c, "commit_heim"), mock.patch.object(c, "out", side_effect=out):
+            c.sync(heim)
+        wf = heim / ".github" / "workflows" / "watchdog.yml"
+        self.assertEqual(wf.read_text(encoding="utf-8"), "name: Watchdog\n")
+        # one already there is left as it is, and a sign-in that may not push workflows leaves it out
+        wf.write_text("mine", encoding="utf-8")
+        with mock.patch.object(c, "act"), mock.patch.object(c, "commit_heim"), mock.patch.object(c, "out", side_effect=out):
+            c.sync(heim)
+        self.assertEqual(wf.read_text(encoding="utf-8"), "mine")
+        wf.unlink()
+        with mock.patch.object(c, "act"), mock.patch.object(c, "commit_heim"), mock.patch.object(c, "out", return_value="X-Oauth-Scopes: repo"):
+            c.sync(heim)
+        self.assertFalse(wf.exists())
+        self.assertTrue(any("may not push workflows" in r for r in c.ran))
+
+
+    def test_the_older_installer_s_open_rules_are_taken_away(self):
+        # 2026-12-20: git, gh and the package manager in any folder, and the projects folder read and edited, without a prompt
+        settings = self.tmp / "settings.json"
+        mine = ["Bash(npm test)", "Bash(bw:*)", "Read(//c/dev/notes/**)"]
+        old_mac = ["Bash(/Users/alex/heim/.heim-install/heim-install *)", "Bash(git *)", "Bash(gh *)", "Bash(brew install *)",
+                   "Read(/Users/alex/heim/**)", "Edit(/Users/alex/heim/**)"]
+        old_win = ["PowerShell(C:/heim/.heim-install/heim-install.cmd *)", "PowerShell(git *)", "PowerShell(winget install *)",
+                   "Read(//c/heim/**)", "Edit(//c/heim/**)"]
+        settings.write_text(json.dumps({"permissions": {"allow": mine + old_mac + old_win}, "model": "x"}), encoding="utf-8")
+        gone = install.remove_open_rules(settings)
+        self.assertEqual(sorted(gone), sorted(old_mac + old_win))
+        after = json.loads(settings.read_text(encoding="utf-8"))
+        self.assertEqual(after["permissions"]["allow"], mine)
+        self.assertEqual(after["model"], "x")
+        self.assertTrue((self.tmp / "settings.json.before-heimai").is_file())
+        self.assertEqual(install.remove_open_rules(settings), [])
+        self.assertEqual(install.remove_open_rules(self.tmp / "none.json"), [])
+
+
 class TheWayIn(NoRealComputer):
     """Stories 1.3 to 1.8: the programs before Python, what is there, the code, heim-sync, what Heim is for, the end."""
 
@@ -408,7 +469,7 @@ class TheWayIn(NoRealComputer):
         c = sim("clean-mac-no-homebrew", self.tmp)
         seen = install.walk(c, None)
         purpose = next(s for s in seen if s["state"] == "purpose")
-        self.assertEqual([o["value"] for o in purpose["options"]], ["film-photo", "development", "lighthouse"])
+        self.assertEqual([o["value"] for o in purpose["options"]], ["personal", "media", "projects", "lighthouse"])
         self.assertIn("<purposes>", purpose["run"])
         self.assertEqual(c.state["heim"]["woken"], ["viska"])
         tools = [s for s in seen if s["step"] == "tools"]
@@ -416,6 +477,18 @@ class TheWayIn(NoRealComputer):
         cask = next(s for s in tools if s["state"] == "tools-you")
         self.assertIn("adobe-dng-converter", cask["you"])
         self.assertEqual(c.state["installed_packages"], c.state["agent_packages"]["viska"]["mac"])
+
+    def test_the_four_choices_wake_their_agents_and_earlier_answers_still_count(self):
+        # Mårten, 2026-12-20: personal productivity (Ivonne), film and video, projects with others, a Lighthouse
+        c = sim("clean-windows", self.tmp)
+        c.remember(started=True)
+        install.do(c, "purpose", argparse.Namespace(purposes="personal,media,projects"), lambda s: None)
+        # Ivonne is kept in the answer and woken once a source has her; the others now
+        self.assertEqual(c.memory()["purpose"], ["personal", "media", "projects"])
+        self.assertEqual(install.purpose_agents(c.memory()), ["viska", "saga", "freya", "mimir", "idun"])
+        self.assertEqual(install.purpose_agents({"purpose": ["film-photo", "development"]}), ["viska", "saga", "freya", "mimir", "idun"])
+        self.assertEqual(install.purpose_agents({"purpose": ["social", "build"]}), ["viska", "saga", "freya", "mimir", "idun"])
+        self.assertEqual(install.purpose_agents({"purpose": ["personal"]}), [])
 
     def test_a_purpose_that_is_not_one_is_an_error(self):
         c = sim("clean-windows", self.tmp)

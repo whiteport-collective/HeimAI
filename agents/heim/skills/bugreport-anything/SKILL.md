@@ -4,7 +4,7 @@ source: heim
 owner: mimir
 description: Takes a reported problem (a feedback point, a user test finding, something the person shows or says, a warning from the Watchdog), reproduces it itself, splits it into subsystems to find the cause, and writes a bug report with cause and effect, in the agreed format or in the system the Heim uses. Weighs the bug against the impact map (which business goals it stands in the way of) with an estimate of what it costs per month to leave it. Use when someone says "bugreport anything", "this is a bug" ("det här är en bugg"), "something is broken" ("något är trasigt"), "check why" ("kolla varför"), or when Feedback Anything or Usertest Anything finds a bug.
 used_by: [mimir, freya, saga, idun]
-version: 0.1.1
+version: 0.1.2
 tools: [heim/meeting-live, heim/screen-steps, heim/browser-check, heim/feedback-round]
 workers: [heim/bug-reproducer]
 templates: [heim/bug-report]

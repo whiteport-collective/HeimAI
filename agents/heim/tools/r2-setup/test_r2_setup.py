@@ -118,6 +118,20 @@ class R2SetupTest(unittest.TestCase):
     def text(self):
         return "\n".join(self.out)
 
+    def test_one_storage_for_several_repos(self):
+        argv = ["--heim", str(self.root), "--repo", "whiteport-collective/*", "--repo", "owner/test-heim", "--name", "whiteport", "--account", ACCOUNT]
+        self.assertEqual(r2_setup.main(argv, cf=self.cf, vault=self.vault, deployer=self.deployer, out=self.out.append), 0)
+        self.assertIn("whiteport-previews", self.cf.buckets)
+        self.assertIn("r2-whiteport-secret", self.vault.keys)
+        worker, variables, keys = self.deployer.deploys[0]
+        self.assertEqual(worker, "storage-whiteport")
+        self.assertEqual(variables["REPOS"], "whiteport-collective/*,owner/test-heim")
+        self.out.clear()
+        self.assertEqual(r2_setup.main(argv, cf=self.cf, vault=self.vault, deployer=self.deployer, out=self.out.append), 0)
+        self.assertEqual(len(self.deployer.deploys), 1)
+        bad = ["--heim", str(self.root), "--repo", "../x", "--account", ACCOUNT]
+        self.assertEqual(r2_setup.main(bad, cf=self.cf, vault=self.vault, deployer=self.deployer, out=self.out.append), 5)
+
     def test_one_run_makes_everything(self):
         self.assertEqual(self.run_tool(), 0)
         self.assertIn("test-heim-previews", self.cf.buckets)

@@ -75,6 +75,6 @@ The `18003` draft, as it stood under `## Done`:
 
 ## No voice to draft in
 
-**The order:** `cases: [projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md]`, `voice: projects/bakery/01-brief.md`, `note: ""`; the brief has no `## Social media` section and says nothing about how the bakery speaks on social media.
+**The order:** `cases: [projects/bakery/marketing/posts/2026-12-05-instagram-cinnamon-buns/comments/18003.md]`, `voice: projects/bakery/brief.md`, `note: ""`; the brief has no `## Social media` section and says nothing about how the bakery speaks on social media.
 
-**What it did:** it read the voice file and stopped before any case: no draft. Under `## Left`: *projects/bakery/01-brief.md holds no social media instructions (no Social media section, nothing on the voice, the languages or what is never answered without a person), so no draft can be in the project's voice; Saga writes them (where-things-lie, section 3), and the order can be run again with the new file as `voice`.*
+**What it did:** it read the voice file and stopped before any case: no draft. Under `## Left`: *projects/bakery/brief.md holds no social media instructions (no Social media section, nothing on the voice, the languages or what is never answered without a person), so no draft can be in the project's voice; Saga writes them (where-things-lie, section 3), and the order can be run again with the new file as `voice`.*

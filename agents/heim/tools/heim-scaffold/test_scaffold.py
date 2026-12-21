@@ -1,4 +1,5 @@
 """Tests for heim-scaffold. Run: python -m unittest discover -s <this folder>"""
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -30,12 +31,51 @@ class Create(unittest.TestCase):
             f = floor.load(heim=d)
             self.assertEqual(f.format, 2)
             self.assertEqual(f.name, "Northwind Bakery")
-            self.assertEqual(f.config["brief"], ".heimai/01-brief/")
+            self.assertEqual(f.config["brief"], ".heimai/brief/")
             self.assertEqual(f.woken, ["idun", "saga"])
             self.assertEqual(f.sessions, (Path(d) / ".heimai" / "06-sessions").resolve())
             fl = subprocess.run([sys.executable, str(HERE.parent / "heim-floor" / "floor.py"), "--heim", d],
                                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(fl.returncode, 0, fl.stderr)
+
+    def test_a_new_heim_has_its_brief_and_its_impact_map_at_once_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            r = create(d)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("brief.md", r.stdout)
+            self.assertTrue((Path(d) / ".heimai" / "brief" / "brief.md").is_file())
+            m = Path(d) / ".heimai" / "impact-map" / "impact-map.yaml"
+            self.assertTrue(m.is_file())
+            self.assertIn("[needed", m.read_text(encoding="utf-8"))
+            f = floor.load(heim=d)
+            self.assertEqual(floor.impact_map_folder(f), m.parent.resolve())
+
+    def test_the_brief_and_the_map_have_no_numbers_and_get_their_order_in_glass(self):
+        """No numbers in names (open-glass story 8.8 AC6): brief/ and impact-map/, the order in `glass:`."""
+        import io
+        import contextlib
+        import yaml
+        sys.path.insert(0, str(HERE))
+        import scaffold
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(create(d).returncode, 0)
+            root = Path(d)
+            self.assertFalse((root / ".heimai" / "01-brief").exists())
+            self.assertFalse((root / ".heimai" / "02-impact-map").exists())
+            plan = root / ".heimai" / "heimai.yaml"
+            self.assertNotIn("\nglass:", plan.read_text(encoding="utf-8"), "a new Heim is not given `glass:` here")
+            shutil.rmtree(root / ".heimai" / "brief")
+            shutil.rmtree(root / ".heimai" / "impact-map")
+            plan.write_text(plan.read_text(encoding="utf-8") + "glass: {}   # the new glass\n", encoding="utf-8")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(scaffold.start_brief_and_map(root), 0)
+            cfg = yaml.safe_load(plan.read_text(encoding="utf-8"))
+            self.assertEqual(cfg["glass"]["brief"], {"order": 1})
+            self.assertEqual(cfg["glass"]["brief/brief.md"], {"order": 1})
+            self.assertEqual(cfg["glass"]["impact-map"], {"order": 2})
+            self.assertIn("# the new glass", plan.read_text(encoding="utf-8"))
+            self.assertIn("glass: impact-map: order 2", out.getvalue())
 
     def test_a_description_with_a_colon_is_quoted_and_reads_back(self):
         with tempfile.TemporaryDirectory() as d:
@@ -203,7 +243,7 @@ class SubHeim(unittest.TestCase):
             cfg = floor.read_yaml(sub / ".heimai" / "heimai.yaml")
             self.assertEqual((cfg["name"], cfg["parent"], cfg["language"], cfg["kind"]), ("Sommarkaféet", "..", "sv", "project"))
             self.assertEqual(cfg["description"], "Summer café: open June to August")
-            self.assertEqual(cfg["brief"], ".heimai/01-brief/")
+            self.assertEqual(cfg["brief"], ".heimai/brief/")
             self.assertEqual([p.name for p in sub.iterdir()], [".heimai"])
             self.assertEqual([p.name for p in (sub / ".heimai").iterdir()], ["heimai.yaml"])
             self.assertEqual(floor.read_yaml(root / ".heimai" / "heimai.yaml")["sections"], ["sommarkafeet/"])
@@ -212,14 +252,15 @@ class SubHeim(unittest.TestCase):
     def test_the_roots_placeholder_folders_go_when_its_work_lies_in_sub_heims(self):
         with tempfile.TemporaryDirectory() as d:
             root = self.parent(d)
-            for name in ("01-brief", "02-impact-map"):
+            for name in ("brief", "impact-map"):
+                shutil.rmtree(root / ".heimai" / name, ignore_errors=True)  # create now writes the real ones (HEI-59)
                 (root / ".heimai" / name).mkdir()
                 (root / ".heimai" / name / "README.md").write_text("<!-- For the agent: when x is written, delete this file -->", encoding="utf-8")
-            (root / ".heimai" / "02-impact-map" / "impact-map.yaml").write_text("x: 1", encoding="utf-8")
+            (root / ".heimai" / "impact-map" / "impact-map.yaml").write_text("x: 1", encoding="utf-8")
             r = run("sub-heim", "Sommarkaféet", "--heim", d, "--yes")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertFalse((root / ".heimai" / "01-brief").exists())
-            self.assertTrue((root / ".heimai" / "02-impact-map" / "README.md").is_file(), "a folder with work in it stays")
+            self.assertFalse((root / ".heimai" / "brief").exists())
+            self.assertTrue((root / ".heimai" / "impact-map" / "README.md").is_file(), "a folder with work in it stays")
             cfg = floor.load(heim=d).config
             self.assertNotIn("brief", cfg, "the removed folder's key goes too, so the glass shows no empty Brief")
             self.assertIn("impact_map", cfg, "the key of a folder that stays is kept")
@@ -227,8 +268,9 @@ class SubHeim(unittest.TestCase):
     def test_a_removed_key_takes_its_structure_line_and_the_sub_heim_gets_its_own_structure(self):
         with tempfile.TemporaryDirectory() as d:
             root = self.parent(d)
-            (root / ".heimai" / "01-brief").mkdir()
-            (root / ".heimai" / "01-brief" / "README.md").write_text("<!-- For the agent: when x is written, delete this file -->", encoding="utf-8")
+            shutil.rmtree(root / ".heimai" / "brief", ignore_errors=True)
+            (root / ".heimai" / "brief").mkdir()
+            (root / ".heimai" / "brief" / "README.md").write_text("<!-- For the agent: when x is written, delete this file -->", encoding="utf-8")
             r = run("sub-heim", "Sommarkaféet", "--heim", d, "--yes")
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             parent = floor.read_yaml(root / ".heimai" / "heimai.yaml")["structure"]

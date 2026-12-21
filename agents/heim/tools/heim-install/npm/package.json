@@ -1,6 +1,6 @@
 {
   "name": "heimai",
-  "version": "0.1.0",
+  "version": "0.3.3",
   "description": "Heim's installer. Say \"Run npx heimai\" to Claude, and it sets up your Heim step by step.",
   "type": "module",
   "bin": {

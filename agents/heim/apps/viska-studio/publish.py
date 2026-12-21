@@ -83,6 +83,11 @@ class BucketKey:
         return self.link("PUT", path, ctype)
 
 
+# Cloudflare refuses Python's own name for a request (error 1010, answered 403) before the Worker sees it, so every
+# request says what it is (2026-12-16, found with image-to-glass).
+USER_AGENT = "heim-viska-studio-publish"
+
+
 class StorageWorker:
     """The person's way: the repo's storage Worker, which checks their access on GitHub (story 7.8 AC 5)."""
 
@@ -91,7 +96,7 @@ class StorageWorker:
 
     def ask(self, body):
         req = urllib.request.Request(f"{self.address}/sign", data=json.dumps({"repo": self.repo, **body}).encode(),
-                                     headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json"})
+                                     headers={"Authorization": f"Bearer {self.token}", "Content-Type": "application/json", "User-Agent": USER_AGENT})
         try:
             with urllib.request.urlopen(req, timeout=30) as r:
                 return json.loads(r.read())
@@ -117,7 +122,7 @@ def github_token():
 
 
 def put(url: str, data: bytes, ctype: str):
-    req = urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": ctype})
+    req = urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": ctype, "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=600) as r:
         if r.status not in (200, 201):
             raise RuntimeError(f"R2 answered {r.status}")

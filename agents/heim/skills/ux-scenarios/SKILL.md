@@ -4,7 +4,7 @@ source: heim
 owner: freya
 description: Walks with the person through how one persona from the impact map gets what they came for, step by step, and writes it as a scenario where every step calls a page and one of its states and is tagged with the usage goal it serves. Use when the brief and the impact map are agreed and the pages to design are not yet known, when a new flow comes up, or when someone says "let's map the user flows" ("vi tar scenarierna"), "what screens do we need" ("vilka sidor behöver vi") or "walk me through how Hanna books".
 used_by: [freya]
-version: 0.3.1
+version: 0.3.2
 tools: [heim/scenario-index, heim/project-log, heim/sketch-preview]
 workers: [heim/text-checker]
 templates: [heim/scenario, heim/content/states]
@@ -17,7 +17,7 @@ A scenario follows one persona through one complete flow, from where they arrive
 
 **A scenario is a playlist** (Mårten, 2026-12-04, translated: "The scenario step is a track in a playlist where each song can be on it several times"). Each step calls a page and one of its states, and holds only what the persona does there and why. The pages are designed once, in [ux-design](../ux-design/SKILL.md), and have no number in any flow, since a page can come back in the same scenario or in several (Mårten, 2026-12-05). The scenario is a page of its own in the glass, never drawn on top of a step's sketch.
 
-It needs the brief and the impact map, agreed (`02-impact-map/impact-map.yaml`, the project's own or the Heim's). Without them, hand over to Saga.
+It needs the brief and the impact map, agreed (`impact-map/impact-map.yaml`, `02-impact-map/` in a Heim not yet moved; the project's own or the Heim's). Without them, hand over to Saga.
 
 ## Where they go
 

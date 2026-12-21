@@ -4,7 +4,7 @@ The person chooses the account and the time on a finished production and clicks 
 that post, on that account, at that time (hugin-mandate). The studio then:
 
 1. writes the post record in the production's project, `marketing/posts/<date>-<platform>-<slug>/post.md` (the
-   platform's name in lowercase; the marketing folder the project's floor plan key `marketing:`, else `marketing/`),
+   platform's name in lowercase; the marketing folder `marketing:` in the project's feature.yaml or floor plan, else `marketing/`),
    naming its `channel:` (`<platform>-<account>` in lowercase, its document in `marketing/channels/`), with
    `status: approved` and no address (where-things-lie, the record at publish time), found through the ravens'
    instructions in the owner's Heim, which name the projects Hugin and Munin follow and the profiles each can be

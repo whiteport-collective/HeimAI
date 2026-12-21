@@ -3,7 +3,7 @@ tool: design-tokens
 used_by: [freya, mimir]
 skills: [ux-design, onboarding]
 needs: Python 3.10+
-version: 0.1.0
+version: 0.1.1
 ---
 
 # design-tokens
@@ -39,7 +39,7 @@ Other platforms (Tailwind, iOS, Android, Flutter) are built from the same file w
 - **The Heim roles,** in the group `heim`, each an alias of the brand's own token (below). This is what the glass (open-glass 7.15), the decks and the rendered artefacts read. **Ask before writing them** (decision 38): when a design system is added, ask the person once whether Heim, the glass, should wear it too or keep the default design. Yes: write the `heim` group. No: leave it out, and the glass keeps HeimAI's look while the brand's own tokens still serve its presentation, brand book, site and films. A look still proposed in a brief gets no `heim` group and no question yet. The person can change their mind later the same way.
 - **Each token** has `$value` and `$type` (or takes its group's `$type`), and `$description` for what it is for. A colour is `{"colorSpace": "srgb", "components": [r, g, b], "hex": "#RRGGBB"}`; a dimension is `{"value": 6, "unit": "px"}`; a typeface is a list of family names.
 - **What the W3C format has no place for** goes in `$extensions` under `org.heimai`:
-  - `source` on a typeface: `google-fonts`, or the path of the brand's own font CSS from this folder (`assets/fonts/fonts.css`; `../visual-identity/fonts/fonts.css` in a brand from before decision 51); `weights` for the weights to load.
+  - `source` on a typeface: `google-fonts`, or the path of the brand's own font CSS from this folder (`assets/fonts/fonts.css`; `../visual-identity/fonts/fonts.css` in a brand from before decision 51); `weights` for the weights to load. The glass (open-glass 7.15 AC11) loads a typeface whose `source` is a font stylesheet: an `https` stylesheet address (an Adobe Fonts kit, say) as it is, or the brand's own CSS file, of which it takes only the `@import` lines; each only on a host its CSP names (`use.typekit.net` today), so a new font service is a change to the glass. `google-fonts` is loaded as before.
   - Print colours on a colour: `cmyk` (`[0, 0, 0, 85]`), `pantone` (`"383 C"`), `ncs`, `ral`. Every visual identity program has them, and the screen format does not.
   - `usage` and `rules` on any token, for agents: when to use it, when not.
   - `name` at the top of the file: the brand's name.
@@ -87,4 +87,4 @@ The names `heim` and `org.heimai` replaced the older names on 2026-11-27 (Mårte
 
 Write `brand.tokens.json` from the old `tokens.css` (the brand's own variables at the top level, the `--wds-*` roles of an older repo as aliases in `heim`), move the values from `design-tokens.md`'s tables into it, keep the prose, run `build`, and point what linked the old `tokens.css` to the built one.
 
-A brand from before decision 51 moves in three steps, with every link fixed in the same commit: `design-tokens.md` becomes `design-system/visual-identity.md`, with the old `visual-identity/visual-direction.md` merged into its Overview; the folder `visual-identity/` (the logo, the fonts, the images, the moodboard) becomes `design-system/assets/`; the project's `11-visual-direction.md` becomes `11-design-system.md`. Then run `build`.
+A brand from before decision 51 moves in three steps, with every link fixed in the same commit: `design-tokens.md` becomes `design-system/visual-identity.md`, with the old `visual-identity/visual-direction.md` merged into its Overview; the folder `visual-identity/` (the logo, the fonts, the images, the moodboard) becomes `design-system/assets/`; the project's `11-visual-direction.md` becomes `design-system.md` (no number in the name, open-glass story 8.8 AC6). Then run `build`.

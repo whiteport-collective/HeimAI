@@ -4,7 +4,7 @@ source: heim
 owner: freya
 description: "Designs the pages the scenarios call: sketches every page in every state, width, language and theme, writes each page's spec beside its sketches as the record of what was decided (purpose, design decisions, objects, states), and takes the page to approved, where Mimir builds it. Use when scenarios exist and pages are to be designed, when a page needs changing after feedback, or when someone says \"let's design the start page\" (\"vi designar startsidan\"), \"show me what it could look like\" (\"visa hur det kan se ut\") or \"write the spec\" (\"skriv specen\")."
 used_by: [freya]
-version: 0.3.1
+version: 0.3.2
 tools: [heim/scenario-index, heim/token-extract, heim/project-log, heim/sketch-preview]
 templates: [heim/page, heim/content/objects, heim/content/states, heim/content/decisions, heim/sketch]
 guardrails: [heim/approval-gate, heim/page-checks, heim/visual-authority, heim/proposals-are-marked, heim/one-question-at-a-time]
@@ -18,9 +18,9 @@ A page is sketched so the person can walk it in every state before they judge it
 
 ## Before the first page
 
-- **The brief and the impact map** (`01-brief/`, `02-impact-map/impact-map.yaml`, the project's own or the Heim's it inherits). Without them, hand over to Saga.
+- **The brief and the impact map** (`brief/`, `impact-map/impact-map.yaml`, the project's own or the Heim's it inherits; `01-brief/` and `02-impact-map/` in a Heim not yet moved). Without them, hand over to Saga.
 - **A scenario** that calls the page ([ux-scenarios](../ux-scenarios/SKILL.md)), and `tools/scenario-index/index.py check` passes, so every step's usage goal is on the map.
-- **Read** what decides the page: the scenarios that call it, `10-solution.md` (its platform requirements), the design system (decision 51) and the project's `11-design-system.md`, `20-marketing.md`, the page-keyword map in `21-keyword-analysis.md`, and the tone of voice. An older project's `C-UX-Scenarios/` and `D-UX-Design/` are read, never created.
+- **Read** what decides the page: the scenarios that call it, `solution.md` (its platform requirements), the design system (decision 51) and the project's `design-system.md`, `marketing.md`, the page-keyword map in `keyword-analysis.md` (`10-solution.md`, `11-design-system.md`, `20-marketing.md` and `21-keyword-analysis.md` in a Heim not yet moved), and the tone of voice. An older project's `C-UX-Scenarios/` and `D-UX-Design/` are read, never created.
 
 ## Where things are
 

@@ -3,13 +3,16 @@
 
     new   <brief-folder> [--docs 01,10,11,20,21,22] [--project NAME] [--contact NAME] [--lang sv|en]
           [--brand-folder PATH] [--brand] [--extra "Title" --level why|what|how] [--heim DIR]
-    new   <pitch-folder> --quick [--project NAME] [--contact NAME] [--lang sv|en] [--heim DIR]   (01-pitch.md and 10-term-sheet.md only)
+    new   <pitch-folder> --quick [--project NAME] [--contact NAME] [--lang sv|en] [--heim DIR]   (pitch.md and term-sheet.md only)
     input <brief-folder> --title "The call" [--file FILE | stdin] [--date D] [--participants "A (role), B"] [--original WHERE] [--lang L]
-    decide <brief-folder> --doc 01-brief.md --quote "the passage" [--note "..."]
+    decide <brief-folder> --doc brief.md --quote "the passage" [--note "..."]
     deck  <brief-folder> [--lang L]
     check <brief-folder>
 
-The suite's numbers follow decision 26: why 00-09, what 10-19, how 20-29. `new` writes the script first (overview-script.md: a slide per topic of the brief, then a section per other document) and view.yaml, builds overview.html from it with ../presentation/presentation.py, and writes inputs/sources.md. Language and brand path come from the floor plan. Folders are found through the Heim's floor plan
+The suite's codes follow decision 26: why 00-09, what 10-19, how 20-29. A code is the document's `order:` in the Heim's
+`glass:`, never part of its name (`brief.md`, not `01-brief.md`; open-glass story 8.8 AC6): `new` writes the new names
+and, in a Heim with `glass:`, their order there; every command also reads the old numbered names of a Heim not yet
+moved (`shape.find_doc`). `new` writes the script first (overview-script.md: a slide per topic of the brief, then a section per other document) and view.yaml, builds overview.html from it with ../presentation/presentation.py, and writes inputs/sources.md. Language and brand path come from the floor plan. Folders are found through the Heim's floor plan
 (../heim-floor/floor.py); templates in <tool dir>/../../templates/brief/. Never
 overwrites a document; an existing presentation only gets slides added. See tool.md.
 """
@@ -33,14 +36,8 @@ import floor  # noqa: E402
 import presentation  # noqa: E402
 import shape  # noqa: E402
 
-SUITE = {
-    "01": "01-brief.md",
-    "10": "10-solution.md",
-    "11": "11-design-system.md",
-    "20": "20-marketing.md",
-    "21": "21-keyword-analysis.md",
-    "22": "22-term-sheet.md",
-}
+SUITE = shape.SUITE          # code -> name: brief.md, solution.md, design-system.md, marketing.md, keyword-analysis.md, term-sheet.md
+BRIEF = shape.BRIEF          # brief.md; 01-brief.md in a Heim not yet moved
 PRESENTATION = "overview.html"
 SCRIPT = "overview-script.md"
 VIEW = "view.yaml"
@@ -54,15 +51,16 @@ SCRIPT_SLIDE = re.compile(r"^## Slide \d+", re.MULTILINE)
 SCRIPT_TEXT = re.compile(r"^(\*\*Text:\*\*)[ \t]*(.*)$", re.MULTILINE)
 SCRIPT_MOVES = re.compile(r"^(\*\*(?:Moves|Rörelser|Rörelse):\*\*)[ \t]*(.*)$", re.MULTILINE)
 BOLD_LINE = re.compile(r"^\s*\*\*(.+?)\*\*\s*$")
-# a slide of 01-brief.md as presentation.py renders it: the topic's name as <h2>, its point as the list
-BRIEF_SLIDE = re.compile(r'(<section class="slide" data-title="[^"]*" data-doc="01-brief\.md">\n)'
+# a slide of brief.md (01-brief.md in a Heim not yet moved) as presentation.py renders it: the topic's name as <h2>,
+# its point as the list
+BRIEF_SLIDE = re.compile(r'(<section class="slide" data-title="[^"]*" data-doc="(?:\d\d-)?brief\.md">\n)'
                          r'  <h2>(.*?)</h2>\n  <ul class="points">(.*?)</ul>\n')
 DECIDE = ".heimai/decide.yaml"
 DECK_SLIDE = re.compile(r'<section[^>]*class="[^"]*slide', re.IGNORECASE)
 BRAND_FILES = {"brand-tone-of-voice.md": "tone-of-voice.md",
                "brand-visual-identity.md": "design-system/visual-identity.md"}
 LEVELS = {"why": (0, 9), "what": (10, 19), "how": (20, 29)}
-RESERVED = {"why": [0, 1], "what": [10, 11], "how": [20, 21, 22]}   # 00-intake.md and the suite
+RESERVED = {"why": [0, 1], "what": [10, 11], "how": [20, 21, 22]}   # the intake and the suite's codes
 
 NEEDED = re.compile(r"\[needed(?::[^\]]*)?\]")
 LEGEND = re.compile(r"\[needed:\s*(…|\.\.\.)\s*\]")
@@ -111,12 +109,15 @@ def write_new(path: Path, text: str, written: list, skipped: list) -> None:
     written.append(path)
 
 
-def brief_docs(folder: Path) -> list[str]:
-    """The brief's numbered documents in the folder, in order; the intake is not one."""
-    if not folder.is_dir():
-        return []
-    return sorted(p.name for p in folder.glob("[0-9][0-9]-*.md")
-                  if p.is_file() and p.name != "00-intake.md" and ".draft-" not in p.name)
+def brief_docs(folder: Path, orders: dict[str, int] | None = None) -> list[str]:
+    """The brief's documents in the folder, in their order (`glass:`'s, else the suite code or old number); the intake
+    is not one."""
+    return shape.suite_docs(folder, orders)
+
+
+def brief_name(folder: Path) -> str:
+    """The brief's file name in the folder: brief.md, or 01-brief.md in a Heim not yet moved."""
+    return shape.doc_path(folder, BRIEF).name
 
 
 def doc_title(folder: Path, name: str) -> str:
@@ -128,7 +129,7 @@ def doc_title(folder: Path, name: str) -> str:
                 return m.group(2).replace("<", "&lt;")
     except OSError:
         pass
-    return re.sub(r"^\d+-", "", name[:-3]).replace("-", " ").capitalize()
+    return shape.unnumbered(name)[:-3].replace("-", " ").capitalize()
 
 
 def topic_points(folder: Path, name: str) -> list[tuple[str, str]]:
@@ -197,19 +198,19 @@ def fill_slide(body: str, point: str, tr) -> str:
 
 
 def text_drift(folder: Path) -> list[tuple[str, str, str]]:
-    """(topic, the slide's Text, the section's bold opening line) for each slide of 01-brief.md whose Text is written
+    """(topic, the slide's Text, the section's bold opening line) for each slide of brief.md whose Text is written
     and says something else than the opening line it was made from: the deck then says what the brief no longer says."""
     try:
         text = (folder / SCRIPT).read_text(encoding="utf-8")
     except OSError:
         return []
-    now = {h: p for h, p in topic_points(folder, SUITE["01"]) if p}
+    now = {h: p for h, p in topic_points(folder, brief_name(folder)) if p}
     norm = lambda x: re.sub(r"\s+", " ", x.strip().strip("`")).strip()
     out = []
     for sl in re.split(r"(?m)^(?=## Slide \d+)", text)[1:]:
         d, t, m = SCRIPT_DOC.search(sl), re.match(r"## Slide \d+:\s*(.*)", sl), SCRIPT_TEXT.search(sl)
         title = t.group(1).strip() if t else ""
-        if not (d and d.group(1) == SUITE["01"] and m and title in now):
+        if not (d and shape.is_doc(d.group(1), BRIEF) and m and title in now):
             continue
         written = m.group(2).strip()
         if written and not written.lstrip("`").startswith("[needed") and norm(written) != norm(now[title]):
@@ -218,15 +219,15 @@ def text_drift(folder: Path) -> list[tuple[str, str, str]]:
 
 
 def topic_section(n: int, title: str, name: str, point: str, tr) -> str:
-    """The script section for a topic of 01-brief.md, in the brief's language, filled from its bold line."""
+    """The script section for a topic of brief.md, in the brief's language, filled from its bold line."""
     return fill_slide(tr(TOPIC_SECTION.format(n=n, title=title, name=name)), point, tr)
 
 
 def script_sections(folder: Path, names: list[str], first: int, tr) -> str:
-    """A slide per topic of 01-brief.md, then a slide per other document, numbered from `first`, in the brief's language."""
+    """A slide per topic of brief.md, then a slide per other document, numbered from `first`, in the brief's language."""
     out, n = [], first
     for name in names:
-        heads = topic_points(folder, name) if name == SUITE["01"] else []
+        heads = topic_points(folder, name) if shape.is_doc(name, BRIEF) else []
         if heads:
             for t, point in heads:
                 out.append(topic_section(n, t, name, point, tr))
@@ -238,7 +239,7 @@ def script_sections(folder: Path, names: list[str], first: int, tr) -> str:
 
 
 def brief_layout(folder: Path) -> int:
-    """In the deck, each slide of 01-brief.md gets its topic's name as the kicker and its point as the heading.
+    """In the deck, each slide of brief.md gets its topic's name as the kicker and its point as the heading.
     presentation.py renders a slide as heading and list; this turns that into kicker and heading. Returns the
     number of slides changed; a slide whose point is still open keeps the topic's name as its heading."""
     deck = folder / PRESENTATION
@@ -271,7 +272,7 @@ def build_deck(folder: Path, tr) -> list[str]:
     laid = brief_layout(folder)
     out = [x.strip() for x in log]
     if laid:
-        out.append(f"{laid} slides of {SUITE['01']}: the topic as the kicker, its point as the heading")
+        out.append(f"{laid} slides of {brief_name(folder)}: the topic as the kicker, its point as the heading")
     return out
 
 
@@ -342,7 +343,7 @@ def open_headings() -> set[str]:
 
 
 def write_presentation(folder: Path, tpl: Path, values: dict, new_docs: list[Path], tr,
-                       written: list, skipped: list, extended: list, built: list) -> None:
+                       written: list, skipped: list, extended: list, built: list, orders: dict | None = None) -> None:
     """The script first, then the deck made from it. A new brief gets a script with a section per document in the
     folder; an existing script gets a section for each document written now that none names yet. The deck is
     always built from the script (presentation.py build), never written by hand."""
@@ -352,7 +353,7 @@ def write_presentation(folder: Path, tpl: Path, values: dict, new_docs: list[Pat
         built.append(f"{PRESENTATION} has no {SCRIPT}: write the script from its slides, then run presentation.py build")
         return
     if not script.exists():
-        names = brief_docs(folder)
+        names = brief_docs(folder, orders)
         # translated before it is filled, so a line holding a placeholder is found in the language table
         write_new(script, front_matter(values["lang"], None) + fill(tr((tpl / SCRIPT).read_text(encoding="utf-8")),
                   {**values, "sections": script_sections(folder, names, 2, tr)}), written, skipped)
@@ -360,7 +361,7 @@ def write_presentation(folder: Path, tpl: Path, values: dict, new_docs: list[Pat
     else:
         stext = script.read_text(encoding="utf-8")
         named = {m.group(1) for m in SCRIPT_DOC.finditer(stext)}
-        missing = [p.name for p in new_docs if p.name not in named and p.name != "00-intake.md"]
+        missing = [p.name for p in new_docs if p.name not in named and not shape.is_doc(p.name, shape.INTAKE)]
         if missing:
             n = len(SCRIPT_SLIDE.findall(stext)) + 1
             with script.open("w", encoding="utf-8", newline="\n") as f:
@@ -394,23 +395,40 @@ def project_name(folder: Path, f) -> str:
     return f.name if f else folder.parent.name
 
 
-def next_number(folder: Path, level: str, planned: list[str]) -> int:
+def next_number(folder: Path, level: str, planned: list[str], orders: dict[str, int] | None = None) -> int:
+    """The next free place at a level for an --extra document: above the suite's codes, the old numbers in the folder
+    and the orders `glass:` gives its documents. It is the document's order, never part of its name."""
     lo, hi = LEVELS[level]
     used = set(RESERVED[level])
     names = [p.name for p in folder.glob("*")] if folder.is_dir() else []
-    for name in names + planned:
-        m = re.match(r"^(\d\d)-", name)
-        if m and lo <= int(m.group(1)) <= hi:
-            used.add(int(m.group(1)))
+    places = [shape.code_of(n) for n in names + planned] + list((orders or {}).values())
+    used |= {int(o) for o in places if o is not None and lo <= o <= hi}
     n = max(used) + 1
     if n > hi:
-        raise ValueError(f"no free number left at the {level} level ({lo:02d}-{hi:02d})")
+        raise ValueError(f"no free place left at the {level} level ({lo:02d}-{hi:02d})")
     return n
 
 
+def write_doc(folder: Path, name: str, text: str, written: list, skipped: list) -> None:
+    """A suite document under its new name, unless the folder has it already, under either name (never overwritten)."""
+    have = shape.find_doc(folder, name)
+    if have:
+        skipped.append(have)
+        return
+    write_new(folder / name, text, written, skipped)
+
+
+def write_orders(orders: dict[Path, int], heim) -> list[str]:
+    """`order:` in the Heim's `glass:` for each document written, when the Heim has `glass:` (story 8.8 AC6)."""
+    try:
+        return shape.glass_orders(orders, heim)
+    except (OSError, ValueError) as e:
+        return [f"glass: not written ({e})"]
+
+
 def cmd_quick(a) -> int:
-    """`new <folder> --quick`: the quick pitch (HEI-22): `01-pitch.md` and `10-term-sheet.md` and nothing else, valid with no
-    brief beside it. The same folder is `00-pitch/` of a Heim or of a project."""
+    """`new <folder> --quick`: the quick pitch (HEI-22): `pitch.md` and `term-sheet.md` and nothing else, valid with no
+    brief beside it. The same folder is `pitch/` of a Heim or of a project; their order goes in `glass:`."""
     folder = Path(a.folder)
     tpl = floor.templates_dir(__file__) / "pitch"
     if not tpl.is_dir():
@@ -431,8 +449,9 @@ def cmd_quick(a) -> int:
     }
     head = front_matter(lang, a.contact)
     written, skipped = [], []
-    for name in shape.PITCH_DOCS:
-        write_new(folder / name, head + tr(fill((tpl / name).read_text(encoding="utf-8"), values)), written, skipped)
+    for code, name in shape.PITCH.items():
+        write_doc(folder, name, head + tr(fill((tpl / name).read_text(encoding="utf-8"), values)), written, skipped)
+    glass = write_orders({p: int(c) for c, n in shape.PITCH.items() for p in written if p.name == n}, a.heim)
     if written:
         floor.stamp(folder, "brief.py new --quick", "pitch")
     print(f"Pitch folder: {folder.resolve()}")
@@ -444,6 +463,8 @@ def cmd_quick(a) -> int:
         print(f"  wrote    {show(p)}")
     for p in skipped:
         print(f"  skipped  {show(p)}  (exists, left as it is)")
+    for line in glass:
+        print(f"  {line}")
     return 0
 
 
@@ -496,11 +517,13 @@ def cmd_new(a) -> int:
 
     head = front_matter(lang, a.contact)
     written, skipped, extended, built = [], [], [], []
+    # the order of the documents: glass:'s where it gives one, else the suite's codes (story 8.8 AC6)
+    orders = {**{SUITE[d]: int(d) for d in docs}, **shape.glass_children(folder, a.heim)}
     for d in docs:
-        write_new(folder / SUITE[d], head + tr(fill((tpl / SUITE[d]).read_text(encoding="utf-8"), values)), written, skipped)
+        write_doc(folder, SUITE[d], head + tr(fill((tpl / SUITE[d]).read_text(encoding="utf-8"), values)), written, skipped)
     if a.extra:
         try:
-            n = next_number(folder, a.level, [SUITE[d] for d in docs])
+            n = next_number(folder, a.level, [SUITE[d] for d in docs], orders)
         except ValueError as e:
             print(f"Error: {e}", file=sys.stderr)
             return 2
@@ -510,10 +533,12 @@ def cmd_new(a) -> int:
             return 2
         body = (f"{head}# {a.extra}\n{values['date']} · {tr.word('Draft, Saga with')} {values['person']}\n\n"
                 f"[needed: what this document says]\n")
-        write_new(folder / f"{n:02d}-{slug}.md", body, written, skipped)
+        orders.setdefault(f"{slug}.md", n)
+        write_doc(folder, f"{slug}.md", body, written, skipped)
     new_docs = [p for p in written if p.parent == folder]
+    glass = write_orders({p: orders[p.name] for p in new_docs if p.name in orders}, a.heim)
     write_new(folder / SOURCES, sources_page(tpl, lang, tr, values), written, skipped)
-    write_presentation(folder, tpl, values, new_docs, tr, written, skipped, extended, built)
+    write_presentation(folder, tpl, values, new_docs, tr, written, skipped, extended, built, orders)
     if a.brand:
         for src, dest in BRAND_FILES.items():
             write_new(brand / dest, front_matter(lang, None) + tr(fill((tpl / src).read_text(encoding="utf-8"), values)),
@@ -537,16 +562,19 @@ def cmd_new(a) -> int:
         print(f"  deck     {line}")
     for p in skipped:
         print(f"  skipped  {show(p)}  (exists, left as it is)")
+    for line in glass:
+        print(f"  {line}")
     return 0
 
 
 def cmd_deck(a) -> int:
-    """The script's slides for 01-brief.md made to match its topics (one each), then the deck rebuilt from the script."""
+    """The script's slides for brief.md made to match its topics (one each), then the deck rebuilt from the script."""
     folder = Path(a.folder)
-    script, brief = folder / SCRIPT, folder / SUITE["01"]
-    if not script.is_file() or not brief.is_file():
-        print(f"Error: {folder} needs {SCRIPT} and {SUITE['01']}; run `brief.py new` first", file=sys.stderr)
+    script, brief = folder / SCRIPT, shape.find_doc(folder, BRIEF)
+    if not script.is_file() or not brief:
+        print(f"Error: {folder} needs {SCRIPT} and {BRIEF}; run `brief.py new` first", file=sys.stderr)
         return 2
+    bname = brief.name
     tpl = floor.templates_dir(__file__) / "brief"
     f = load_floor(folder, a.heim)
     lang = a.lang or (str(f.config.get("language")) if f and f.config.get("language") else "en")
@@ -554,24 +582,24 @@ def cmd_deck(a) -> int:
     text = with_lang(script.read_text(encoding="utf-8"), lang)
     parts = re.split(r"(?m)^(?=## Slide \d+)", text)
     head, slides = parts[0], parts[1:]
-    points = topic_points(folder, SUITE["01"])
+    points = topic_points(folder, bname)
     heads = [h for h, _ in points]
     if not heads:
-        print(f"Error: {SUITE['01']} has no `##` topics to make slides from", file=sys.stderr)
+        print(f"Error: {bname} has no `##` topics to make slides from", file=sys.stderr)
         return 2
+    on_brief = lambda sl: bool((m := SCRIPT_DOC.search(sl)) and shape.is_doc(m.group(1), BRIEF))  # noqa: E731
     old = {}
     for sl in slides:
-        m = SCRIPT_DOC.search(sl)
         t = re.match(r"## Slide \d+:\s*(.*)", sl)
-        if m and m.group(1) == SUITE["01"]:
+        if on_brief(sl):
             old[t.group(1).strip() if t else ""] = sl.split("\n", 1)[1] if "\n" in sl else ""
-    rest = [sl for sl in slides if not ((m := SCRIPT_DOC.search(sl)) and m.group(1) == SUITE["01"])]
-    at = next((i for i, sl in enumerate(slides) if (m := SCRIPT_DOC.search(sl)) and m.group(1) == SUITE["01"]), min(1, len(slides)))
+    rest = [sl for sl in slides if not on_brief(sl)]
+    at = next((i for i, sl in enumerate(slides) if on_brief(sl)), min(1, len(slides)))
     made, filled, unfilled = [], 0, []
     for t, point in points:
         body = old.get(t)
         if body is None:
-            body = tr(TOPIC_SECTION.format(n=0, title=t, name=SUITE["01"])).split("\n", 2)[2]
+            body = tr(TOPIC_SECTION.format(n=0, title=t, name=bname)).split("\n", 2)[2]
         new_body = fill_slide(body, point, tr)
         filled += new_body != body
         m = SCRIPT_TEXT.search(new_body)
@@ -583,7 +611,7 @@ def cmd_deck(a) -> int:
     for i, sl in enumerate(ordered, 1):
         out += re.sub(r"^## Slide \d+", f"## Slide {i}", sl.strip("\n"), count=1) + "\n\n"
     script.write_text(out.rstrip() + "\n", encoding="utf-8", newline="\n")
-    print(f"{script}: {len(heads)} slides for {SUITE['01']}'s topics, {len(ordered)} slides in all, "
+    print(f"{script}: {len(heads)} slides for {bname}'s topics, {len(ordered)} slides in all, "
           f"{filled} filled from the sections' bold opening lines")
     if unfilled:
         print(f"  no bold opening line, so the slide's text stays open: {', '.join(unfilled)}")
@@ -691,7 +719,13 @@ def cmd_input(a) -> int:
 # ---------- decide: what the person is to take a position on, beside the document ----------
 
 def cmd_decide(a) -> int:
-    return decide.add(Path(a.folder) / a.doc, a.quote, a.note, name=a.doc)
+    """The document as named, else the same document under its other name: `brief.md` finds `01-brief.md` in a Heim not
+    yet moved, and `01-brief.md` finds `brief.md` in one that is."""
+    folder = Path(a.folder)
+    doc = folder / a.doc
+    if not doc.is_file():
+        doc = shape.find_doc(folder, shape.unnumbered(Path(a.doc).name)) or doc
+    return decide.add(doc, a.quote, a.note, name=doc.name)
 
 
 # ---------- check ----------
@@ -699,7 +733,7 @@ def cmd_decide(a) -> int:
 def scan_doc(path: Path, open_heads: set[str] | None = None) -> dict:
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     res = {"empty": [], "needed": [], "placeholders": [], "drafts": 0, "inline": [], "questions": []}
-    is_brief = path.name == SUITE["01"]
+    is_brief = shape.is_doc(path.name, BRIEF)
     open_heads = open_heads if open_heads is not None else open_headings()
     in_open = False
     for i, line in enumerate(lines, 1):
@@ -759,11 +793,11 @@ def input_stems(folder: Path) -> set[str] | None:
 
 
 def unsupported_lines(folder: Path) -> list[tuple[int, str]]:
-    """(line, text) of each statement of 01-brief.md that no input supports: fewer than half of the line's longer words
+    """(line, text) of each statement of brief.md that no input supports: fewer than half of the line's longer words
     (and numbers) are found in inputs/. A line beyond the call, invented, stands out before a second round (test 1 gap G)."""
     stems = input_stems(folder)
-    path = folder / SUITE["01"]
-    if stems is None or not path.is_file():
+    path = shape.find_doc(folder, BRIEF)
+    if stems is None or not path:
         return []
     lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     start = 0
@@ -868,15 +902,16 @@ def cmd_check(a) -> int:
     if deck.is_file() and script.is_file():
         slides = len(DECK_SLIDE.findall(deck.read_text(encoding="utf-8", errors="replace")))
         sections = len(SCRIPT_SLIDE.findall(script.read_text(encoding="utf-8", errors="replace")))
-        on_brief = sum(1 for m in SCRIPT_DOC.finditer(script.read_text(encoding="utf-8", errors="replace")) if m.group(1) == SUITE["01"])
-        want = len(topics(folder, SUITE["01"]))
+        bname = brief_name(folder)
+        on_brief = sum(1 for m in SCRIPT_DOC.finditer(script.read_text(encoding="utf-8", errors="replace")) if shape.is_doc(m.group(1), BRIEF))
+        want = len(topics(folder, bname))
         if want > 1 and on_brief < want:
-            print(f"\nScript: {SUITE['01']} has {want} topics but the script gives it {on_brief} slide(s); the deck says the brief at a glance, "
+            print(f"\nScript: {bname} has {want} topics but the script gives it {on_brief} slide(s); the deck says the brief at a glance, "
                   f"a slide per topic: run `brief.py deck {folder}`")
             totals["script"] = 1
         drift = text_drift(folder)
         if drift:
-            print(f"\nScript: {len(drift)} slide(s) of {SUITE['01']} say something else than the section's bold opening line; "
+            print(f"\nScript: {len(drift)} slide(s) of {bname} say something else than the section's bold opening line; "
                   f"edit the slide's Text in {SCRIPT}, then run `brief.py deck {folder}`")
             for t, written, point in drift:
                 print(f"  {t}: the slide says {short(written, 60)!r}, the brief {short(point, 60)!r}")
@@ -890,15 +925,16 @@ def cmd_check(a) -> int:
     if not pitch:
         beyond = unsupported_lines(folder)
         if beyond:
-            print(f"\nInputs: {len(beyond)} line(s) of {SUITE['01']} that no input in inputs/ supports; file the call or material "
+            print(f"\nInputs: {len(beyond)} line(s) of {brief_name(folder)} that no input in inputs/ supports; file the call or material "
                   f"each comes from with `brief.py input`, or take the line out (a line beyond the call is the brief's own invention)")
             for i, t in beyond:
                 print(f"  l.{i:<4} {short(t)}")
             totals["unsupported"] = len(beyond)
     print()
-    # the documents that point to the brand: the design system and marketing (decision 52);
-    # 10-content-language.md is marketing's name before it
-    pointers = [p for p in files if re.match(r"^(11-|20-marketing|10-content-language)", p.name) and p.suffix.lower() == ".md"]
+    # the documents that point to the brand: the design system and marketing (decision 52); content-language.md is
+    # marketing's name before it; any 11- document of a Heim not yet moved is at the design system's place
+    pointers = [p for p in files if p.suffix.lower() == ".md" and (
+        shape.unnumbered(p.name) in (SUITE["11"], SUITE["20"], "content-language.md") or p.name.startswith("11-"))]
     if not pointers and not pitch:
         print("Brand: no design-system or marketing document")
     for p in pointers:
@@ -933,7 +969,7 @@ def main() -> int:
     n.add_argument("--brand", action="store_true", help="also write the brand's tone of voice and visual identity")
     n.add_argument("--extra", help="an extra document's title")
     n.add_argument("--level", choices=list(LEVELS), help="the extra document's level")
-    n.add_argument("--quick", action="store_true", help="a quick pitch: 01-pitch.md and 10-term-sheet.md only, no brief needed")
+    n.add_argument("--quick", action="store_true", help="a quick pitch: pitch.md and term-sheet.md only, no brief needed")
     n.add_argument("--heim")
     i = sub.add_parser("input", help="file a pasted call under inputs/ from the meeting-report template, with its sources.md row")
     i.add_argument("folder")
@@ -949,10 +985,10 @@ def main() -> int:
     i.add_argument("--heim")
     d = sub.add_parser("decide", help="point at a passage the person is to take a position on, in .heimai/decide.yaml")
     d.add_argument("folder")
-    d.add_argument("--doc", required=True, help="the document in the folder, e.g. 01-brief.md")
+    d.add_argument("--doc", required=True, help="the document in the folder, e.g. brief.md (01-brief.md is found as well)")
     d.add_argument("--quote", required=True, help="the passage as the person reads it; found once in the document")
     d.add_argument("--note", help="a line from the agent")
-    k = sub.add_parser("deck", help="make the script's slides match 01-brief.md's topics (one slide each) and rebuild the deck")
+    k = sub.add_parser("deck", help="make the script's slides match brief.md's topics (one slide each) and rebuild the deck")
     k.add_argument("folder")
     k.add_argument("--lang")
     k.add_argument("--heim")

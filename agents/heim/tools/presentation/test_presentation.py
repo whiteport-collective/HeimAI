@@ -86,6 +86,22 @@ class Build(unittest.TestCase):
             again = build(folder)
             self.assertIn("unchanged", again.stdout)
 
+    def test_renaming_slide_one_renames_an_existing_deck(self):
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d)
+            make(folder, "A decision to take")
+            build(folder)
+            script = folder / "presentation-script.md"
+            text = script.read_text(encoding="utf-8")
+            script.write_text(text.replace("# Script: Berg Gardens", "# Script: Lake & Hills").replace("## Slide 1: Part 1", "## Slide 1: Lake & Hills"), encoding="utf-8")
+            r = build(folder)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("rebuilt", r.stdout)
+            html = (folder / "presentation.html").read_text(encoding="utf-8")
+            self.assertIn("<title>Lake &amp; Hills</title>", html)
+            self.assertNotIn("Berg Gardens", html)
+            self.assertIn("unchanged", build(folder).stdout)
+
     def test_the_tokens_link_goes_to_the_clients_design_system(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

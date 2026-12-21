@@ -157,12 +157,16 @@ def webp(im, edge: int, quality: int) -> bytes:
 
 # ---------- the storage Worker and R2 ----------
 
+# The storage Worker answers 403 to Python-urllib's own User-Agent.
+USER_AGENT = "heim-image-to-glass/1.0"
+
+
 def sign_push(t: Target, path: str) -> str:
     if not t.token:
         t.token = github_token()
     req = urllib.request.Request(f"{t.storage.rstrip('/')}/sign", method="POST",
                                  data=json.dumps({"repo": t.repo, "op": "push", "path": path, "type": "image/webp"}).encode(),
-                                 headers={"Authorization": f"Bearer {t.token}", "Content-Type": "application/json"})
+                                 headers={"Authorization": f"Bearer {t.token}", "Content-Type": "application/json", "User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
             return json.loads(r.read())["url"]
@@ -174,7 +178,7 @@ def sign_push(t: Target, path: str) -> str:
 
 def put_r2(t: Target, path: str, data: bytes) -> None:
     url = sign_push(t, path)
-    req = urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": "image/webp"})
+    req = urllib.request.Request(url, data=data, method="PUT", headers={"Content-Type": "image/webp", "User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=300) as r:
         if r.status not in (200, 201):
             raise ImageError(f"R2 answered {r.status}")

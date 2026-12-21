@@ -25,6 +25,13 @@ first, so he sees who is writing. Two ways, chosen by themselves:
 
 Who to send to is read from ~/.heimai/me.md (`telegram_chat:`), or TELEGRAM_CHAT in the environment.
 The script never prints the token.
+
+Development has a bot of its own (Mårten, 2026-12-18: "an Idun channel of her own, so that no development things
+come to my Ivonne"): a message from Idun, Mimir, Develop Now or the chain goes through the bot `dev_bot_key:` in
+~/.heimai/me.md names (a key on the device, `heim/idun-telegram`, from Bitwarden's `Idun Telegram bot`), by the Bot
+API, never through the own agent's bot. The script runs itself again through the keys tool when the key is not in
+its environment. A question asked there is answered by replying to it in that bot's chat; `wait` reads the reply
+straight from the bot and saves it as the answer, since no own agent reads that bot.
 """
 import argparse, json, os, re, shutil, socket, subprocess, sys, tempfile, time, urllib.parse, urllib.request
 from datetime import datetime
@@ -34,6 +41,13 @@ sys.stdout.reconfigure(encoding="utf-8")
 sys.stderr.reconfigure(encoding="utf-8")
 
 QDIR, ADIR = ".heim/lighthouse/questions", ".heim/lighthouse/answers"
+
+# The senders whose messages go through the development bot, when this computer names one (`dev_bot_key:`).
+DEV_SENDERS = {"idun", "mimir", "develop now", "develop-now", "deep reviewer", "heim upgrader", "paperclip", "the chain"}
+DEV_ENV = "HEIM_DEV_BOT_TOKEN"
+# The social media speak through Viska (Mårten, 2026-12-20: "Viska ska prata some"): a message from the ravens or
+# Viska goes to Viska's agent in OpenClaw, who tells him on her own bot; never through the development bot or Ivonne.
+SOCIAL_SENDERS = {"hugin", "munin", "viska"}
 
 
 def me(key):
@@ -106,6 +120,56 @@ class Store:
         raise RuntimeError("the push was rejected three times")
 
 
+# A short line for what happened (Mårten, 2026-12-18: "short lines when something is planned, delivered or failed. Each
+# message should be very clear on if progress continues or if I need to do anything").
+EVENTS = {"planned": "🗓 Planned", "delivered": "✅ Delivered", "failed": "❌ Failed", "stopped": "⚠️ Stopped",
+          "needs": "✋ Needs you", "running": "▶ Running again"}
+
+
+def event_text(event, text, next_=None, needs=None):
+    """`<mark>: <what>`, then one line that says whether it goes on by itself or what the person must do."""
+    line = f"{EVENTS[event]}: {text.strip()}"
+    if needs:
+        return f"{line}\n✋ You: {needs.strip()}"
+    if event == "needs":
+        return f"{line}\n✋ You: see above."
+    return f"{line}\n▶ " + (f"Next: {next_.strip()}. Goes on by itself." if next_ else "Goes on by itself, nothing for you.")
+
+
+def dev_key(sender):
+    """The device key of the development bot when this sender's messages go through it, else None."""
+    return me("dev_bot_key") if (sender or "").strip().lower() in DEV_SENDERS else None
+
+
+def with_key(key):
+    """The development bot's token from the environment; else this run again through the keys tool, which gives it."""
+    token = os.environ.get(DEV_ENV)
+    if token:
+        return token
+    if os.environ.get("HEIM_NOTIFY_KEYED"):
+        sys.exit(f"Not sent: the keys tool gave no {key}.")
+    keys = Path(__file__).resolve().parent.parent / "keys" / "keys.py"
+    env = dict(os.environ, HEIM_NOTIFY_KEYED="1")
+    r = subprocess.run([sys.executable, str(keys), "run", key, "--env", DEV_ENV, "--", sys.executable, *sys.argv], env=env)
+    sys.exit(r.returncode)
+
+
+def dev_reply(token, qid, chat):
+    """The person's reply to question #qid in the development bot's chat, or None. Read with getUpdates: no other
+    program polls this bot."""
+    try:
+        with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getUpdates?allowed_updates=%5B%22message%22%5D", timeout=30) as r:
+            ups = json.load(r).get("result", [])
+    except Exception:   # never echo the URL: it holds the token
+        return None
+    for u in reversed(ups):
+        m = u.get("message") or {}
+        quoted = (m.get("reply_to_message") or {}).get("text", "")
+        if str(m.get("chat", {}).get("id")) == str(chat) and f"(#{qid})" in quoted and m.get("text"):
+            return m["text"]
+    return None
+
+
 def now():
     return datetime.now().astimezone().isoformat(timespec="minutes")
 
@@ -131,12 +195,28 @@ def cmd_wait(argv):
     a = p.parse_args(argv)
     qid, store = norm_id(a.id), Store()
     end = time.time() + a.minutes * 60
+    # A question asked through the development bot: its reply is read from that bot, with its key.
+    try:
+        qmeta, qbody = front(store.get(f"{QDIR}/{qid}.md"))
+    except RuntimeError:
+        qmeta, qbody = {}, ""
+    token = with_key(qmeta["bot"]) if qmeta.get("bot") else None
+    chat = os.environ.get("TELEGRAM_CHAT") or me("telegram_chat")
     while True:
         try:
             text = store.get(f"{ADIR}/{qid}.md")
         except RuntimeError as e:
             text = None
             print("Could not read the Heim repo:", e, file=sys.stderr)
+        if text is None and token:
+            reply = dev_reply(token, qid, chat)
+            if reply:
+                text = (f"---\nid: {qid}\nto: {qmeta.get('from', '')}\nanswered: {now()}\nrouted_by: the development bot\n---\n\n{reply.strip()}\n"
+                        + (f"\n## The question\n\n{qbody}\n" if qbody else ""))
+                try:
+                    store.put(f"{ADIR}/{qid}.md", text, f"lighthouse: answer to #{qid} for {qmeta.get('from', '')}")
+                except RuntimeError as e:
+                    print("The answer was not saved in the Heim repo:", e, file=sys.stderr)
         if text is not None:
             meta, body = front(text)
             print(f"Answer to #{qid} ({meta.get('answered', '')}):", file=sys.stderr)
@@ -211,6 +291,35 @@ def via_openclaw(cmd, chat, text, file, silent, dry):
     return False, (r.stderr or r.stdout)[-300:]
 
 
+DEV_PROMPT = ("News from the development queue, for Mårten. Tell him in one or two short Swedish lines, as your SOUL.md "
+              "says under News from the development queue, and nothing else:\n\n")
+SOCIAL_PROMPT = ("News from the social media (the ravens' round or the publishing), for Mårten. Tell him in one or two short "
+                 "Swedish lines, plain enough to be read aloud: what happened, and whether it goes on by itself or what he "
+                 "must do (\"Du: …\"). Nothing else:\n\n")
+
+
+def via_agent(cmd, agent, account, chat, text, dry, prompt_head=DEV_PROMPT, session=None):
+    """The news handed to the person's agent in OpenClaw, which tells them in their conversation (decision 65): the reply
+    then lands with an agent that knows what it is about. The agent's turn is delivered on its own bot's account."""
+    if dry:
+        return True, f"{agent}'s agent in OpenClaw"
+    prompt = prompt_head + text
+    # An agent whose direct messages share its main session (Viska's) has no telegram route to derive from the chat:
+    # its session is named, and the reply delivered on its bot to the chat (2026-12-20, "Unable to resolve a session
+    # route for channel telegram").
+    route = (["--session-key", session, "--reply-channel", "telegram", "--reply-to", chat] if session
+             else ["--channel", "telegram", "--to", chat])
+    args = cmd + ["agent", "--agent", agent, *route, "--reply-account", account,
+                  "--message", prompt, "--deliver", "--timeout", "180", "--json"]
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", timeout=240)
+    except subprocess.TimeoutExpired:
+        return False, "the agent's turn took more than four minutes"
+    if r.returncode == 0 and '"failed"' not in r.stdout:
+        return True, f"{agent}'s agent in OpenClaw"
+    return False, (r.stderr or r.stdout)[-300:]
+
+
 def via_bot_api(token, chat, text, file, silent, dry):
     if dry:
         return True, "Bot API (dry run)"
@@ -249,12 +358,17 @@ def main():
     p.add_argument("--ask", action="store_true", help="A question: give it an id so the answer can come back")
     p.add_argument("--where", help="With --ask: where the work waits if no answer comes (the handover)")
     p.add_argument("--within", type=float, default=30, help="With --ask: the minutes you will wait, named in the message")
+    p.add_argument("--event", choices=sorted(EVENTS), help="A short line: planned, delivered, failed, stopped, needs or running")
+    p.add_argument("--next", dest="next_", help="With --event: what comes next by itself")
+    p.add_argument("--needs", help="With --event: what the person must do; without it the line says it goes on by itself")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
 
     chat = os.environ.get("TELEGRAM_CHAT") or me("telegram_chat")
     if not chat:
         sys.exit("No Telegram chat: add `telegram_chat: <id>` to ~/.heimai/me.md on this computer.")
+    dev = dev_key(a.sender)
+    dev_token = with_key(dev) if dev and not a.dry_run else None
     qid = None
     if a.ask:
         store = Store()
@@ -263,6 +377,7 @@ def main():
         qid = next(i for i in (os.urandom(2).hex() for _ in range(100)) if i not in taken)
         if not a.dry_run:   # the question is in the repo before the person can answer it
             doc = (f"---\nid: {qid}\nfrom: {a.sender}\nasked: {now()}\ncomputer: {socket.gethostname()}\n"
+                   + (f"bot: {dev}\n" if dev else "")
                    + (f"waits_in: {a.where}\n" if a.where else "") + f"---\n\n{a.text.strip()}\n")
             try:
                 store.put(f"{QDIR}/{qid}.md", doc, f"lighthouse: question #{qid} from {a.sender}")
@@ -270,12 +385,40 @@ def main():
                 print("The question was not saved in the Heim repo:", e)
     # A header line says who writes and from where, the message comes on the next line (Mårten, 2026-11-18)
     where = me("computer") or socket.gethostname()
-    head = f"A message from {a.sender} on {where}"
-    head += f", reply to this message within {a.within:g} min (#{qid}):" if qid else ":"
-    text = f"{head}\n{a.text}" + (f"\n{a.link}" if a.link else "")
+    if a.event and not qid:
+        # A short line: who and where in a few words, then the line itself.
+        text = f"{a.sender} · {where}\n{event_text(a.event, a.text, a.next_, a.needs)}" + (f"\n{a.link}" if a.link else "")
+    else:
+        head = f"A message from {a.sender} on {where}"
+        head += f", reply to this message within {a.within:g} min (#{qid}):" if qid else ":"
+        text = f"{head}\n{a.text}" + (f"\n{a.link}" if a.link else "")
     done = (lambda how: print(f"Dry run through {how}: nothing sent." if a.dry_run else
                               f"Sent through {how}." + (f" Question #{qid}: wait with `notify.py wait {qid}`." if qid else "")))
 
+    # Development through its own bot, never the own agent's (`dev_bot_key:`). News goes through Idun's agent in
+    # OpenClaw, where the bot is hers (decision 65); a question with an id still goes straight, its id in the text, and
+    # Idun's agent routes his reply with `answer`. When OpenClaw does not take it, the bot sends it as before.
+    if dev:
+        oc = None if (qid or a.file or os.environ.get("HEIM_NOTIFY_VIA") == "bot") else openclaw_cmd()
+        if oc:
+            ok, how = via_agent(oc, me("dev_bot_agent") or "idun", me("dev_bot_account") or "idun", chat, text, a.dry_run)
+            if ok:
+                return done(how)
+            print("Idun's agent in OpenClaw did not take it:", how)
+        ok, how = via_bot_api(dev_token or "", chat, text, a.file, a.silent, a.dry_run)
+        if not ok:
+            sys.exit(f"Not sent: {how}")
+        return done("the development bot (" + how + ")")
+    # The social media through Viska's agent in OpenClaw, on her bot (Mårten, 2026-12-20). Where OpenClaw does not take
+    # it (another computer, a question with an id), it goes the own agent's way below, as before.
+    if (a.sender or "").strip().lower() in SOCIAL_SENDERS and not (qid or a.file) and os.environ.get("HEIM_NOTIFY_VIA") != "bot":
+        oc = openclaw_cmd()
+        if oc:
+            ok, how = via_agent(oc, me("social_bot_agent") or "viska", me("social_bot_account") or "viska", chat, text,
+                                a.dry_run, SOCIAL_PROMPT, me("social_bot_session") or "agent:viska:main")
+            if ok:
+                return done(how)
+            print("Viska's agent in OpenClaw did not take it:", how)
     # HEIM_NOTIFY_VIA=bot skips OpenClaw, to test the way other computers send
     cmd = None if os.environ.get("HEIM_NOTIFY_VIA") == "bot" else openclaw_cmd()
     if cmd:

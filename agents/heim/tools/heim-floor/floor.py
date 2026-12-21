@@ -267,10 +267,80 @@ def brand_target(floor: Floor) -> Path:
     return floor.heimdocs / "03-brand"
 
 
+# ---------- the glass: apps run folders (open-glass story 8.2, decision 62) ----------
+
+def glass_of(floor: Floor) -> dict | None:
+    """The floor plan's `glass:` map, by path under `.heimai/`, each entry a dict; None when the Heim has no `glass:`
+    (it keeps the old menu). Needs PyYAML for the nested map; without it a Heim with `glass:` gives {}."""
+    if "glass" not in floor.config:
+        return None
+    g = floor.config.get("glass")
+    if not isinstance(g, dict):
+        return {} if g is None else None
+    return {str(k).strip().strip("/"): v for k, v in g.items() if isinstance(v, dict) and str(k).strip().strip("/")}
+
+
+def _apps(entry) -> list[str]:
+    a = entry.get("apps") if isinstance(entry, dict) else None
+    a = [a] if isinstance(a, str) else a if isinstance(a, list) else []
+    return [x.strip() for x in a if isinstance(x, str) and x.strip()]
+
+
+def _home(floor: Floor) -> Path:
+    return floor.root if floor.root.name == ".heimai" else floor.root / ".heimai"
+
+
+def owner_of(floor: Floor, key: str) -> str:
+    """The app that owns a folder, by its path under `.heimai/`: the first app of the nearest entry at or above it
+    that sets apps, else the folder app."""
+    g = glass_of(floor) or {}
+    k = key.strip().strip("/")
+    while True:
+        apps = _apps(g.get(k))
+        if apps:
+            return apps[0]
+        if not k:
+            return "folder"
+        k = k.rsplit("/", 1)[0] if "/" in k else ""
+
+
+def app_folders(floor: Floor, app: str) -> list[Path]:
+    """Every folder `glass:` sets the app on, in the map's order: several impact maps or briefs in one Heim."""
+    g = glass_of(floor) or {}
+    return [(_home(floor) / k).resolve() for k, e in g.items() if app in _apps(e)]
+
+
+def app_folder(floor: Floor, app: str, near: str | Path | None = None) -> Path | None:
+    """The folder an app runs, found by the app and never by the folder's name: the one nearest `near` (a path, default
+    the Heim's root) by the longest shared stretch of their paths; None when none runs it or two are equally near
+    (then the tool asks)."""
+    folders = app_folders(floor, app)
+    if not folders:
+        return None
+    at = Path(near).resolve().parts if near else _home(floor).resolve().parts
+
+    def shared(p: Path) -> int:
+        n = 0
+        for x, y in zip(p.parts, at):
+            if x != y:
+                break
+            n += 1
+        return n
+
+    best = max(shared(p) for p in folders)
+    hits = [p for p in folders if shared(p) == best]
+    return hits[0] if len(hits) == 1 else None
+
+
 def impact_map_folder(floor: Floor) -> Path | None:
-    """The Heim's impact map folder: the floor plan's `impact_map:` when it is there, else the first
-    `*impact-map/` under heimdocs; None when there is neither. The impact-map skill's first workshop
-    writes the key. In `heimai: 2` the path is from the root, in `heim: 1` from heimdocs."""
+    """The Heim's impact map folder: in a Heim with `glass:`, the one the impact map app runs (`app_folder`); else
+    the floor plan's `impact_map:` when it is there, else the first `*impact-map/` under heimdocs; None when there is
+    neither. The impact-map skill's first workshop writes the key. In `heimai: 2` the path is from the root, in `heim: 1`
+    from heimdocs."""
+    if glass_of(floor) is not None:
+        by_app = app_folder(floor, "impact-map")
+        if by_app is not None:
+            return by_app
     key = floor.config.get("impact_map")
     if isinstance(key, str) and key.strip():
         base = floor.root if floor.format == 2 else floor.heimdocs

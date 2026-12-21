@@ -5,7 +5,7 @@ kind: project                 # a part of a Heim, never a Heim of its own repo
 language: {{language}}
 parent: {{parent}}            # the Heim this is a part of: the path from here to its root; its AGENTS.md, users, sessions and inbox are the ones used
 
-brief: .heimai/01-brief/      # made by brief.py new, not by hand
+brief: .heimai/brief/         # made by brief.py new, not by hand
 brand: .heimai/03-brand/
 progress: .heimai/05-progress/
 projects: .heimai/projects/

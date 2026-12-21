@@ -4,9 +4,9 @@ source: heim
 owner: viska
 description: "Publishes or schedules a finished production on the client's social media (Facebook, Instagram, LinkedIn) by driving a visible browser up to the last button, showing a screenshot, and pressing it only after the approver's yes to exactly that post. Use when a production is reviewed and should go out, or someone says \"publish\", \"schedule\", \"post it\", \"publicera\", \"schemalägg\" or \"lägg ut\"."
 used_by: [viska]
-version: 0.4.0
+version: 0.7.0
 copied_from: northwind-kommunikation, agents/northwind/skills/social-publish (2026-11-20), rewritten in English with a general approver from the client's governance
-tools: [heim/chrome-devtools, heim/meta-business-suite, heim/linkedin-browser]
+tools: [heim/chrome-devtools, heim/meta-business-suite, heim/linkedin-browser, heim/chain]
 workers: [heim/publish-facebook, heim/publish-instagram, heim/publish-linkedin]
 guardrails: [heim/publish-approval, heim/ai-marking, heim/no-invented-claims]
 ---
@@ -19,19 +19,12 @@ Viska does the whole publishing up to the last click: the right files, text and 
 
 **Done means:** the post is scheduled or published on every channel in the production; its post record (address, time) is written in the post's project; the yes (who, when, what) is in the project's log.
 
-## An action started
 
-A campaign is planned as a list of actions on its page in the glass; when the person presses **Create action**, the glass writes the action's document in `marketing/actions/` (its name, description, message, channels and what in Viska Studio it is made from) and a `🎬 Action started` line in the queue ([where-things-lie](../../../../../../ravens/where-things-lie.md), section 1). That line is this step (Mårten, 2026-12-14: the agent takes the base text, makes every version and asks):
+**A planned action runs as issues** (Mårten, 2026-12-20, issue #127): when the whole action is planned in SoMe Studio, its owner starts its chain with [chain](../../tools/chain/tool.md) `start`, which approves every step as written then and makes one GitHub issue per step; the ravens then take one step at a time, and each issue shows its status and, when it stops, why. Nothing is approved post by post then.
 
-1. **Read** the action's document, its campaign, and for each channel chosen its document in `marketing/channels/` (the platform's requirements: sizes, text length, tags, formats) and the project's voice ([where-things-lie](../../../../../../ravens/where-things-lie.md), section 3).
-2. **Write each account's recipe** as a section of the action's document, headed by the channel's name (`## youtube-coastwind`), short, never the post's whole text (open-glass story 3.35; Mårten, 2026-12-15: "[Jag öppnar den så ska jag se receptet, men jag ska inte se den fullständiga texten. Jag ska se prompten.]{lang=sv}"): `Budskap:` (`Message:`) and under it a fenced block with the base message in a shorter version for that account, ending with its link (the campaign's call to action); one `Prompt:` line per thing the post must say or do, in the words the person can shape; and `Reaktioner:` (`Reactions:`), the reactions wanted on that account (who likes, saves, comments or reposts from which profile, in what order), with the account's standing reactions from its channel document's `reactions:` added by themselves. Each on a line of its own with a blank line between, so the glass draws each as a field with Copy, Prompt and Edit. Every fact is checked against a source ([no-invented-claims](../../guardrails/no-invented-claims.md)). **Then make the planned post** for that account and format, `marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/post.md` with the date it is to go out, `status: planned`, `action:`, `channel:`, `format:`: the text as it will be posted, written from the recipe for that channel and its readers, the tags, the media from Viska Studio in the platform's size and format, and how it is uploaded; write `- **Post:** [<folder>](../posts/<folder>/post.md)` last in the recipe. Write the post's own steps too, `## Steg` (`## Steps`), as detailed as Hugin and Munin need them (open-glass story 3.38; Mårten, 2026-12-15: "[Det ska vara väldigt detaljerat, exakt varje steg.]{lang=sv}"): the same columns as the action's chain and a `Ger` (`Gives`) column naming the front matter key a step writes when done (`address`, `share_link`), which the next steps read from the post ([where-things-lie](../../../../../../ravens/where-things-lie.md), the post's body). **An event** (`type: event`) is made the same way: each recipe is the event as that channel makes one (a LinkedIn or Facebook event), and its post holds the event text adapted to the platform's limits, its time and place, and its event image in the platform's cover size from the channel's `requirements`, ordered in Viska Studio. **An action written before the recipes** (its section holds the post's whole text, as Höjdpunkterna's): on its next pass, or a `💭 Move the post's text` line from the glass, move that text into the post's `post.md` and leave the recipe in the action.
-3. **Order the media** the versions need in Viska Studio, from what the action is made from (a 16:9 film, a 9:16 short, a 4:5 still), when it is not there yet; the material stays in Viska Studio (previews in R2, originals on Drive) and the version names it.
-4. **Ask what it needs**, in one short list in the chat and as `decide.yaml` questions on the action when no one is in the session: the choices the message does not settle (which clip, which quote, a date), never a question the material answers.
-5. **Show it**: the action's document marked `changed` in the session's `## Marks`, so the person reviews the recipes and the planned posts in the glass; delete the queue line. A `💭 Write the recipe and the planned post for <channel>` line from the glass is this step for one account.
+## Before publishing: making it
 
-When the person approves the action, publishing follows the flow below: each planned post is set `status: approved` and sent to Hugin.
-
-**A loose action** (feedback 2026-12-15 point 8): an action that belongs to no campaign is written the same way with no `campaign:`, numbered `000-<nn>` (one more than the highest loose action in `actions/`), `actions/000-01-<slug>.md`; when it later joins a campaign it gets that campaign's next number and is renamed in the same commit.
+Making a campaign, an action or a post (which object the request is, every field proposed, the recipes, the planned posts, the media, and the action started in the glass) is [social-create](../social-create/SKILL.md). This skill takes over when the person approves the action: each planned post is set `status: approved` and sent to Hugin.
 
 ## The publishing routine: the chain, everyone's turns
 

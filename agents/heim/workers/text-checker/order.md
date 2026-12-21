@@ -25,10 +25,10 @@ fields:
     source: "impact-map SKILL.md, Content and form are kept apart: the content lives in impact-map.yaml"
     date: 2026-12-13
   style:
-    what: "The person's and the organization's style rules, as the paths of their files: the brand's tone of voice, 20-marketing.md, a writing rule such as brief SKILL.md's How 01-brief.md reads"
+    what: "The person's and the organization's style rules, as the paths of their files: the brand's tone of voice, marketing.md (20-marketing.md in a Heim not yet moved), a writing rule such as brief SKILL.md's How brief.md reads"
     required: false
     format: [md]
-    source: "brief SKILL.md, The suite (the voice in the brand folder and 20-marketing.md) and How 01-brief.md reads"
+    source: "brief SKILL.md, The suite (the voice in the brand folder and marketing.md) and How brief.md reads"
     date: 2026-12-13
   decide:
     what: "The Heim's .heimai/decide.yaml, as its path, so a passage pointed at there counts as a marked proposal, not a claim without a source"
@@ -51,10 +51,10 @@ A filled order is the `order:` map in the front matter of the handover to the wo
 
 ```yaml
 order:
-  part: .heimai/01-brief/01-brief.md
+  part: .heimai/brief/brief.md
   section: Concept
-  sources: [.heimai/01-brief/inputs/kickoff-meeting.md, .heimai/01-brief/inputs/harbour-bakery-drive/pitch.md]
-  impact_map: .heimai/02-impact-map/impact-map.yaml
+  sources: [.heimai/brief/inputs/kickoff-meeting.md, .heimai/brief/inputs/harbour-bakery-drive/pitch.md]
+  impact_map: .heimai/impact-map/impact-map.yaml
   style: [brand/tone-of-voice.md]
   decide: .heimai/decide.yaml
 ```

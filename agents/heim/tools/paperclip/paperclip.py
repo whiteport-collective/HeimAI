@@ -6,6 +6,7 @@ issue closes its point. Talks to Paperclip's HTTP API on the Lighthouse (no MCP)
     python paperclip.py ping --handover <a handover to Idun> [--title "<title>"] [--now]   feedback wakes Idun (decision 47)
     python paperclip.py reply --handover <repo>:<a now-request> --text "<the answer>" [--checkout <repo>]… [--telegram]
     python paperclip.py now-develop [--checkout <main checkout>] [--dry-run]   Develop Now, once (decision 57)
+    python paperclip.py run <owner/repo#n> --agent <name> [--dry-run]   a GitHub issue run by an agent (decision 66)
     python paperclip.py done <identifier> --thread <thread.md> --point "<words in the point>" [--note "<what>"]
     python paperclip.py notify [--company HeimAI-Dev] [--dry-run]
     python paperclip.py mirror [--checkout <main checkout>] [--dry-run]
@@ -22,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+import unicodedata
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -74,6 +76,20 @@ def web():
 # The Heim's main checkout on this computer (`heim_dev:` in ~/.heimai/me.md); "." (here) when the file has none.
 HOME = me("heim_dev") or "."
 NOTIFY = Path(__file__).resolve().parent.parent / "lighthouse" / "notify.py"
+
+
+def tell(sender, event, text, next_=None, needs=None, link=None, dry=False):
+    """A short line on the development channel (Mårten, 2026-12-18: "short lines when something is planned, delivered or
+    failed", each saying whether it goes on by itself or what he must do). True when it was sent."""
+    args = [PYTHON, str(NOTIFY), "--from", sender, "--event", event, "--text", text]
+    args += (["--next", next_] if next_ else []) + (["--needs", needs] if needs else []) + (["--link", link] if link else [])
+    if dry:
+        print(f"would tell: [{event}] {text}" + (f" / next: {next_}" if next_ else "") + (f" / you: {needs}" if needs else ""))
+        return False
+    r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", timeout=180)
+    if r.returncode != 0:
+        print(f"The line was not sent: {(r.stderr or r.stdout).strip()[:300]}", file=sys.stderr)
+    return r.returncode == 0
 def state_dir(system=None, env=None, home=None):
     """The one state folder per system: Windows %LOCALAPPDATA%\\heim, macOS ~/Library/Application Support/heim,
     Linux $XDG_STATE_HOME/heim or ~/.local/state/heim. (The old fallback, ~/heim, is the dev root on a Mac.)"""
@@ -184,6 +200,82 @@ def agent_file(name):
     return NOW_PROMPT if name.lower() == NOW_AGENT.lower() else f".heimai/paperclip/{agent_slug(name)}.md"
 
 
+def stages(reviewer_id, board_user):
+    """Paperclip's own stages on an issue: the reviewer agent first, then the board's approval, which is the person's yes."""
+    return {
+        "mode": "normal",
+        "commentRequired": True,
+        "stages": [
+            {"type": "review", "participants": [{"type": "agent", "agentId": reviewer_id}], "approvalsNeeded": 1},
+            {"type": "approval", "participants": [{"type": "user", "userId": board_user}], "approvalsNeeded": 1},
+        ],
+    }
+
+
+# A GitHub issue's run (decision 66): its Paperclip issue's title begins `#<n>`, and the person hears of it by that number.
+GH_REF = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
+GH_TITLE = re.compile(r"^#\d+\b")
+GH_LINK = re.compile(r"\*\*GitHub issue:\*\*\s*\[[^\]]*\]\((https://github\.com/[^)\s]+)\)")
+BOARD = "Heim development"
+
+
+def shown(i):
+    """How an issue is named to the person: a GitHub issue's run by its `#<n>` and title, never its HEI number."""
+    return i["title"] if GH_TITLE.match(i.get("title") or "") else f"{i['identifier']} {i['title']}"
+
+
+def shown_id(i):
+    """The short name: `#<n>` for a GitHub issue's run, else the HEI number."""
+    m = GH_TITLE.match(i.get("title") or "")
+    return m.group(0) if m else i["identifier"]
+
+
+def gh_link(i):
+    """The GitHub issue a run was made from, or None."""
+    m = GH_LINK.search(i.get("description") or "")
+    return m.group(1) if m else None
+
+
+def gh(*args):
+    """The GitHub CLI, signed in as the person; its output, or an exit with what it said."""
+    r = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8")
+    if r.returncode != 0:
+        sys.exit(f"gh {' '.join(args[:3])}: {(r.stderr or r.stdout).strip()[:300]}")
+    return r.stdout
+
+
+def slug(text, words=5):
+    """A branch's words: lower-case ASCII, the first few words joined by hyphens."""
+    t = unicodedata.normalize("NFKD", re.sub(r"['’]", "", text)).encode("ascii", "ignore").decode().lower()
+    return "-".join(re.findall(r"[a-z0-9]+", t)[:words])[:40].strip("-")
+
+
+def board_status(repo, url, status, board=BOARD, dry=False):
+    """Set a GitHub issue's Status on the owner's board, each found by name; the issue is added to the board when
+    missing. Returns what it did, in a line."""
+    owner = repo.split("/")[0]
+    projects = json.loads(gh("project", "list", "--owner", owner, "--format", "json", "--limit", "100")).get("projects", [])
+    proj = next((p for p in projects if p.get("title") == board), None)
+    if not proj:
+        return f"no board named {board!r} for {owner}"
+    n = str(proj["number"])
+    fields = json.loads(gh("project", "field-list", n, "--owner", owner, "--format", "json")).get("fields", [])
+    field = next((f for f in fields if f.get("name") == "Status"), None)
+    option = next((o for o in (field or {}).get("options", []) if o["name"].lower() == status.lower()), None)
+    if not option:
+        return f"the board {board!r} has no Status {status!r}"
+    listed = json.loads(gh("project", "item-list", n, "--owner", owner, "--format", "json", "--limit", "1000")).get("items", [])
+    item = next((x for x in listed if (x.get("content") or {}).get("url") == url), None)
+    was = (item or {}).get("status") or "not on the board"
+    if dry:
+        return f"would set its Status on {board} from {was} to {option['name']}"
+    if not item:
+        item = json.loads(gh("project", "item-add", n, "--owner", owner, "--url", url, "--format", "json"))
+    gh("project", "item-edit", "--id", item["id"], "--project-id", proj["id"], "--field-id", field["id"],
+       "--single-select-option-id", option["id"])
+    return f"its Status on {board} is {option['name']} (was {was})"
+
+
 def git(args, cwd):
     r = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     return r.returncode, (r.stdout + r.stderr).strip()
@@ -243,15 +335,7 @@ def cmd_issue(a):
         "title": (title[:110] + "…") if len(title) > 111 else title,
         "description": description,
         "status": "todo",
-        # Paperclip's own stages: the reviewer agent first, then the board's approval, which is the person's yes.
-        "executionPolicy": {
-            "mode": "normal",
-            "commentRequired": True,
-            "stages": [
-                {"type": "review", "participants": [{"type": "agent", "agentId": reviewer["id"]}], "approvalsNeeded": 1},
-                {"type": "approval", "participants": [{"type": "user", "userId": a.board_user}], "approvalsNeeded": 1},
-            ],
-        },
+        "executionPolicy": stages(reviewer["id"], a.board_user),
     }
     issue = call("POST", f"/companies/{c['id']}/issues", body)
     ident = issue.get("identifier", issue.get("id"))
@@ -307,7 +391,8 @@ def cmd_desk(a):
             if last:
                 newest = max(last, key=lambda x: x["createdAt"])
                 line = re.sub(r"\s+", " ", newest.get("body") or "")[:140]
-            print(f"{i['identifier']:<8} {i['status']:<12} {who:<10} {i['title'][:70]}")
+            title = GH_TITLE.sub("", i["title"], 1).strip()
+            print(f"{shown_id(i):<8} {i['status']:<12} {who:<10} {title[:70]}")
             if line:
                 print(f"{'':<8} └ {line}")
     if talks:
@@ -561,7 +646,11 @@ def cmd_done(a):
     if issue.get("companyId") != c["id"]:
         sys.exit(f"{a.identifier} is not in {c['name']}.")
     note = a.note or f"Done through Paperclip, {a.identifier}"
-    set_status(a.thread, a.point, f"done {datetime.date.today().isoformat()}, {a.identifier}", note)
+    # A GitHub issue's run has no thread: its pull request's `Closes #<n>` closes the GitHub issue (decision 66).
+    if a.thread and a.point:
+        set_status(a.thread, a.point, f"done {datetime.date.today().isoformat()}, {a.identifier}", note)
+    elif not gh_link(issue):
+        sys.exit(f"{a.identifier} came from a thread's point: give --thread and --point.")
     # Paperclip approves a review or approval stage only with the decision comment in the same PATCH, and one
     # PATCH closes one stage: an issue with a review and the board's approval needs two (HEI-48, 52, 53 were left
     # at the board's stage by a single PATCH, 2026-12-06).
@@ -572,7 +661,7 @@ def cmd_done(a):
         issue = call("GET", f"/issues/{a.identifier}")
     if issue["status"] != "done":
         sys.exit(f"{a.identifier} is still {issue['status']} in Paperclip; the thread's point is marked done.")
-    print(f"{a.identifier}: done in Paperclip and in the thread. Commit the thread.")
+    print(f"{a.identifier}: done in Paperclip" + (" and in the thread. Commit the thread." if a.thread else "."))
 
 
 def waits_for_board(i):
@@ -595,17 +684,17 @@ def cmd_notify(a):
     prefix = c.get("issuePrefix") or ""
     for i in new:
         # Paperclip has no approve button for the board's stage: the status itself is the decision.
-        text = (f"{i['identifier']} waits for your yes: {i['title'][:120]}\n"
+        text = (f"{shown(i)[:130]} waits for your yes\n"
                 "Approve: change the status from In review to Done and write a line. "
                 "For changes: change it to In progress and write what.")
-        link = f"{web()}/{prefix}/issues/{i['identifier']}"
+        link = glass_link(getattr(a, "checkout", None), i["identifier"]) or f"{web()}/{prefix}/issues/{i['identifier']}"
         args = [PYTHON, str(NOTIFY), "--from", "Paperclip", "--text", text, "--link", link]
         if a.dry_run:
             args.append("--dry-run")
         r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", timeout=180)
         if r.returncode != 0:
             sys.exit(f"The notice for {i['identifier']} failed: {(r.stderr or r.stdout).strip()[:300]}")
-        print(f"{i['identifier']}: {'would notify' if a.dry_run else 'notified'}")
+        print(f"{shown_id(i)}: {'would notify' if a.dry_run else 'notified'}")
     if not a.dry_run:
         NOTIFIED.parent.mkdir(parents=True, exist_ok=True)
         NOTIFIED.write_text(json.dumps(sorted(i["id"] for i in waiting)), encoding="utf-8")
@@ -666,6 +755,159 @@ def cmd_mirror(a):
             return
         git(["pull", "-q", "--rebase", "origin", "main"], root)
     sys.exit(f"The mirror committed {', '.join(changed)} but the push failed: {out[:200]}")
+
+
+# What the chain talks about, in the Heim itself (Mårten, 2026-12-18, translated: "an app in the HeimAI-Dev Heim that
+# shows what Paperclip is talking about, I don't want to log into Paperclip separately"; "when I get them in Telegram I
+# want a direct link to the glass that I can open on every device"). One document per issue under the documents' root,
+# so the glass draws it on any device without a login to Paperclip, and every line on Telegram links to it.
+TALK_DIR = ".heimai/paperclip/issues"
+TALK_DAYS = 30
+TALK_WORDS = {"board": "Waits for your yes", "blocked": "Waits for an answer", "in_progress": "Running", "in_review": "In review",
+              "todo": "Planned", "backlog": "Planned", "done": "Done", "cancelled": "Cancelled"}
+
+
+# The document format; a new one rewrites every issue's document once.
+TALK_FORMAT = 2
+STORY_REF = re.compile(r"\b[Ss]tor(?:y|ies)\s+(\d+\.\d+[a-z]?)")
+THREAD_REF = re.compile(r"\.heimai/tasks/[^/`\s]+/([a-z0-9-]+)\.md")
+
+
+def heading_anchor(text):
+    """A heading's anchor as GitHub writes it: lower case, punctuation gone, spaces to dashes."""
+    return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
+
+
+def story_index(root):
+    """Every `### Story N.M …` heading in the Heim's PRDs: {number: [(project, prd path from the root, anchor)]}."""
+    index = {}
+    for prd in sorted(root.glob("heimdocs/04-projects/*/prd/prd.md")):
+        project = prd.parent.parent.name
+        for line in prd.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"^###\s+Story\s+(\d+\.\d+[a-z]?)\b(.*)$", line)
+            if m:
+                index.setdefault(m.group(1), []).append((project, prd.relative_to(root).as_posix(), heading_anchor(line[3:])))
+    return index
+
+
+def story_links(i, index):
+    """The stories an issue names, as links from its document: in the project its thread names when that PRD has the
+    story, else the one PRD that has it; a number in several PRDs and no thread to choose by is linked in each."""
+    text = f"{i.get('title') or ''}\n{i.get('description') or ''}"
+    thread = THREAD_REF.search(text)
+    links = []
+    for n in dict.fromkeys(STORY_REF.findall(text)):
+        found = index.get(n, [])
+        mine = [f for f in found if thread and f[0] == thread.group(1)]
+        for project, prd, anchor in mine or found:
+            name = project.replace("-", " ").title()
+            links.append(f"[{name} {n}](../../../{prd}#{anchor})")
+    return links
+
+
+def glass_link(checkout, ident):
+    """The issue's document in the glass, `<glass>/#/<Heim>/d/paperclip/issues/<ident>.md`, when the talk has written it;
+    None when it has not (the caller links to Paperclip then)."""
+    root = Path(checkout or HOME).resolve()
+    if not (root / TALK_DIR / f"{ident}.md").is_file():
+        return None
+    base = (me("glass_url") or "https://heim.heimai.org").rstrip("/")
+    return f"{base}/#/{root.name}/d/{TALK_DIR.removeprefix('.heimai/')}/{ident}.md"
+
+
+def local_time(stamp):
+    try:
+        return datetime.datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone().strftime("%Y-%m-%d %H:%M")
+    except (AttributeError, ValueError):
+        return stamp or ""
+
+
+def talk_text(i, status, who, notes, names, link, stories=()):
+    """One issue as a document: its state in the front matter (the folder app shows `status:` as a badge), the task, then
+    the conversation in the order it was said."""
+    title = re.sub(r"\*\*|__", "", (i.get("title") or "").splitlines()[0] if i.get("title") else "").strip()
+    head = ["---", "lang: en", f"talk: {TALK_FORMAT}", f"issue: {i['identifier']}", f"status: {status}", f"agent: {who}",
+            f"updated: {i.get('updatedAt') or ''}", f"paperclip: {link}", "---", "",
+            f"# {i['identifier']} {title}", "",
+            f"{TALK_WORDS.get(status, status)} · {who} · {local_time(i.get('updatedAt'))}", ""]
+    if stories:
+        head += ["Stories: " + ", ".join(stories), ""]
+    body = (i.get("description") or "").strip()
+    if body:
+        head += ["## Task", "", body, ""]
+    head += ["## Conversation", ""]
+    if not notes:
+        head += ["Nothing said yet.", ""]
+    person = me("name") or "The board"
+    for n in sorted(notes, key=lambda x: x.get("createdAt") or ""):
+        by = names.get(n.get("authorAgentId"), {}).get("name") if n.get("authorAgentId") else person
+        # A heading inside a comment is pushed under the comment's own, so the conversation keeps its shape.
+        text = re.sub(r"^(#{1,3}) ", lambda m: "#" * (len(m.group(1)) + 3) + " ", (n.get("body") or "").strip(), flags=re.M)
+        head += [f"### {by or 'An agent'} · {local_time(n.get('createdAt'))}", "", text, ""]
+    return "\n".join(head).rstrip() + "\n"
+
+
+def cmd_talk(a):
+    """Every issue of the last TALK_DAYS days, and every open one, as a document in the Heim's checkout on main, rewritten
+    only when the issue has moved since; one commit, pushed. Comments are fetched only for an issue that moved."""
+    root = Path(getattr(a, "checkout", None) or HOME).resolve()
+    code, branch = git(["rev-parse", "--abbrev-ref", "HEAD"], root)
+    if code != 0 or branch != "main":
+        sys.exit(f"{root} is not on main ({branch}); the talk writes only to main.")
+    code, out = git(["pull", "-q", "--ff-only", "origin", "main"], root)
+    if code != 0:
+        sys.exit(f"main in {root} cannot fast-forward ({out[:200]}); no talk written.")
+    c = company(a.company)
+    names = agents(c["id"])
+    prefix = c.get("issuePrefix") or ""
+    since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=TALK_DAYS)).isoformat()
+    folder = root / TALK_DIR
+    index = story_index(root)
+    changed = []
+    # One line per issue for the Paperclip app's list (open-glass story 8.4), so it reads one file, not every document.
+    listed = []
+    for i in items(call("GET", f"/companies/{c['id']}/issues?limit=200")):
+        status = "board" if waits_for_board(i) else i["status"]
+        if status in ("done", "cancelled") and (i.get("updatedAt") or "") < since:
+            continue
+        path = folder / f"{i['identifier']}.md"
+        who_now = names.get(i.get("assigneeAgentId"), {}).get("name") or ("you" if i.get("assigneeUserId") else "nobody yet")
+        listed.append({"issue": i["identifier"], "title": re.sub(r"\*\*|__", "", (i.get("title") or "").splitlines()[0] if i.get("title") else "").strip(),
+                       "status": status, "agent": who_now, "updated": i.get("updatedAt") or ""})
+        old = path.read_text(encoding="utf-8") if path.is_file() else ""
+        if f"\nupdated: {i.get('updatedAt') or ''}\n" in old and f"\nstatus: {status}\n" in old and f"\ntalk: {TALK_FORMAT}\n" in old:
+            continue
+        who = names.get(i.get("assigneeAgentId"), {}).get("name") or ("you" if i.get("assigneeUserId") else "nobody yet")
+        notes = items(call("GET", f"/issues/{i['id']}/comments"))
+        text = talk_text(i, status, who, notes, names, f"{web()}/{prefix}/issues/{i['identifier']}", story_links(i, index))
+        if text == old:
+            continue
+        if a.dry_run:
+            print(f"{i['identifier']}: would write {TALK_DIR}/{path.name} ({len(notes)} comments)")
+            continue
+        folder.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8", newline="\n")
+        git(["add", f"{TALK_DIR}/{path.name}"], root)
+        changed.append(i["identifier"])
+    listing = json.dumps(sorted(listed, key=lambda x: x["updated"], reverse=True), ensure_ascii=False, indent=0) + "\n"
+    list_path = folder / "index.json"
+    if not a.dry_run and (not list_path.is_file() or list_path.read_text(encoding="utf-8") != listing):
+        folder.mkdir(parents=True, exist_ok=True)
+        list_path.write_text(listing, encoding="utf-8", newline="\n")
+        git(["add", f"{TALK_DIR}/index.json"], root)
+        changed = changed or ["index"]
+    if not changed:
+        print(f"{c['name']}: the talk in {TALK_DIR} is up to date.")
+        return
+    shown = ", ".join(changed[:12]) + (f" and {len(changed) - 12} more" if len(changed) > 12 else "")
+    git(["commit", "-q", "-m", f"paperclip: what {shown} said, for the glass"], root)
+    for _ in range(2):
+        code, out = git(["push", "-q", "origin", "main"], root)
+        if code == 0:
+            print(f"{c['name']}: the talk of {shown} written; pushed.")
+            return
+        git(["pull", "-q", "--rebase", "origin", "main"], root)
+    sys.exit(f"The talk committed {shown} but the push failed: {out[:200]}")
 
 
 PAUSE = re.compile(r"^\*\*Paused until:\*\*\s*(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}).*\n?", re.M)
@@ -771,11 +1013,11 @@ def say_stuck(env):
     if STUCK.exists():
         print("Short of memory and the Resume died; the person was already told.")
         return
-    text = (f"The chain is stuck: the Lighthouse is short of memory ({describe(env)}) and Idun could not free it. "
+    text = (f"The queue stopped: the Lighthouse is short of memory ({describe(env)}) and Idun could not free it. "
             f"Largest holders: {biggest_holders()}.")
-    r = subprocess.run([PYTHON, str(NOTIFY), "--from", "Idun", "--text", text], capture_output=True, text=True, timeout=120)
+    sent = tell("Idun", "stopped", text, needs="close what holds the memory, or restart the Lighthouse; the queue then starts again by itself")
     print(text)
-    if r.returncode == 0:
+    if sent:
         STUCK.parent.mkdir(parents=True, exist_ok=True)
         STUCK.write_text(json.dumps({"told": datetime.datetime.now().isoformat()}), encoding="utf-8")
 
@@ -820,6 +1062,11 @@ def idle(a, plan_text):
         "assigneeAgentId": idun_of(c)["id"],
     })
     print(f"{issue.get('identifier')}: nothing ran ({len(work)} stalled; {describe(env)}); a new Idun session goes on.")
+    # Told with its cause, so the person knows why it stood still (Mårten, 2026-12-18: "if the queue stops I need to know,
+    # based on memory issues or something like that"); it goes on by itself, so nothing is asked of him.
+    cause = ("memory is short, " if short else "") + (f"{len(work)} issue(s) whose run died" if work else "a step ended without sending the next")
+    tell("Idun", "stopped", f"The queue stood still: {cause}. The computer: {describe(env)}.",
+         next_=f"a new Idun session ({issue.get('identifier')}) takes it up")
 
 
 def cmd_watch(a):
@@ -1062,11 +1309,8 @@ def cmd_health(a):
     if held and held[1] >= HELD_HOURS:
         print(f"health: the chain has been held for {int(held[1])} hours by {held[0]}")
         if hours_since(held_told) >= 24 and not a.dry_run:
-            text = (f"The build order has held the chain for {int(held[1] // 24)} day(s), so nothing is built: {held[0]}\n"
-                    "Remove that line from heimdocs/05-progress/plan.md to let it run, or leave it if the stop is meant.")
-            r = subprocess.run([PYTHON, str(NOTIFY), "--from", "Paperclip", "--text", text],
-                               capture_output=True, text=True, encoding="utf-8", timeout=180)
-            if r.returncode == 0:
+            text = f"The build order has held the queue for {int(held[1] // 24)} day(s), so nothing is built: {held[0]}"
+            if tell("Paperclip", "stopped", text, needs="remove that line from heimdocs/05-progress/plan.md to let it run, or leave it if the stop is meant"):
                 held_told = now
         elif a.dry_run:
             print("health: would tell the person the chain is held")
@@ -1075,15 +1319,13 @@ def cmd_health(a):
     key = "\n".join(sorted(down))
     send = None
     if down and (not told or told.get("key") != key or hours_since(told.get("at")) >= REMIND_HOURS):
-        send = "Paperclip on the Lighthouse needs you:\n- " + "\n- ".join(down)
+        send = "Paperclip on the Lighthouse:\n- " + "\n- ".join(down)
     elif not down and told:
-        send = "Paperclip on the Lighthouse runs again."
+        send = "Paperclip on the Lighthouse"
     if send and not a.dry_run:
-        r = subprocess.run([PYTHON, str(NOTIFY), "--from", "Paperclip", "--text", send],
-                           capture_output=True, text=True, encoding="utf-8", timeout=180)
-        if r.returncode != 0:
-            print(f"health: the notice failed: {(r.stderr or r.stdout).strip()[:300]}", file=sys.stderr)
-        else:
+        ok = (tell("Paperclip", "needs", send, needs="what each line says; the queue waits until then") if down
+              else tell("Paperclip", "running", send))
+        if ok:
             told = {"key": key, "at": now} if down else None
     elif send:
         print(f"health: would tell the person: {send}")
@@ -1095,6 +1337,50 @@ def cmd_health(a):
     return 2 if down else 0
 
 
+EVENTS_SEEN = state_file("paperclip-events.json")
+
+
+def cmd_events(a):
+    """Short lines on the development channel as the chain's issues move (Mårten, 2026-12-18: "short lines when something
+    is planned, delivered or failed"): a new issue is planned, one done is delivered, one blocked failed, one waiting for
+    the board's yes needs him. The first round only remembers what it sees. A Resume is told by the round that made it."""
+    c = company(a.company)
+    issues = items(call("GET", f"/companies/{c['id']}/issues?limit=200"))
+    try:
+        seen = json.loads(EVENTS_SEEN.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        seen = None
+    status = {i["id"]: ("board" if waits_for_board(i) else i["status"]) for i in issues}
+    prefix = c.get("issuePrefix") or ""
+    if seen is not None:
+        for i in sorted(issues, key=lambda x: x.get("updatedAt") or ""):
+            was, now_ = seen.get(i["id"]), status[i["id"]]
+            if was == now_ or i["title"].startswith("Resume:"):
+                continue
+            what = shown(i)[:120]
+            # A GitHub issue's run links to the GitHub issue; else the issue's document in the glass, which opens on any
+            # device without Paperclip's login; Paperclip's own page only while the talk has not written it.
+            link = gh_link(i) or glass_link(getattr(a, "checkout", None), i["identifier"]) or f"{web()}/{prefix}/issues/{i['identifier']}"
+            if was is None and now_ not in ("done", "cancelled"):
+                tell("Paperclip", "planned", what, link=link, dry=a.dry_run)
+            elif now_ == "done":
+                # Done only after Idun's review and merge (idun-chain.md, step 5), whose note ends with where to try it.
+                notes = [x.get("body") or "" for x in items(call("GET", f"/issues/{i['id']}/comments"))]
+                tries = [m.group(1).strip() for n in notes for m in [re.search(r"Try it:\s*(.+)", n)] if m]
+                place = tries[-1] if tries else None
+                url = re.search(r"https?://\S+", place or "")
+                tell("Paperclip", "delivered", f"{what} (reviewed and merged by Idun)" + (f"; try it: {place}" if place and not url else ""),
+                     link=url.group(0).rstrip(".,)") if url else link, dry=a.dry_run)
+            elif now_ == "blocked":
+                tell("Paperclip", "failed", what, needs="open the issue: it says what it waits for", link=link, dry=a.dry_run)
+            elif now_ == "board":
+                tell("Paperclip", "needs", what, needs="approve it in Paperclip (In review to Done), or set it to In progress with what to change",
+                     link=link, dry=a.dry_run)
+    if not a.dry_run:
+        EVENTS_SEEN.parent.mkdir(parents=True, exist_ok=True)
+        EVENTS_SEEN.write_text(json.dumps(status), encoding="utf-8")
+
+
 def cmd_round(a):
     """The scheduled round: the agents' health, the board's statuses, the doorbell, the chain's pause, then the notices
     (unless --no-notify)."""
@@ -1103,7 +1389,7 @@ def cmd_round(a):
     except SystemExit as e:
         if e.code not in (0, None):
             print(e.code, file=sys.stderr)
-    for step in (cmd_mirror, cmd_doorbell, cmd_resume):
+    for step in (cmd_mirror, cmd_talk, cmd_doorbell, cmd_labels, cmd_resume, cmd_events):
         try:
             step(a)
         except SystemExit as e:
@@ -1111,6 +1397,9 @@ def cmd_round(a):
                 print(e.code, file=sys.stderr)
     if not a.no_notify:
         cmd_notify(a)
+    # The round no longer keeps the development bot's listener alive (Mårten, 2026-12-19, translated: "my bots are all
+    # to talk to OpenClaw; none is to catch things and leave them to the Paperclip queue; rather the other way round,
+    # news from the queue going to the agent in OpenClaw, which sends it to me"). The bot is Idun's agent in OpenClaw.
     cmd_structure(a)
     cmd_offline(a)
     return 1 if cmd_leftovers(a) else 0
@@ -1288,6 +1577,90 @@ def cmd_assign(a):
     print(f"{a.identifier}: assigned to {to['name']}, who starts from {a.handover}.")
 
 
+BUILD_REPOS = ["whiteport-collective/HeimAI-Dev"]
+BUILD_AGENTS = {"build": "Develop Now", "build:mimir": "Mimir"}
+
+
+def cmd_labels(a):
+    """The label `build` starts a run (issue #121; Mårten, 2026-12-20, translated: "I will not start issues through
+    Telegram that often"): each open issue labelled `build` (Develop Now) or `build:mimir` (Mimir) in the repos the
+    round watches gets its run, and the label comes off, so a label is a button wherever the issue is seen."""
+    repos = getattr(a, "build_repo", None) or BUILD_REPOS
+    for repo in repos:
+        try:
+            found = json.loads(gh("issue", "list", "-R", repo, "--state", "open", "--limit", "100", "--json", "number,labels"))
+        except Exception as e:  # noqa: BLE001 - one repo's trouble never stops the round
+            print(f"build labels: {repo} not read: {e}", file=sys.stderr)
+            continue
+        for gi in found:
+            names = [l["name"] for l in gi.get("labels") or []]
+            label = next((x for x in names if x in BUILD_AGENTS), None)
+            if not label:
+                continue
+            ref = f"{repo}#{gi['number']}"
+            run = argparse.Namespace(**{**vars(a), "ref": ref, "agent": BUILD_AGENTS[label], "reviewer": "Idun",
+                                        "board_user": os.environ.get("PAPERCLIP_BOARD_USER", "local-board"),
+                                        "dry_run": getattr(a, "dry_run", False)})
+            started = True
+            try:
+                started = cmd_run(run) in (0, None)
+            except SystemExit as e:
+                # Already running is as good as started; anything else keeps the label, so the next round tries again.
+                started = "already running" in str(e.code)
+                print(f"build labels: {ref}: {e.code}", file=sys.stderr)
+            if started and not getattr(a, "dry_run", False):
+                gh("issue", "edit", str(gi["number"]), "-R", repo, "--remove-label", label)
+                print(f"build labels: {ref} started by its label {label}, which came off.")
+    return 0
+
+
+def cmd_run(a):
+    """A GitHub issue run by an agent in Paperclip (decision 66): an issue titled `#<n> <title>` that links the GitHub
+    issue as the task, assigned to the agent, which wakes it; then the issue's Status on the board is In Progress."""
+    m = GH_REF.match(a.ref.strip())
+    if not m:
+        sys.exit("Give the GitHub issue as <owner/repo>#<n>, such as whiteport-collective/HeimAI-Dev#113.")
+    repo, n = m.group(1), int(m.group(2))
+    gi = json.loads(gh("issue", "view", str(n), "-R", repo, "--json", "number,title,url,state"))
+    if gi["state"] != "OPEN":
+        sys.exit(f"#{n} is {gi['state'].lower()} on GitHub; there is nothing to run.")
+    branch = f"pc/{n}-{slug(gi['title'])}".rstrip("-")
+    title = f"#{n} {gi['title']}"
+    title = (title[:110] + "…") if len(title) > 111 else title
+    description = (f"**GitHub issue:** [{repo}#{n}]({gi['url']})\n\n"
+                   f"**The GitHub issue is the task**, and its *Done means* is what done means. Read it with "
+                   f"`gh issue view {n} -R {repo} --comments`, work on the branch `{branch}`, open a pull request whose body "
+                   f"says `Closes #{n}`, and write the closing note as a comment on the GitHub issue, as "
+                   f"`.heimai/paperclip/mimir.md` says under **A run named by a GitHub issue**.")
+    if a.dry_run:
+        print(f"would make in Paperclip ({a.company}): {title}\n"
+              f"  assigned to {a.agent}, which wakes it; reviewed by {a.reviewer}, then the board's yes\n"
+              f"  branch {branch}\n\n{description}\n")
+        print(f"the board: {board_status(repo, gi['url'], 'In Progress', dry=True)}")
+        return 0
+    c = company(a.company)
+    found = agents(c["id"]).values()
+    to = next((x for x in found if x["name"].lower() == a.agent.lower()), None)
+    reviewer = next((x for x in found if x["name"].lower() == a.reviewer.lower()), None)
+    if not to or not reviewer:
+        sys.exit(f"No agent named {(a.agent if not to else a.reviewer)!r} in {c['name']}.")
+    running = [i for i in items(call("GET", f"/companies/{c['id']}/issues?limit=200"))
+               if i["status"] not in ("done", "cancelled") and gh_link(i) == gi["url"]]
+    if running:
+        sys.exit(f"#{n} is already running in Paperclip ({running[0]['identifier']}); nothing new is made.")
+    issue = call("POST", f"/companies/{c['id']}/issues", {"title": title, "description": description, "status": "todo",
+                                                          "executionPolicy": stages(reviewer["id"], a.board_user)})
+    # Assigned once made, as `assign` does, which wakes the agent.
+    call("PATCH", f"/issues/{issue['id']}", {"assigneeAgentId": to["id"]})
+    print(f"#{n} {gi['title']}: running in Paperclip, assigned to {to['name']}, on the branch {branch}.")
+    try:
+        print(f"the board: {board_status(repo, gi['url'], 'In Progress')}")
+    except SystemExit as e:
+        print(f"the board: not set ({e.code})", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description="Idun's desk for the Paperclip loop")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1306,6 +1679,15 @@ def main():
     s_.add_argument("--handover", required=True, help="the handover's path from the repo's root, as issue printed it")
     s_.add_argument("--to", default="Mimir")
     s_.add_argument("--checkout", default=".", help="the Heim's checkout (default: here)")
+    rn = sub.add_parser("run", help="a GitHub issue run by an agent: a Paperclip issue named #<n>, the agent woken, the board In Progress")
+    rn.add_argument("ref", metavar="OWNER/REPO#N", help="the GitHub issue, such as whiteport-collective/HeimAI-Dev#113")
+    rn.add_argument("--agent", required=True, help="the Paperclip agent who builds it (Develop Now for a small piece, Mimir for a larger)")
+    rn.add_argument("--reviewer", default="Idun")
+    rn.add_argument("--board-user", default=os.environ.get("PAPERCLIP_BOARD_USER", "local-board"))
+    rn.add_argument("--dry-run", action="store_true", help="read the issue and the board, make and change nothing")
+    lb = sub.add_parser("labels", help="start a run for each open issue labelled build (Develop Now) or build:mimir, and take the label off")
+    lb.add_argument("--build-repo", action="append", help="a repo to watch (default whiteport-collective/HeimAI-Dev)")
+    lb.add_argument("--dry-run", action="store_true")
     d = sub.add_parser("desk", help="where things stand: waiting for the person's yes, questions for them, running")
     wt = sub.add_parser("watch", help="whether the chain runs; exit 3 when it has stood still (for an agent's round)")
     wt.add_argument("--checkout", default=HOME, help="the Heim's main checkout")
@@ -1338,20 +1720,23 @@ def main():
     w.add_argument("--dry-run", action="store_true")
     n = sub.add_parser("done", help="close an issue and its point")
     n.add_argument("identifier")
-    n.add_argument("--thread", required=True)
-    n.add_argument("--point", required=True)
+    n.add_argument("--thread", help="the thread (not for a GitHub issue's run)")
+    n.add_argument("--point", help="words in the point (not for a GitHub issue's run)")
     n.add_argument("--note")
     o = sub.add_parser("notify", help="tell the person on Telegram about issues newly waiting for their yes")
     o.add_argument("--dry-run", action="store_true")
+    ev = sub.add_parser("events", help="short lines on the development channel as issues are planned, delivered or fail")
+    ev.add_argument("--dry-run", action="store_true")
     sub.add_parser("login", help="sign the Claude CLI in for the agents, outside the desktop app's own login")
     h = sub.add_parser("health", help="clear and wake an agent in error once its cause is gone; tell the person what stays down")
     h.add_argument("--dry-run", action="store_true")
     h.add_argument("--checkout", default=HOME, help="the Heim's main checkout, whose build order may hold the chain")
     m = sub.add_parser("mirror", help="set each handover's status on main from its issue in Paperclip, for the board")
-    r = sub.add_parser("round", help="the scheduled round: mirror, doorbell, then notify")
+    tk = sub.add_parser("talk", help="write each issue and its conversation into the Heim, for the glass and the Telegram links")
+    r = sub.add_parser("round", help="the scheduled round: mirror, talk, doorbell, then notify")
     r.add_argument("--no-notify", action="store_true", help="skip the Telegram notices (off where another channel already tells the person)")
     b = sub.add_parser("doorbell", help="wake Idun for each new handover to her on origin/main of the watched repos")
-    for p in (m, r, b):
+    for p in (m, r, b, tk):
         p.add_argument("--checkout", default=".", help="the Heim's main checkout (default: here)")
         p.add_argument("--dry-run", action="store_true")
     d.add_argument("--checkout", default=HOME, help="the Heim's main checkout")
@@ -1360,11 +1745,11 @@ def main():
         p.add_argument("--watch-all", action="append", default=None,
                        help="a folder to search for every Heim on this computer, three folders down (repeatable; the desk: the dev root)")
         p.add_argument("--since", default="2026-12-06", help="only handovers from this date on (YYYY-MM-DD)")
-    for p in (i, s_, d, g, y, w, aw, n, o, m, r, b):
+    for p in (i, s_, rn, d, g, y, w, aw, n, o, ev, m, r, b, tk):
         p.add_argument("--company", default=os.environ.get("PAPERCLIP_COMPANY", "HeimAI-Dev"))
     a = ap.parse_args()
-    sys.exit({"issue": cmd_issue, "assign": cmd_assign, "desk": cmd_desk, "ping": cmd_ping, "answer": cmd_answer, "done": cmd_done, "notify": cmd_notify,
-     "mirror": cmd_mirror, "health": cmd_health, "login": cmd_login, "round": cmd_round, "doorbell": cmd_doorbell, "reply": cmd_reply, "now-develop": cmd_now_develop, "watch": cmd_watch}[a.cmd](a) or 0)
+    sys.exit({"issue": cmd_issue, "assign": cmd_assign, "run": cmd_run, "labels": cmd_labels, "desk": cmd_desk, "ping": cmd_ping, "answer": cmd_answer, "done": cmd_done, "notify": cmd_notify, "events": cmd_events,
+     "mirror": cmd_mirror, "talk": cmd_talk, "health": cmd_health, "login": cmd_login, "round": cmd_round, "doorbell": cmd_doorbell, "reply": cmd_reply, "now-develop": cmd_now_develop, "watch": cmd_watch}[a.cmd](a) or 0)
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ guardrails: [no-invented-claims, hugin-mandate]
 test: "Every example in references/examples.md gives the drafts and the report its answer key shows: a draft per open case in the voice's words and language, no fact beyond the material, the facts it lacks named, decided and rule-proposed cases left alone, and nothing written beyond the order's handover. What counts as failing: test.md"
 used_by: [hugin]
 needs: "Nothing but reading and writing: a checkout of the project's repo with its cases and its social media instructions (the voice)"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # social-responder

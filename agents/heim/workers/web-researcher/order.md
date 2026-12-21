@@ -10,16 +10,16 @@ fields:
     what: "What kind of question it is: market (size, habits, trends, rules), competitors (who else, what they offer and charge), keywords (what the target users search for, per language)"
     required: true
     one_of: [market, competitors, keywords]
-    source: "the agent-layers thread, Points, Saga beside the dialogue (decided 2026-12-13): market, competitors and the keyword analysis; brief SKILL.md, the suite (20-marketing.md, 21-keyword-analysis.md)"
+    source: "the agent-layers thread, Points, Saga beside the dialogue (decided 2026-12-13): market, competitors and the keyword analysis; brief SKILL.md, the suite (marketing.md, keyword-analysis.md)"
     date: 2026-12-13
   about:
     what: "The work the question serves, in one line: what is being made, for whom and where, as the brief says it"
     required: true
   brief:
-    what: "The brief the question serves, as the path of its 01-brief.md, so the target users and the place are read from it; empty before there is one"
+    what: "The brief the question serves, as the path of its brief.md (01-brief.md in a Heim not yet moved), so the target users and the place are read from it; empty before there is one"
     required: false
     format: [md]
-    source: "brief SKILL.md, the suite: 01-brief.md is always there once a brief is begun"
+    source: "brief SKILL.md, the suite: brief.md is always there once a brief is begun"
     date: 2026-12-13
   market:
     what: "Where the answer must hold: the country, region or town"
@@ -54,7 +54,7 @@ order:
   market: Sweden
   languages: [sv, en]
   since: 2024-01-01
-  out: .heimai/01-brief/inputs/research-payments-sweden.md
+  out: .heimai/brief/inputs/research-payments-sweden.md
 ```
 
 Before the worker starts, `worker.py check web-researcher <the filled order>` refuses an order that has a field not in this form, lacks a required field, or has a value beyond a limit.

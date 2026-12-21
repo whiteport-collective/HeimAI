@@ -4,7 +4,8 @@
     [folder] [--project NAME] [--person NAME] [--workshop "topic"] [--heim DIR]
 
 Writes impact-map.yaml (every place `[needed: ...]`) in the folder: the one given, else the Heim's impact map
-folder, else 02-impact-map/ under heimdocs. --workshop adds the next workshop-<n>-<topic>.md note. Never
+folder (an old 02-impact-map/ is found too), else impact-map/ under heimdocs (no number in the name, open-glass
+story 8.8 AC6). --workshop adds the next workshop-<n>-<topic>.md note. Never
 overwrites. Ends with validate.py on the result. See tool.md.
 """
 from __future__ import annotations
@@ -48,7 +49,7 @@ def write_new(path: Path, text: str, f) -> None:
 def main() -> int:
     floor.utf8_stdout()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("folder", nargs="?", help="the impact map's folder (default: the Heim's, else 02-impact-map/ under heimdocs)")
+    ap.add_argument("folder", nargs="?", help="the impact map's folder (default: the Heim's, else impact-map/ under heimdocs)")
     ap.add_argument("--project", help="the product's name, else the Heim's")
     ap.add_argument("--person", help="the person the workshops are with")
     ap.add_argument("--workshop", help="also write the next workshop note, on this topic")
@@ -62,7 +63,7 @@ def main() -> int:
     except floor.FloorError as e:
         print(f"Error: {e}", file=sys.stderr)
         return 2
-    folder = Path(a.folder).resolve() if a.folder else (floor.impact_map_folder(f) or f.heimdocs / "02-impact-map")
+    folder = Path(a.folder).resolve() if a.folder else (floor.impact_map_folder(f) or f.heimdocs / "impact-map")
     tpl = floor.templates_dir(__file__) / "impact-map"
     values = {"project": a.project or f.name, "person": a.person or "[needed: the person's name]",
               "date": dt.date.today().isoformat()}

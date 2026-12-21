@@ -4,7 +4,7 @@ source: heim
 owner: viska
 description: "The brief before the material: asks the questions that let Viska know what the photos and clips are for before they come in (purpose, who ordered and approves, what and who is in the pictures, the channels, every production in detail, templates and inspiration), and writes the project's media brief so Viska can make the deliveries on her own while the person is away. Use when a new project or shoot starts, when a camera or card is connected and Viska does not know what the material is for, when interviews or video are to be filmed, or when a media brief has open questions (\"vi ska fota på torsdag\", \"what are these pictures for?\")."
 used_by: [viska]
-version: 0.1.0
+version: 0.1.1
 copied_from: northwind-kommunikation agents/northwind/skills/media-brief (2026-11-20)
 templates: [heim/media-brief, heim/channel]
 guardrails: [heim/brief-before-material, heim/one-question-at-a-time, heim/ask-before-cost-and-consent, heim/no-invented-claims]
@@ -15,7 +15,7 @@ guardrails: [heim/brief-before-material, heim/one-question-at-a-time, heim/ask-b
 **Why:** the photographer often connects the camera right after the shoot and starts working. If Viska does not know what the pictures are for, she can only sort and develop them, and the photographer does the rest. If she knows the purpose, who is in them and what each production should become, she can make the deliveries while the computer works, and the photographer comes back to finished material to review. The rule is the guardrail [brief-before-material](../../guardrails/brief-before-material.md).
 
 **Done means:**
-- `<project>/01-brief/media-brief.md` exists and follows the [template](../../templates/media-brief.md), with the three-line summary at the top.
+- `<project>/brief/media-brief.md` (`01-brief/` in a Heim not yet moved) exists and follows the [template](../../templates/media-brief.md), with the three-line summary at the top.
 - Every production is described well enough that Viska can make it without asking, and is listed in the project's `lightbox/delivery.yaml` with status `to make` (the format is in the [Viska Studio's contract](../../apps/viska-studio/app.md#the-projects-files)).
 - `inspiration/` exists in the project's media folder ([storage](../media-ingest/references/storage.md)).
 - `status:` is `done`, or what is missing stands under *Open questions*.

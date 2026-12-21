@@ -4,7 +4,7 @@ used_by: [saga, freya, mimir, idun]
 skills: [brief, impact-map, project-setup, handover]
 tools: [heim/heim-floor]
 needs: Python 3.10+
-version: 0.1.0
+version: 0.1.1
 ---
 
 # project-log
@@ -17,7 +17,7 @@ Keeps a project's design log and its card, the same way for every agent that wor
 python agents/heim/tools/project-log/log.py append sjobod --agent saga --text "Intake confirmed with Åsa; the brief started."
 python agents/heim/tools/project-log/log.py append heim --agent idun --text "Test Heim set up."
 python agents/heim/tools/project-log/log.py status sjobod
-python agents/heim/tools/project-log/log.py status sjobod --status "in progress" --version 0.1.0 --next "Brief: the vision in 01-brief.md"
+python agents/heim/tools/project-log/log.py status sjobod --status "in progress" --version 0.1.0 --next "Brief: the vision in brief.md"
 ```
 
 In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quarters/delivery/agents/heim/tools/project-log/log.py`. `--heim <folder>` names the Heim when the command runs outside it.

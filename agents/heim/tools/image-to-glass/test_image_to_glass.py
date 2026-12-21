@@ -14,6 +14,8 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import image_to_glass as g  # noqa: E402
 
+REAL_PUT_R2 = g.put_r2
+
 
 def jpeg(w=4000, h=3000, color=(200, 30, 30)) -> bytes:
     out = io.BytesIO()
@@ -113,6 +115,35 @@ class ImageToGlass(unittest.TestCase):
         r = g.make(t, self.doc, jpeg(), "u.jpg")
         self.assertTrue(r["uploaded"])
         self.assertEqual(sorted(sent), ["content/artiklar/vind/u.glass.webp", "content/artiklar/vind/u.thumb.webp"])
+
+    def test_requests_to_the_worker_and_r2_carry_the_tools_own_user_agent(self):
+        import json
+        from unittest import mock
+        seen = []
+
+        class Answer:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return json.dumps({"url": "https://r2.example.org/put"}).encode()
+
+        def fake(req, timeout=None):
+            seen.append(req)
+            return Answer()
+
+        t = self.target(storage="https://files.example.org")
+        t.token = "x"
+        with mock.patch("urllib.request.urlopen", fake):
+            REAL_PUT_R2(t, "a.webp", b"x")
+        self.assertEqual(len(seen), 2)
+        for req in seen:
+            self.assertEqual(req.get_header("User-agent"), "heim-image-to-glass/1.0")
 
     def test_publication_formats_come_from_the_original_and_never_overwrite(self):
         import export

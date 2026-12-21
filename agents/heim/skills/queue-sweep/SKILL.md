@@ -4,8 +4,8 @@ source: heim
 owner: idun
 description: Works through the person's queue, `queue.md` in the Heim's tasks folder and `## Queue` in the agent's own session file when a glass window is linked to it, where the glass puts everything the person does there (a tick, a new point, an edit, a prompt on a passage, an OK, a moved document, a rename or a delete asked, a payment registered, a comment). Takes each open line, does what it asks where it belongs, deletes it, and commits the round as one commit. Use whenever a session starts or wakes and the queue has open lines, before the agent's own next step, or when someone says "sweep the queue" ("töm kön"), "take the queue" ("ta kön") or "what is in the queue" ("vad ligger i kön").
 used_by: [idun, saga, freya, mimir, viska]
-version: 0.5.0
-tools: []
+version: 0.6.1
+tools: [heim/chain]
 ---
 
 # Queue sweep
@@ -45,9 +45,10 @@ A glass window linked to your session (`glass:` in your session file's front mat
 | 🗑️ | Chose Delete in a document's ⋯ menu; the glass changed nothing | Deletes the file in git (history keeps it) and takes out or fixes what links to it, a folder's `order:` included. A document others in the Heim still use, or one a thread points to as live work, it asks about in the person's inbox first |
 | ↕️ / 🏷️ in the glass of a folder the repo mirrors | The same move or rename | **Glass and repo alike** (story 5.19 AC6, open-glass 4.10 AC16): the folder in the repo keeps the glass's names and order, so besides the rule above the agent moves or renames the files in git to match, mends every link and reference to them, and marks the result `changed` |
 | ↕️ `Moved: <document> from <folder> to <folder> · … · to:<path>` | Dragged a document onto another folder in the menu (open-glass 4.10 AC16); the glass moved nothing | Always a move in git, nothing to decide: `git mv` the file into the folder `to:` names (from the repo's root; the line's link is the document as the glass names it), takes it out of the old folder's `order:`, mends every link and reference to it, and marks it `new` at its new place in `## Marks` when a window follows the session, so the window goes there (4.10 AC14). A name already taken in that folder it asks about in the person's inbox |
-| 🎬 `Action started: <name>` | Pressed Create action on a campaign's page; the glass wrote the action's document with its message and channels and linked it from the campaign | Makes the action's versions, one per channel chosen, from its message, as [social-publish](../social-publish/SKILL.md#an-action-started) says, asks what it needs, and deletes the line. The agent that owns the Heim's content takes it (Viska where she is woken) |
+| 🎬 `Action started: <name>` | Pressed Create action on a campaign's page; the glass wrote the action's document with its message and channels and linked it from the campaign | Makes the action's versions, one per channel chosen, from its message, as [social-create](../social-create/SKILL.md#6-an-action-started-in-the-glass) says, asks what it needs, and deletes the line. The agent that owns the Heim's content takes it (Viska where she is woken) |
 | 👋 `@<person>: <what> · [<action>](<link>) · <time>` | Pressed *Send to <name>'s queue* on a person's turn in an action's publishing thread (open-glass story 3.33), for a user of this Heim | Shows the turn to that person (what, the post, the text to use from their profile's version) and asks for their yes; on the yes does it from their own account where their channel's rules let the agent act, or they do it; then Done on the step in the glass, or the step's status written as *A turn from another Heim* step 4 says, and the line deleted |
 | 👋 `… · step:<n> · from:@<sender> · <time>`, the link on another repo | A turn sent from another Heim (open-glass story 3.39): someone there asks this Heim's person for their part in one of their actions | *A turn from another Heim* below |
+| ▶ `Start the chain of action: <title>, <person>'s approval of every open step as written now (chain.py start) · [<action>](<link>) · <time>` | Pressed *Start the chain* on an action's page in SoMe Studio (issue #127) | Runs `chain.py start <the action> --by <person> --yes` from the [chain tool](../../tools/chain/tool.md): one GitHub issue per open step in the action's repo, which the ravens take one at a time. Commits the action's file and pushes it, says in one line how many issues it made with the parent's link, and deletes the line |
 | 💸 | Registered a bill's payment in the bank | Notes in the bill's thread that the payment is registered. Registered is not paid (Mårten, 2026-11-15): the bill is paid only when the bank shows the row |
 | 💬 | Commented on a bill (already paid, wrong amount, drawn automatically) | Acts on the words in the bill's thread, as for ✅ |
 | 💬 Reply | Replied in the card of a mark from a session's `## Marks` (in a session's queue only) | Acts on the words as for a 💭 line on the quoted passage, then changes or takes out the mark |
@@ -75,7 +76,7 @@ A 👋 line whose link is an action on another repo, with `step:` and `from:`, i
 | Case | Expected |
 |---|---|
 | The queue holds `↕️ Moved: Vanor in Hem, after Hälsa` and then `↕️ Moved: Vanor in Hem, back before Hälsa` | No move: both lines deleted, nothing else changed |
-| The queue holds `↕️ Moved: Vision from Brief to Arguments · [Vision](01-brief/vision.md) · … · to:02-arguments` and the impact map links `01-brief/vision.md` | One commit: the file is `02-arguments/vision.md`, the impact map's link points there, a `new` mark on it in `## Marks`, the line deleted |
+| The queue holds `↕️ Moved: Vision from Brief to Arguments · [Vision](brief/vision.md) · … · to:arguments` and the impact map links `brief/vision.md` | One commit: the file is `arguments/vision.md`, the impact map's link points there, a `new` mark on it in `## Marks`, the line deleted |
 | A ✏️ line ` · in progress` naming two paragraphs of the brief | The agent reads the two paragraphs, takes them into its work, deletes the line, and leaves the paragraphs as the person wrote them |
 | A 💭 line asking "Is this the right price?" on a passage | The answer goes to the person's inbox, the line is deleted, the document is unchanged |
 | A ✅ line whose words the agent cannot act on | The line stays with ` · <reason>`, and the handover names it |

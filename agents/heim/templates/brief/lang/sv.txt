@@ -3,7 +3,7 @@
 # or a fixed label the tool writes inside a line (call, nothing, "Draft, Saga with").
 # A heading missing here stays in English; add it here, never translate by hand in a brief.
 
-# 01-brief.md (Brief is the document type's name in Swedish too: the deck's kicker)
+# brief.md (Brief is the document type's name in Swedish too: the deck's kicker)
 Brief => Brief
 Draft, Saga with => Utkast, Saga med
 Vision => Vision
@@ -17,7 +17,7 @@ Alternatives => Alternativ
 Constraints => Begränsningar
 Open Questions => Öppna frågor
 
-# 10-solution.md
+# solution.md
 Solution Proposal => Lösningsförslag
 Overview => Översikt
 Content Structure => Innehållsstruktur
@@ -28,12 +28,12 @@ Complexity and Challenges => Komplexitet och utmaningar
 Knowledge Gaps => Kunskapsluckor
 Next Steps => Nästa steg
 
-# 11-design-system.md
+# design-system.md
 Design System => Designsystem
 References => Referenser
 Only for this project => Bara för det här projektet
 
-# 20-marketing.md
+# marketing.md
 Marketing => Marknadsföring
 Languages => Språk
 Audiences and Search Intent => Målgrupper och sökintention
@@ -41,13 +41,13 @@ Channels => Kanaler
 How We Tell the Story => Hur vi berättar historien
 Words We Use => Ord vi använder
 
-# 21-keyword-analysis.md
+# keyword-analysis.md
 Keyword Analysis => Sökordsanalys
 Keywords => Sökord
 Search Intent per Target User => Sökintention per användare
 Platform Requirements => Plattformskrav
 
-# 22-term-sheet.md
+# term-sheet.md
 Term Sheet => Villkorsblad
 The Parties and Their Roles => Parterna och deras roller
 The Proposal => Förslaget

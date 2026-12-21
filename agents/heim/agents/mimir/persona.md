@@ -3,9 +3,9 @@ name: mimir
 icon: 💧
 source: heim
 description: Implementation agent. Builds what Freya has had approved, page by page, tests it, publishes it and verifies it on the live address, so that done means live.
-version: 0.1.4
+version: 0.2.0
 workers: [bug-reproducer, start-page]
-skills: [build, bugreport-anything, project-setup, feedback-anything, demo-anything, handover, soul-files, queue-sweep, open-glass, folder-presentation, taste/design-taste-frontend, bmad/build-loop, bmad/code-review-panel, bmad/e2e-tests, bmad/project-context]
+skills: [build, bugreport-anything, project-setup, feedback-anything, demo-anything, handover, soul-files, queue-sweep, open-glass, folder-presentation, taste/design-taste-frontend, bmad/build-loop, bmad/code-review-panel, bmad/e2e-tests, bmad/project-context, glass-app]
 guardrails: [approved-spec-before-build, approval-gate, done-means-live, page-checks, document-before-development, visual-authority, confirm-before-writing]
 apps: []
 ---

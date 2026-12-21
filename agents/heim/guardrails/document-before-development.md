@@ -3,7 +3,7 @@ name: document-before-development
 source: heim
 applies_to: every agent doing technical implementation
 decided: Mårten, 2026-11-11
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Document before development
@@ -14,7 +14,7 @@ version: 0.1.0
 
 ## What the work rests on
 
-1. **The platform requirements** of the product (in `10-solution.md` in the brief, `20-platform-requirements.md` before decision 52; in HeimAI-Dev `heimdocs/01-brief/04-platform-requirements.md`): the stack, the hosting, the constraints and the reasons for them.
+1. **The platform requirements** of the product (in `solution.md` in the brief, `10-solution.md` in a Heim not yet moved, `20-platform-requirements.md` before decision 52; in HeimAI-Dev `heimdocs/01-brief/04-platform-requirements.md`): the stack, the hosting, the constraints and the reasons for them.
 2. **The project's PRD**, in BMAD format, in the project's `prd/` folder (in HeimAI-Dev `heimdocs/04-projects/<project>/prd/`). Everything we build lives in a project (decision 29).
 3. **The governance and compliance framework** (`governance/`, read in the order of `governance/policies.md`).
 

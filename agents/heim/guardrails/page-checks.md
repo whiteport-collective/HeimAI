@@ -4,12 +4,12 @@ source: heim
 applies_to: every page spec Freya writes, and every page Mimir builds from one
 used_by: [freya, mimir]
 decided: Mårten, 2026-11-19 (skill review: the technical checklist left by the brief to Freya's page spec and Mimir's build checks, story 5.1)
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Page checks: what every page spec states, and the build proves
 
-Every page spec states the values below in its *Page checks* section, and Mimir checks each on the built page before the point *tested*: measured, not estimated. A page that misses one is not tested until it is fixed or the person has accepted the deviation in the spec, with its reason. The search strategy behind the words (which keyword, for which page) is the brief's `21-keyword-analysis.md`; this is how a page carries it.
+Every page spec states the values below in its *Page checks* section, and Mimir checks each on the built page before the point *tested*: measured, not estimated. A page that misses one is not tested until it is fixed or the person has accepted the deviation in the spec, with its reason. The search strategy behind the words (which keyword, for which page) is the brief's `keyword-analysis.md`; this is how a page carries it.
 
 | Check | What the spec states, and the build must show |
 |---|---|

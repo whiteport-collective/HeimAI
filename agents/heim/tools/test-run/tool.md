@@ -3,7 +3,7 @@ tool: test-run
 used_by: [mimir]
 skills: [build]
 needs: Python 3.10+; the project's own test runner (Node.js, pytest and so on)
-version: 0.1.0
+version: 0.1.1
 ---
 
 # test-run
@@ -23,7 +23,7 @@ In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quart
 The first of these that gives a command decides:
 
 1. `--command`, repeatable, one suite each.
-2. **The platform requirements:** `test:` lines in the platform requirements in the project's `01-brief/10-solution.md` (`20-platform-requirements.md` before decision 52), else the Heim's. A name in brackets names the suite: `- test (unit): \`npm test\``. This is where a project says how it is tested when the files cannot tell.
+2. **The platform requirements:** `test:` lines in the platform requirements in the project's `brief/solution.md` (`01-brief/10-solution.md` in a Heim not yet moved, `20-platform-requirements.md` before decision 52), else the Heim's (its floor plan's `brief:` folder). A name in brackets names the suite: `- test (unit): \`npm test\``. This is where a project says how it is tested when the files cannot tell.
 3. **package.json:** `test` (not npm's placeholder) and every `test:*` script, one suite each; with no test script, a Playwright, Vitest or Jest config.
 4. **Python:** `pyproject.toml` or a `tests/` folder: pytest when installed, else `unittest discover`.
 

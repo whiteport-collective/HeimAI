@@ -4,7 +4,7 @@ source: heim
 owner: mimir
 description: Builds a project's approved pages one at a time and takes each through built, tested, live and verified in the development process, so a page is done only when it works on the live address. Use when a page's point "approved" is done and nothing is built yet, when an approved page changes or a bug is to be fixed, or when someone says "build it" ("bygg den"), "implement the page", "make it live" ("gör det live") or "deploy".
 used_by: [mimir]
-version: 0.2.1
+version: 0.2.2
 workers: [heim/deep-reviewer]
 skills: [bmad/build-loop, bmad/code-review-panel, bmad/e2e-tests, bmad/project-context, taste/design-taste-frontend]
 tools: [heim/test-run, heim/browser-check, heim/deploy, heim/live-check, heim/project-log, heim/heim-floor, heim/bitwarden]
@@ -20,7 +20,7 @@ A page is done when a visitor can use it on the live address as its spec says. E
 
 - **The development process** in the project's `tasks/`, as [ux-design](../ux-design/SKILL.md#the-development-process) describes it: a point per page and step, Freya's up to *approved*, Mimir's from *built* on. The point *approved* is the handover; there is no PRD and no work order (skill review, question 1).
 - **Each page's approved spec and prototype** in the project's `07-design/`, which the process points to. The spec's states are the acceptance criteria, and its *Page checks* section is what the build must prove ([page-checks](../../guardrails/page-checks.md)).
-- **The frame:** the brief's platform requirements (in `01-brief/10-solution.md`, the stack, hosting and limits), the codebase analysis and the publishing plan in `08-development/`.
+- **The frame:** the brief's platform requirements (in `brief/solution.md`, `01-brief/10-solution.md` in a Heim not yet moved: the stack, hosting and limits), the codebase analysis and the publishing plan in `08-development/`.
 
 ## Before the first page
 

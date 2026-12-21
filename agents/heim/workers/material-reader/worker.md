@@ -8,7 +8,7 @@ tools: [docs-to-md, site-to-md, read, write, shell]
 test: "Every example in references/examples.md ends as its answer key shows: the bakery's pitch, notes, site and kickoff read into a digest with every point placed, both disagreements (the founding year, delivery or pickup) listed, the spreadsheet under Not read and nothing private from the transcript; and a stop before any tool when inputs lies outside a git checkout. What counts as failing: test.md"
 used_by: [saga]
 needs: "Python 3.10+ with docs-to-md's and site-to-md's packages (python-docx, pymupdf, requests, beautifulsoup4, markdownify, pillow); file reading and writing and a shell; network only to the public sites the order names; no sign-in"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # material-reader

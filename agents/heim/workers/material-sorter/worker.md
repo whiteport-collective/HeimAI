@@ -8,7 +8,7 @@ tools: [material-dedupe, read, write]
 test: "Every example in references/examples.md ends as its answer key shows: the association's seven documents each with one row, the contact list a question flagged personal-data, the public motion not internal, the property named only as a flag, the scan flagged, the copy left out as a duplicate, two questions; and a stop when the floor plan has no structure lines. What counts as failing: test.md"
 used_by: [viska, saga]
 needs: "File reading and writing; the markdown, the floor plan and the dedupe JSON on this computer; no network, no sign-in"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # material-sorter

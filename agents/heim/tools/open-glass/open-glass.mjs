@@ -66,7 +66,7 @@ const meGlass = () => {
 const base = (arg("base") ?? meGlass() ?? "https://heim.heimai.org").replace(/\/+$/, "")
 const heim = arg("heim")
 // --doc and --folder are paths from the repo's root, as `git ls-files` prints them. The glass's documents begin at the root's `.heimai/`, so that
-// prefix is dropped; any other path (a sub-Heim's brief, `<sub>/.heimai/01-brief/01-brief.md`) is from the repo's root, `~/` in the address.
+// prefix is dropped; any other path (a sub-Heim's brief, `<sub>/.heimai/brief/brief.md`) is from the repo's root, `~/` in the address.
 // A document is `/d/<path>`, a folder `/f/<path>`.
 const place = (name) => {
   const raw = arg(name)?.replaceAll("\\", "/").replace(/^\.?\/+/, "").replace(/\/+$/, "")

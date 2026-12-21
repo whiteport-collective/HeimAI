@@ -644,11 +644,13 @@ class Heim:
         return out
 
     def brief(self, pid):
-        """The media brief: 01-brief/media-brief.md (the media-brief skill), else A-Product-Brief/00-mediabrief.md
+        """The media brief: brief/media-brief.md (the media-brief skill; 01-brief/ in a Heim not yet moved), else A-Product-Brief/00-mediabrief.md
         (older projects), else the first file in brief/; its summary is the first paragraph of a section named
         Kort, Summary, Sammanfattning, Syfte or Purpose, else the first paragraph."""
         d = self.project_dir(pid)
-        f = d / "01-brief" / "media-brief.md"
+        f = d / "brief" / "media-brief.md"
+        if not f.exists():
+            f = d / "01-brief" / "media-brief.md"
         if not f.exists():
             f = d / "A-Product-Brief" / "00-mediabrief.md"
         if not f.exists():

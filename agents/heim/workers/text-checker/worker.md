@@ -8,7 +8,7 @@ tools: [read, write]
 test: "Every example in references/examples.md ends as its answer key shows: the bakery brief's seven findings (delivery, 98 per cent, six months, 400 loaves, Kalle Kund, click and collect, the exclamation mark), none on the marked vision or the supported lines, no new wording and the brief unchanged; and a stop on a section that is not there. What counts as failing: test.md"
 used_by: [saga, freya]
 needs: "a host with file reading (and writing for the handover's Done and Left); no shell, no network, no sign-in"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # text-checker

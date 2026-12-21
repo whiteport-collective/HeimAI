@@ -120,6 +120,18 @@ class Placing(unittest.TestCase):
         self.assertFalse((self.h.readings / "a.json").exists())
         self.assertTrue((self.h.readings / "done" / "a.json").exists())
 
+    def test_a_dry_run_writes_nothing_and_says_what_it_would(self):
+        # Found on lighthouse-mac 2026-12-17: a dry run with a reading wrote the record and its numbers into the project.
+        self.h.drop("a.json", reading())
+        code, out = self.h.run("run", "--readings", str(self.h.readings), "--force", "--dry-run")
+        self.assertEqual(code, 0, out)
+        self.assertIn("post found, record written", out)
+        self.assertIn("numbers read", out)
+        self.assertEqual((self.h.posts("dance"), self.h.posts("climate")), ([], []))
+        self.assertEqual(self.h.queue(), "")
+        self.assertFalse((self.h.owner / "ravens" / "log").exists())
+        self.assertTrue((self.h.readings / "a.json").exists())
+
     def test_a_taken_folder_gets_a_number(self):
         post = reading()["posts"][0]
         self.h.drop("a.json", reading(posts=[post, post | {"address": "https://example.org/p/3", "comments": []}]))
@@ -266,6 +278,43 @@ class Placing(unittest.TestCase):
         self.h.drop("a.json", reading())
         self.h.round()
         self.assertIn("dance has no social media instructions", self.h.queue())
+
+
+class MarketingFolder(unittest.TestCase):
+    """A project names its marketing folder: `marketing:` in its feature.yaml, else its floor plan, else marketing/."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.project = Path(self.tmp.name) / "pottery-school"
+        self.project.mkdir()
+
+    def test_marketing_by_default(self):
+        self.assertEqual(sr.marketing_of(self.project), self.project / "marketing")
+
+    def test_the_floor_plan_names_it(self):
+        (self.project / "heim.yaml").write_text("heim: 1\nmarketing: comms/\n", encoding="utf-8")
+        self.assertEqual(sr.marketing_of(self.project), (self.project / "comms").resolve())
+
+    def test_feature_yaml_names_it_before_the_floor_plan(self):
+        (self.project / "heim.yaml").write_text("heim: 1\nmarketing: comms/\n", encoding="utf-8")
+        (self.project / "feature.yaml").write_text("feature: Pottery school\nmarketing: 03-social-media/\n", encoding="utf-8")
+        self.assertEqual(sr.marketing_of(self.project), (self.project / "03-social-media").resolve())
+
+    def test_feature_yaml_without_the_key_changes_nothing(self):
+        (self.project / "feature.yaml").write_text("feature: Pottery school\nversion: 0.1.0\n", encoding="utf-8")
+        self.assertEqual(sr.marketing_of(self.project), self.project / "marketing")
+
+    def test_the_round_finds_posts_in_the_named_folder(self):
+        h = Heims()
+        self.addCleanup(h.tmp.cleanup)
+        dance = h.owner / "projects" / "dance"
+        (dance / "feature.yaml").write_text("feature: Dance\nmarketing: 03-social-media/\n", encoding="utf-8")
+        h.drop("a.json", reading())
+        code, out = h.round()
+        self.assertEqual(code, 0, out)
+        self.assertEqual(len(list((dance / "03-social-media" / "posts").glob("*/comments/c1.md"))), 1)
+        self.assertFalse((dance / "marketing").exists())
 
 
 class Handed(unittest.TestCase):
@@ -421,6 +470,58 @@ class Posting(unittest.TestCase):
         self.assertIn("not a post record in a project Hugin and Munin follow", out)
 
 
+
+class TwoLighthouses(unittest.TestCase):
+    """Two Lighthouses read one plan, git (Mårten, 2026-12-20): a computer claims a record before posting, and one with no
+    access marks it blocked there, warns the owner and leaves it for the other."""
+
+    def setUp(self):
+        self.h = Heims()
+        self.addCleanup(self.h.tmp.cleanup)
+        self.rec = self.h.owner / "projects" / "dance" / "marketing" / "posts" / "2026-12-09-linkedin-teaser" / "post.md"
+        self.rec.parent.mkdir(parents=True)
+        self.rec.write_text(CLICKED.replace("{when}", "now"), encoding="utf-8")
+
+    def test_a_claim_hides_it_from_the_other_computer_for_two_hours(self):
+        code, out = self.h.run("claim", str(self.rec), "--computer", "Lighthouse-Mac")
+        self.assertEqual(code, 0, out)
+        self.assertEqual(sr.front(self.rec)[0]["claimed_by"], "lighthouse-mac")
+        self.assertIn("1 post due", self.h.run("posts", "--due", "--computer", "lighthouse-mac")[1])
+        self.assertIn("0 posts due", self.h.run("posts", "--due", "--computer", "surface")[1])
+        code, out = self.h.run("claim", str(self.rec), "--computer", "surface")
+        self.assertEqual(code, 1)
+        self.assertIn("claimed by lighthouse-mac", out)
+        self.assertIn("1 post due", self.h.run("posts", "--due", "--computer", "surface", now="2026-12-09T11:01")[1])
+
+    def test_blocked_here_warns_once_and_the_other_takes_it(self):
+        self.h.run("claim", str(self.rec), "--computer", "lighthouse-mac")
+        code, out = self.h.run("blocked", str(self.rec), "--computer", "lighthouse-mac", "--why", "no sign-in to LinkedIn")
+        self.assertEqual(code, 0, out)
+        meta = sr.front(self.rec)[0]
+        self.assertEqual((meta["blocked_on"], meta["claimed_by"], meta["status"]), (["lighthouse-mac"], "", "approved"))
+        self.assertIn("Hugin asks: I could not post on linkedin as Alex Example from lighthouse-mac (no sign-in to LinkedIn). "
+                      "You: sign in to linkedin on lighthouse-mac", self.h.queue())
+        self.assertIn("0 posts due", self.h.run("posts", "--due", "--computer", "lighthouse-mac")[1])
+        self.assertIn("1 post due", self.h.run("posts", "--due", "--computer", "surface")[1])
+        code, out = self.h.run("claim", str(self.rec), "--computer", "lighthouse-mac")
+        self.assertEqual(code, 1)
+        self.assertIn("blocked on lighthouse-mac", out)
+        self.assertEqual(self.h.run("claim", str(self.rec), "--computer", "surface")[0], 0)
+        self.h.run("posted", str(self.rec), "--address", "https://example.org/p/9", "--computer", "surface")
+        meta = sr.front(self.rec)[0]
+        self.assertEqual((meta["status"], meta["posted_from"]), ("posted", "surface"))
+        self.h.run("blocked", str(self.rec), "--computer", "lighthouse-mac", "--why", "x")
+        self.assertEqual(self.h.queue().count("You: sign in to linkedin on lighthouse-mac"), 1)
+
+    def test_blocked_on_both_lists_it_nowhere(self):
+        for c in ("lighthouse-mac", "surface"):
+            self.h.run("blocked", str(self.rec), "--computer", c, "--why", "no sign-in")
+        self.assertEqual(sr.front(self.rec)[0]["blocked_on"], ["lighthouse-mac", "surface"])
+        for c in ("lighthouse-mac", "surface"):
+            self.assertIn("0 posts due", self.h.run("posts", "--due", "--computer", c)[1])
+        self.assertIn("1 post waiting", self.h.run("posts")[1])
+
+
 def git(repo, *args, who="Munin"):
     subprocess.run(["git", "-C", str(repo), "-c", f"user.name={who}", "-c", "user.email=x@example.org",
                     "-c", "commit.gpgsign=false", *args], check=True, capture_output=True)
@@ -572,3 +673,84 @@ class Pace(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class HeimLevelMarketing(unittest.TestCase):
+    """A project at a Heim's own level (`path: .heimai`): its floor plan's `marketing:` is from the Heim's root, as
+    Coastwind's is (`.heimai/marketing/`), never from the `.heimai` folder (found 2026-12-20, #124)."""
+
+    def test_the_floor_plan_in_heimai_is_read_from_the_root(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / ".heimai").mkdir()
+            (root / ".heimai" / "heimai.yaml").write_text("heim: 2\nmarketing: .heimai/marketing/\n", encoding="utf-8")
+            self.assertEqual(sr.marketing_of(root / ".heimai"), (root / ".heimai" / "marketing").resolve())
+            self.assertEqual(sr.marketing_of(root), (root / ".heimai" / "marketing").resolve())
+
+
+ACTION_CHAIN = """---
+lang: sv
+kind: action
+started: "2026-12-20 17:09, Alex"
+started_steps: {STEPS}
+---
+# Filmen ut
+
+## Kedjan
+
+| # | Konto | Vad | Vem | Efter | Status |
+|---|---|---|---|---|---|
+| 1 | Friends of the Wind, LinkedIn | Publicera | Hugin | | klar 2026-12-20 |
+| 2 | Alex Example, LinkedIn | Gillar och kommenterar | Hugin, med Alex inloggning | 1 | öppen · #2 |
+| 3 | Robin Sample, Facebook | Delar | Hugin | 1 | öppen · #3 |
+| 4 | Friends of the Wind, YouTube | Fäster kommentaren | Robin | 1 | öppen · #4 |
+"""
+
+
+class Work(unittest.TestCase):
+    """Issue #124: one list of everything Hugin may do now, grouped by browser profile; the rest left with why."""
+
+    def setUp(self):
+        self.h = Heims()
+        self.addCleanup(self.h.tmp.cleanup)
+        ins = self.h.owner / "ravens" / "instructions.md"
+        ins.write_text(INSTRUCTIONS.replace("    account: Alex Example\n    projects: [climate, dance]\n",
+                                            "    account: Alex Example\n    projects: [climate, dance]\n    browser: publicera\n", 1),
+                       encoding="utf-8")
+        actions = self.h.wind / "marketing" / "actions"
+        actions.mkdir(parents=True)
+        self.action = actions / "000-01-filmen.md"
+        steps = {}
+        for n, (account, what, who, after) in {"2": ("Alex Example, LinkedIn", "Gillar och kommenterar", "Hugin, med Alex inloggning", "1"),
+                                                "3": ("Robin Sample, Facebook", "Delar", "Hugin", "1"),
+                                                "4": ("Friends of the Wind, YouTube", "Fäster kommentaren", "Robin", "1")}.items():
+            steps[n] = sr.chainmod.fingerprint({"account": account, "what": what, "who": who, "after": after, "time": ""})
+        self.action.write_text(ACTION_CHAIN.replace("{STEPS}", json.dumps(steps)), encoding="utf-8")
+
+    def work(self):
+        code, out = self.h.run("work", "--json")
+        self.assertEqual(code, 0, out)
+        return json.loads(out)
+
+    def test_ready_steps_by_profile_and_the_rest_left(self):
+        w = self.work()
+        self.assertEqual([g["browser"] for g in w["profiles"]], ["publicera"])
+        self.assertEqual([(i["kind"], i["n"], i["issue"]) for i in w["profiles"][0]["items"]], [("step", "2", 2)])
+        left = {i["n"]: i["why"] for i in w["left"]}
+        self.assertEqual(set(left), {"3"})          # step 4 is Robin's own, not the ravens'
+        self.assertIn("no browser profile for facebook / Robin Sample", left["3"])
+
+    def test_a_step_changed_since_the_start_is_left(self):
+        self.action.write_text(self.action.read_text(encoding="utf-8").replace("Gillar och kommenterar", "Gillar"), encoding="utf-8")
+        w = self.work()
+        self.assertEqual(w["profiles"], [])
+        self.assertTrue(any("changed since" in i["why"] for i in w["left"]))
+
+    def test_a_chain_not_started_gives_nothing(self):
+        self.action.write_text(self.action.read_text(encoding="utf-8").replace('started: "2026-12-20 17:09, Alex"\n', ""), encoding="utf-8")
+        w = self.work()
+        self.assertEqual((w["profiles"], w["left"]), ([], []))
+
+    def test_cell_account(self):
+        self.assertEqual(sr.cell_account("Coastwind, YouTube, inlägg"), ("youtube", "Coastwind"))
+        self.assertEqual(sr.cell_account("Drive"), ("", "Drive"))

@@ -4,7 +4,7 @@ How every Anything skill weighs a problem against the business: which goals it s
 
 ## Which goals it hinders
 
-Read the impact map of the Heim the work belongs to (`02-impact-map/impact-map.yaml`). For the problem, name:
+Read the impact map of the Heim the work belongs to (`impact-map/impact-map.yaml`, `02-impact-map/` in a Heim not yet moved). For the problem, name:
 
 | What | From the impact map |
 |---|---|

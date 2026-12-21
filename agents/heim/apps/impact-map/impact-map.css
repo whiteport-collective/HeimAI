@@ -1,0 +1,272 @@
+/* The impact map app's own look (open-glass story 8.4 AC3 and AC4): the glass's impact map view's classes (web/src/components/
+   views/impact-map.tsx and impact-summary.tsx, Tailwind) written out on the kit's tokens (heim-app.css), so the map looks as it
+   did. The map is a drawing of its own, which no part of the kit draws; its tabs, badges and buttons are the kit's. */
+.im-page { display: grid; gap: 0.75rem; }
+.im-icon { width: 1rem; height: 1rem; flex: none; }
+.muted { color: var(--muted-foreground); }
+.im-small { font-size: 0.875rem; }
+.im-xs { font-size: 0.75rem; margin: 0; }
+.im-relaxed { line-height: 1.625; margin: 0; }
+.im-snug { line-height: 1.375; margin: 0; }
+.im-strong { font-weight: 500; }
+.im-italic { font-style: italic; }
+.im-nowrap { white-space: nowrap; }
+.im-grow { flex: 1; }
+.clamp-1 { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.toward { color: var(--im-toward); }
+.away { color: var(--destructive); }
+:root { --im-toward: oklch(0.596 0.145 163.225); }
+
+/* The map's area: 16:9 by its width, the map scaled into it. */
+/* The ground a shade of the foreground, not the kit's muted: the frame shows the glass's page through it, which the Heim's look tints. */
+.im-area { position: relative; width: 100%; overflow: clip; border-radius: calc(var(--radius) + 4px); background: color-mix(in oklab, var(--foreground) 4%, transparent); }
+.im-canvas { position: absolute; top: 0; left: 0; transform-origin: top left; transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) { .im-canvas { transition: none; } }
+.im-column {
+  position: absolute; top: 0; margin: 0; pointer-events: none; display: flex; align-items: center; gap: 10px;
+  font-size: 20px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted-foreground);
+}
+.im-column .im-icon { width: 22px; height: 22px; }
+.im-done { color: var(--foreground); }
+.im-stars { display: flex; }
+.im-stars .im-icon + .im-icon { margin-left: -0.25rem; }
+.im-fill { fill: currentColor; }
+.im-signs { display: flex; gap: 0.25rem; }
+.im-edges { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.im-edge { stroke: var(--foreground); transition: stroke-opacity 500ms; }
+.im-edge.toward { stroke: var(--im-toward); }
+.im-edge.away { stroke: var(--destructive); }
+
+/* A persona's forces in two bubbles: toward in a green frame, away in a red one; dashed while a row is still a place. */
+.im-bubble { position: absolute; pointer-events: none; border: 2px solid; border-radius: calc(var(--radius) + 4px); background: var(--card); transition: opacity 500ms; }
+.im-bubble.toward { border-color: var(--im-toward); }
+.im-bubble.away { border-color: var(--destructive); }
+.im-bubble.place { border-style: dashed; background: none; }
+.im-bubble.dimmed { opacity: 0.45; }
+
+/* A card on the map in its state: a place dashed and empty, open or written on the card's ground; the walk's current, lit or dimmed. */
+.im-node {
+  position: absolute; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 0 24px;
+  border: 0; border-radius: calc(var(--radius) + 4px); font: inherit; color: inherit; text-align: left; cursor: pointer;
+  background: var(--card);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  transition: opacity 300ms, box-shadow 300ms, translate 300ms;
+}
+.im-node:hover { translate: 0 -0.25rem; box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+@media (prefers-reduced-motion: reduce) { .im-node:hover { translate: none; } }
+.im-node:focus-visible { outline: none; box-shadow: 0 0 0 4px color-mix(in oklab, var(--ring) 60%, transparent); }
+.im-node.place { background: none; border: 2px dashed color-mix(in oklab, var(--foreground) 25%, transparent); box-shadow: none; }
+.im-node.current { box-shadow: 0 0 0 2px var(--foreground), 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1); }
+.im-node.lit { box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 40%, transparent), 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+.im-node.dimmed { opacity: 0.45; }
+.im-node-label { font-size: 16px; font-weight: 500; color: var(--muted-foreground); }
+.im-node-label.upper { letter-spacing: 0.025em; text-transform: uppercase; }
+.im-between { display: flex; align-items: center; justify-content: space-between; }
+.im-open { flex: none; font-size: 16px; color: var(--muted-foreground); }
+.im-push { margin-left: auto; }
+.im-goal-name { font-size: 22px; font-weight: 600; line-height: 1.375; letter-spacing: -0.025em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-goal-name.muted { font-weight: 500; letter-spacing: 0; }
+.im-persona-top { display: flex; align-items: center; gap: 0.5rem; }
+.im-persona-name { font-size: 24px; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.im-persona-name.muted { font-weight: 500; letter-spacing: 0; -webkit-line-clamp: 2; }
+.im-persona-line { margin-top: 2px; font-size: 16px; line-height: 1.375; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-tag { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px dashed color-mix(in oklab, var(--foreground) 30%, transparent); border-radius: 999px; padding: 0 10px; font-size: 14px; line-height: 22px; color: var(--muted-foreground); }
+.im-tag.small { display: inline-flex; align-items: center; height: 1.25rem; padding: 0 0.5rem; font-size: 0.75rem; line-height: 1; }
+
+/* The solution: dark, its name large, its line under it. */
+.im-node.product { border: 0; align-items: center; text-align: center; padding: 0 32px; background: var(--foreground); color: var(--background); box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1); }
+.im-node.product.current { box-shadow: 0 0 0 4px var(--muted), 0 0 0 6px var(--foreground), 0 20px 25px -5px rgb(0 0 0 / 0.1); }
+.im-node.product.lit { box-shadow: 0 0 0 2px var(--muted), 0 0 0 3px color-mix(in oklab, var(--foreground) 40%, transparent); }
+.im-product-name { font-size: 34px; font-weight: 600; line-height: 1.25; letter-spacing: -0.025em; }
+.im-product-line { margin-top: 0.25rem; font-size: 19px; line-height: 1.375; opacity: 0.8; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-product-place { margin-top: 0.25rem; font-size: 19px; font-style: italic; text-decoration: underline dashed; text-underline-offset: 4px; opacity: 0.6; }
+.im-product-open { position: absolute; top: 0.75rem; right: 1.25rem; font-size: 16px; opacity: 0.7; }
+
+/* A force: a row in its direction's bubble. */
+.im-force {
+  position: absolute; display: flex; align-items: center; gap: 12px; padding: 0 16px; border: 0; border-radius: var(--radius);
+  background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; transition: opacity 300ms, box-shadow 300ms, background-color 300ms;
+}
+.im-force:hover { background: var(--card); box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
+.im-force.current { background: var(--card); box-shadow: 0 0 0 2px var(--foreground), 0 10px 15px -3px rgb(0 0 0 / 0.1); }
+.im-force.dimmed { opacity: 0.45; }
+.im-force-name { flex: 1; font-size: 18px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.im-force-name.clamp-1 { -webkit-line-clamp: 1; line-height: 1.5; }
+.im-sign { display: inline-flex; flex: none; align-items: center; justify-content: center; border: 1.5px solid; border-radius: 999px; }
+.im-sign.toward { border-color: var(--im-toward); }
+.im-sign.away { border-color: var(--destructive); }
+.im-sign.place { border-style: dashed; }
+.im-sign .im-icon { width: 62%; height: 62%; }
+.im-score { border-radius: 0.25rem; padding: 0 0.25rem; font-size: 0.75rem; font-variant-numeric: tabular-nums; background: var(--muted); color: var(--muted-foreground); }
+.im-score.high { background: var(--foreground); color: var(--background); font-weight: 600; }
+.im-score.proposed { background: none; border: 1px dashed color-mix(in oklab, var(--foreground) 40%, transparent); }
+
+/* The map's foot: back and forward, or the way in. */
+.im-nav { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0 3.5rem; pointer-events: none; }
+.im-nav > * { pointer-events: auto; }
+.im-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; border: 0; border-radius: calc(var(--radius) * 0.8); background: none; color: inherit; font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+.im-ghost:hover { background: var(--accent); }
+.im-step { height: 2.25rem; max-width: 36%; min-width: 0; padding: 0 0.625rem; background: color-mix(in oklab, var(--card) 80%, transparent); }
+.im-step span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.im-step-small { width: 2.75rem; height: 2.75rem; background: color-mix(in oklab, var(--card) 80%, transparent); }
+.im-place { flex: none; padding: 0 0.25rem; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.im-hint { font-size: 0.75rem; }
+
+/* A part's card in the area. */
+.im-slide { position: absolute; z-index: 20; display: flex; flex-direction: column; overflow: hidden; border-radius: calc(var(--radius) + 8px); background: var(--card); box-shadow: 0 0 0 2px var(--foreground), 0 25px 50px -12px rgb(0 0 0 / 0.25); animation: im-in 300ms ease-out; }
+.im-slide.place { box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.25); border: 2px dashed color-mix(in oklab, var(--foreground) 25%, transparent); }
+@keyframes im-in { from { opacity: 0; } }
+.im-slide-body { position: relative; min-height: 0; flex: 1; overflow-y: auto; }
+.im-slide-split { display: flex; min-height: 0; flex: 1; }
+.im-slide-split.narrow { flex-direction: column; }
+.im-force-edge { flex: none; width: 300px; display: grid; align-content: start; gap: 0.75rem; overflow-y: auto; padding: 0.75rem; border-left: 1px solid var(--border); background: color-mix(in oklab, var(--muted) 40%, transparent); }
+.im-force-edge.narrow { width: auto; max-height: 45%; border-left: 0; border-top: 1px solid var(--border); }
+.im-edge-list { list-style: none; margin: 0; padding: 0.25rem; display: grid; gap: 0.125rem; border: 2px solid; border-radius: calc(var(--radius) + 4px); background: var(--card); }
+.im-edge-list.toward { border-color: var(--im-toward); color: inherit; }
+.im-edge-list.away { border-color: var(--destructive); color: inherit; }
+.im-edge-list.place { border-style: dashed; background: none; }
+.im-edge-row { display: flex; width: 100%; align-items: center; gap: 0.5rem; padding: 0.375rem 0.5rem; border: 0; border-radius: var(--radius); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.im-edge-row:hover { background: var(--muted); }
+.im-edge-row[aria-current="step"] { background: var(--card); box-shadow: 0 0 0 2px var(--foreground), 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+.im-edge-name { flex: 1; line-height: 1.375; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* A part's details: on its card in the area and on its tab. */
+.im-details { position: relative; display: grid; gap: 1rem; padding: 1.25rem 2.75rem 1.25rem 1.25rem; font-size: 0.875rem; }
+.im-details.roomy { gap: 1.25rem; }
+.im-details p { margin: 0; }
+.im-details-plain { display: grid; gap: 1rem; padding: 1.25rem; }
+.im-title { font-size: 1.25rem; font-weight: 600; line-height: 1.375; letter-spacing: -0.025em; margin: 0.125rem 0 0; }
+.im-kind { display: flex; align-items: center; gap: 0.5rem; }
+.im-link { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.im-link:hover { text-decoration: underline; }
+.im-label { margin: 0; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.025em; text-transform: uppercase; color: var(--muted-foreground); }
+.im-para { display: grid; gap: 0.25rem; margin: 0; }
+.im-para-list { display: grid; gap: 0.75rem; margin: 0; }
+.im-para-list dd { margin: 0; }
+.im-needed { font-style: italic; color: var(--muted-foreground); text-decoration: underline dashed color-mix(in oklab, var(--foreground) 25%, transparent); text-underline-offset: 4px; }
+.im-close { position: absolute; top: 0.5rem; right: 0.5rem; width: 1.75rem; height: 1.75rem; }
+.im-close.dark { color: var(--background); }
+.im-close.dark:hover { background: color-mix(in oklab, var(--background) 15%, transparent); color: var(--background); }
+.im-persona-head { display: grid; gap: 0.375rem; }
+.im-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.im-chip { height: 1.75rem; padding: 0 0.625rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); background: var(--card); font: inherit; font-size: 0.75rem; color: inherit; cursor: pointer; box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05); }
+.im-chip:hover { background: var(--muted); }
+.im-objectives { list-style: none; margin: 0; padding: 0; border-radius: var(--radius); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
+.im-objectives li { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem; }
+.im-objectives li + li { border-top: 1px solid var(--border); }
+.im-target { flex: none; max-width: 45%; text-align: right; font-size: 0.75rem; }
+.im-usage { display: grid; grid-template-columns: 88px 1fr; gap: 0.375rem 0.75rem; margin: 0; }
+.im-usage dd { margin: 0; }
+.im-force-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.125rem; }
+.im-force-item { display: flex; width: 100%; align-items: center; gap: 0.5rem; padding: 0.25rem; border: 0; border-radius: calc(var(--radius) * 0.8); background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.im-force-item:hover { background: var(--muted); }
+.im-serves { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.im-serves li { display: flex; gap: 0.625rem; }
+.im-goal-id { flex: none; height: 1.5rem; padding: 0 0.375rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 0.8); background: none; font: inherit; font-size: 0.75rem; font-weight: 500; color: inherit; cursor: pointer; }
+.im-goal-id:hover { background: var(--muted); }
+.im-sources { border-top: 1px solid var(--border); padding-top: 0.75rem; }
+.im-needed-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.25rem; }
+.im-needed-list.two { grid-template-columns: 1fr 1fr; column-gap: 0.75rem; }
+.im-needed-list li { display: flex; gap: 0.5rem; }
+.im-dot { flex: none; width: 0.375rem; height: 0.375rem; margin-top: 7px; border: 1px solid color-mix(in oklab, var(--foreground) 40%, transparent); border-radius: 999px; }
+.im-ask { border-radius: var(--radius); background: var(--muted); padding: 0.625rem 0.75rem; line-height: 1.625; color: var(--muted-foreground); }
+.im-tiles { display: flex; align-items: stretch; gap: 0.375rem; text-align: center; }
+.im-tile { flex: 1; border-radius: var(--radius); padding: 0.375rem 0.5rem; background: var(--muted); }
+.im-tile.dashed { background: none; border: 1px dashed color-mix(in oklab, var(--foreground) 35%, transparent); }
+.im-tile.high { background: var(--foreground); color: var(--background); }
+.im-tile-value { display: block; margin: 0; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.im-tile-label { margin: 0; font-size: 11px; color: var(--muted-foreground); }
+.im-tile.high .im-tile-label { color: inherit; opacity: 0.75; }
+.im-product-card { overflow: hidden; border-radius: calc(var(--radius) + 4px) calc(var(--radius) + 4px) 0 0; font-size: 0.875rem; }
+.im-product-head { position: relative; display: grid; gap: 0.25rem; padding: 1.25rem 2.75rem 1.25rem 1.25rem; background: var(--foreground); color: var(--background); }
+.im-product-head p { margin: 0; }
+.im-faint { font-size: 0.875rem; opacity: 0.7; }
+.im-product-title { font-size: 1.5rem; font-weight: 600; letter-spacing: -0.025em; }
+.im-product-says { display: block; line-height: 1.375; opacity: 0.85; }
+.im-product-needed { display: block; font-style: italic; text-decoration: underline dashed; text-underline-offset: 4px; opacity: 0.6; }
+
+/* Under the area: the heading with the workshop's prompt at its right, the promise, the status. */
+.im-header { display: grid; gap: 0.75rem; padding-top: 0.5rem; }
+.im-header-row { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.im-promise { max-width: 48rem; margin: 0; font-size: 1.125rem; line-height: 1.625; color: var(--muted-foreground); }
+.im-status { max-width: 48rem; margin: 0; }
+.im-prompt { display: flex; max-width: 36rem; flex-direction: column; gap: 0.375rem; }
+.im-prompt-box { display: flex; align-items: flex-start; gap: 0.25rem; padding: 0.375rem 0.25rem 0.375rem 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); background: color-mix(in oklab, var(--muted) 40%, transparent); }
+.im-prompt-box q { flex: 1; padding: 0.25rem 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.875rem; line-height: 1.375; quotes: none; }
+.im-icon-button { width: 2rem; height: 2rem; }
+
+/* The map's tabs. */
+.im-tabs { display: grid; gap: 0.75rem; max-width: 64rem; padding-top: 0.5rem; }
+.im-card { position: relative; border-radius: calc(var(--radius) + 4px); background: var(--card); font-size: 0.875rem; box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px 3px 0 rgb(0 0 0 / 0.1); }
+.im-wide { max-width: 48rem; }
+.im-clip { overflow: hidden; }
+.im-goal-grid { display: grid; gap: 1rem; }
+@media (min-width: 768px) { .im-goal-grid { grid-template-columns: 1fr 1fr; } }
+.im-solution { display: grid; gap: 2rem; font-size: 0.875rem; }
+.im-add { display: grid; gap: 0.75rem; max-width: 48rem; }
+.im-add p { margin: 0; }
+
+/* The summary and what the map says as a whole. */
+.im-summary { display: grid; gap: 2rem; max-width: 56rem; font-size: 0.875rem; }
+.im-block { display: grid; gap: 0.5rem; }
+.im-block h3 { font-size: 1rem; font-weight: 600; letter-spacing: 0; }
+.im-table { overflow-x: auto; border-radius: calc(var(--radius) + 4px); box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent); }
+.im-table table { width: 100%; border-collapse: collapse; }
+.im-table thead { background: color-mix(in oklab, var(--muted) 60%, transparent); text-align: left; }
+.im-table th { padding: 0.5rem 0.75rem; font-weight: 500; }
+.im-table td { padding: 0.5rem 0.75rem; vertical-align: top; }
+.im-table tbody tr { cursor: pointer; border-top: 1px solid var(--border); }
+.im-table tbody tr:hover { background: color-mix(in oklab, var(--muted) 40%, transparent); }
+.im-table tbody tr.quiet { color: var(--muted-foreground); }
+.im-two-fifths { width: 40%; }
+.im-w14 { width: 3.5rem; }
+.im-go { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.im-go:hover, .im-go:focus-visible { text-decoration: underline; outline: none; }
+.im-block-line { display: block; }
+.im-dir { display: inline-flex; align-items: center; gap: 0.375rem; }
+.im-prose-w { max-width: 48rem; }
+.im-points { max-width: 48rem; margin: 0; padding-left: 1.25rem; display: grid; gap: 0.25rem; }
+
+/* The done slide's Build first for (3.22 AC13, screen 8). */
+.im-build-first { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; border: 0; background: none; padding: 0; font: inherit; font-size: 1.125rem; color: inherit; text-align: left; cursor: pointer; }
+.im-build-first:hover { text-decoration: underline; }
+.im-strong-600 { font-weight: 600; }
+.im-flat { margin: 0; }
+.im-step-icon { width: 2.25rem; height: 2.25rem; background: color-mix(in oklab, var(--card) 80%, transparent); }
+
+/* The workshop's pill over the zoomed map, top left: the workshop, ◌ n open, Whole map (3.22 AC12). */
+.im-pill {
+  position: absolute; top: 12px; left: 12px; z-index: 10; max-width: calc(100% - 24px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 4px 4px 16px; border-radius: 999px;
+  background: var(--card); font-size: 0.875rem;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 10%, transparent), 0 1px 2px 0 rgb(0 0 0 / 0.05);
+}
+.im-pill-back { font: inherit; font-weight: 500; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.im-pill-back:hover { text-decoration: underline; }
+.im-pill-whole { height: 28px; border-radius: 999px; padding: 0 10px; }
+.im-tabular { font-variant-numeric: tabular-nums; }
+
+/* Saved to impact-map.yaml, for two seconds, over the navigation. */
+.im-save-note {
+  position: absolute; bottom: 64px; left: 50%; translate: -50% 0; z-index: 30; padding: 6px 12px; border-radius: 999px;
+  background: var(--foreground); color: var(--background); font-size: 0.75rem; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+}
+
+/* A value the person may change in place: a dotted underline on hover, a field when clicked (3.22 AC12). */
+.im-editable { cursor: text; border-radius: 2px; text-underline-offset: 4px; }
+.im-editable:hover { background: color-mix(in oklab, var(--foreground) 6%, transparent); text-decoration: underline dotted color-mix(in oklab, var(--foreground) 30%, transparent); }
+.im-editable:focus-visible { outline: 2px solid var(--ring); }
+.im-editable.im-on-dark { display: block; }
+.im-editable.im-on-dark:hover { background: color-mix(in oklab, var(--background) 15%, transparent); }
+.im-editable.im-block-edit { display: block; }
+.im-editing { display: flex; flex-direction: column; gap: 6px; }
+.im-field {
+  width: 100%; box-sizing: border-box; resize: none; field-sizing: content; padding: 4px 8px; border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--border); background: var(--background); color: var(--foreground);
+  font: inherit; font-size: 0.875rem; font-weight: 400; font-style: normal; letter-spacing: normal; line-height: 1.6;
+}
+.im-field:focus { outline: none; box-shadow: 0 0 0 2px var(--ring); }
+.im-field-number { text-align: center; font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; padding: 0 4px; }
+.im-both { display: flex; flex-direction: column; gap: 6px; padding: 6px 8px; border-radius: calc(var(--radius) - 2px); background: color-mix(in oklab, var(--foreground) 6%, transparent); font-size: 0.75rem; }
+.im-both .im-row { display: flex; gap: 6px; }
+.im-failed { display: flex; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--destructive); }

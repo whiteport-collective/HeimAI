@@ -11,20 +11,21 @@ class Decks(unittest.TestCase):
     """A presentation is an HTML deck with its script beside it, never a PowerPoint unless asked for (story 5.19 AC4b)."""
 
     def test_a_powerpoint_in_a_project_folder_is_a_finding(self):
-        for bad in ("projects/a/presentation.pptx", "03-pitch/Pitch.PPTX", "deck.ppt"):
+        for bad in ("projects/a/presentation.pptx", "pitch/Pitch.PPTX", "deck.ppt"):
             self.assertTrue(check.pptx_made(bad), bad)
         # A client's own deck kept as material, and a template, are not.
-        for ok in ("01-brief/inputs/client-deck.pptx", "projects/a/material/old.pptx", "agents/heim/templates/x.pptx", "projects/a/notes.md"):
+        for ok in ("brief/inputs/client-deck.pptx", "projects/a/material/old.pptx", "agents/heim/templates/x.pptx", "projects/a/notes.md"):
             self.assertFalse(check.pptx_made(ok), ok)
 
     def test_a_deck_needs_its_script_beside_it(self):
         has = lambda *files: set(files).__contains__
         self.assertTrue(check.script_beside("p/06-price/presentation.html", has("p/06-price/presentation-script.md")))
-        self.assertTrue(check.script_beside("01-brief/overview.html", has("01-brief/overview-script.md")))
-        self.assertTrue(check.script_beside("00-pitch/pitch.html", has("00-pitch/01-pitch.md")))
+        self.assertTrue(check.script_beside("brief/overview.html", has("brief/overview-script.md")))
+        self.assertTrue(check.script_beside("pitch/pitch.html", has("pitch/pitch.md")))
+        self.assertTrue(check.script_beside("00-pitch/pitch.html", has("00-pitch/01-pitch.md")), "a Heim not yet moved")
         self.assertTrue(check.script_beside("presentation.html", has("presentation-script.md")))
         self.assertFalse(check.script_beside("p/06-price/presentation.html", has("p/presentation-script.md", "p/06-price/01-price.md")))
-        self.assertFalse(check.script_beside("p/research/deck.html", has("p/research/01-pitch.md")))
+        self.assertFalse(check.script_beside("p/research/deck.html", has("p/research/pitch.md")))
 
     def test_only_a_page_with_slides_is_a_deck(self):
         self.assertTrue(check.SLIDE.search('<section class="slide" data-title="A">'))
@@ -64,14 +65,14 @@ class RunsInAnyHeim(unittest.TestCase):
 
 class ByHand(unittest.TestCase):
     def test_a_structure_with_no_ledger_line_is_found(self):
-        added = ["x/.heimai/tasks/products/a.md", "x/.heimai/tasks/products/field.md", "p/feature.yaml", "p/01-brief/view.yaml",
+        added = ["x/.heimai/tasks/products/a.md", "x/.heimai/tasks/products/field.md", "p/feature.yaml", "p/brief/view.yaml",
                  "s/.heimai/heimai.yaml", "tools/thing/view.yaml", "notes.md"]
         found = check.by_hand(added, ["x/.heimai/tasks/products/a.md", "p"])
         self.assertEqual(sorted(found), ["s (sub-Heim)", "x/.heimai/tasks/products/field.md (field)"])
 
     def test_a_folder_line_covers_what_is_inside_it_but_the_root_line_covers_nothing(self):
-        self.assertEqual(check.made("2026-12-10 brief.py new brief sub/.heimai/01-brief\r\n2026-12-10 field.py field f.md\n"),
-                         ["sub/.heimai/01-brief", "f.md"], "a script with a space in its name, and CRLF")
+        self.assertEqual(check.made("2026-12-10 brief.py new brief sub/.heimai/brief\r\n2026-12-10 field.py field f.md\n"),
+                         ["sub/.heimai/brief", "f.md"], "a script with a space in its name, and CRLF")
         self.assertEqual(check.by_hand(["p/feature.yaml"], ["p"]), [])
         self.assertEqual(check.by_hand(["p/feature.yaml"], ["."]), ["p (project)"])
 
@@ -109,20 +110,20 @@ class ByHand(unittest.TestCase):
 class Structure(unittest.TestCase):
     """The person's structure guides where a document goes, and the start page does not go stale (story 5.20)."""
 
-    PLAN = ("heimai: 2\nbrief: heimdocs/01-brief/\nprojects: heimdocs/projects/   # one per project\nstructure:\n"
+    PLAN = ("heimai: 2\nbrief: heimdocs/brief/\nprojects: heimdocs/projects/   # one per project\nstructure:\n"
             "  _: General rule.\n  brief: The brief.\n  projects: One folder per project.\n  .heimai/tasks/: Threads.\n"
             "  progress: Where it stands.\nname: x\n")
 
     def test_a_plan_gives_its_folder_keys_and_its_structure_lines(self):
         keys, lines = check.plan_values(self.PLAN)
-        self.assertEqual(keys["brief"], "heimdocs/01-brief/")
+        self.assertEqual(keys["brief"], "heimdocs/brief/")
         self.assertEqual(keys["projects"], "heimdocs/projects/")
         self.assertEqual(sorted(lines), [".heimai/tasks/", "_", "brief", "progress", "projects"])
         self.assertEqual(keys["name"], "x")
 
     def test_a_file_in_no_named_folder_is_unplaced_and_a_key_without_a_path_means_dot_heimai(self):
         keys, lines = check.plan_values(self.PLAN)
-        files = ["heimdocs/01-brief/a.md", "heimdocs/projects/p/b.md", ".heimai/progress/vibe.md", ".heimai/tasks/f/x.md",
+        files = ["heimdocs/brief/a.md", "heimdocs/projects/p/b.md", ".heimai/progress/vibe.md", ".heimai/tasks/f/x.md",
                  "heimdocs/loose/c.md", "stray/d.html", "heimdocs/projects/p/skills/s/SKILL.md", "notes.md", "heimdocs/loose/img.png"]
         self.assertEqual(check.unplaced_files(files, keys, lines), ["heimdocs/loose/c.md", "stray/d.html"])
 
@@ -217,7 +218,7 @@ class SessionLines(unittest.TestCase):
         self.assertEqual(check.session_rules_missing(lines), [])
 
     def test_a_line_without_them_is_found(self):
-        self.assertEqual(len(check.session_rules_missing("nothing")), 12)
+        self.assertEqual(len(check.session_rules_missing("nothing")), 15)
 
 
 class OfferUnasked(unittest.TestCase):
@@ -236,6 +237,20 @@ class OfferUnasked(unittest.TestCase):
 
     def test_other_files_ignored(self):
         self.assertFalse(check.offer_unasked("agents/local/workers/bank-reader/prompt.md", "", self.no))
+
+class WorkerMisplaced(unittest.TestCase):
+    no = staticmethod(lambda folder: False)
+
+    def test_a_worker_in_a_synced_copy(self):
+        self.assertTrue(check.worker_misplaced(".heimai/agents/heim/workers/bank-reader/worker.md", self.no))
+        self.assertTrue(check.worker_misplaced("agents/harbourline/workers/x/worker.md", lambda folder: True))
+
+    def test_the_heims_own_source_delivery_and_customizations(self):
+        self.assertFalse(check.worker_misplaced(".heimai/agents/local/workers/bank-reader/worker.md", self.no))
+        self.assertFalse(check.worker_misplaced("heimdocs/04-projects/agents-quarters/delivery/agents/heim/workers/x/worker.md", self.no))
+        self.assertFalse(check.worker_misplaced("agents/heim/customizations/workers/x/worker.md", self.no))
+        self.assertFalse(check.worker_misplaced(".heimai/agents/heim/workers/x/prompt.md", self.no))
+
 
 class VersionUnbumped(unittest.TestCase):
     no = staticmethod(lambda folder: False)
@@ -263,6 +278,48 @@ class VersionUnbumped(unittest.TestCase):
     def test_bumped(self):
         self.assertTrue(check.version_bumped("@@ -7 +7 @@\n-version: 0.1.0\n+version: 0.2.0\n"))
         self.assertFalse(check.version_bumped("@@ -9 +9 @@\n-old line\n+new line\n"))
+
+class KitUnused(unittest.TestCase):
+    """Decision 64: an app on the runtime draws with the kit's parts."""
+
+    RUNTIME = "---\napp: brief\napi: 1\nentry: index.html\n---\n\n# The brief app\n"
+
+    def test_an_app_on_the_runtime_without_the_kit_is_a_finding(self):
+        self.assertTrue(check.kit_unused(self.RUNTIME, {"index.html": "<div class='card'>mine</div>"}))
+
+    def test_an_app_that_imports_the_kit_is_none(self):
+        self.assertFalse(check.kit_unused(self.RUNTIME, {"app.js": 'import { Card } from "../_runtime/heim-parts.js"'}))
+
+    def test_an_app_with_a_server_of_its_own_is_none(self):
+        self.assertFalse(check.kit_unused("---\napp: viska-studio\nurl: http://127.0.0.1:8790/\n---\n", {"static/app.js": "x"}))
+
+    def test_the_runtime_is_no_object_to_version(self):
+        self.assertEqual(check.changed_objects(["agents/heim/apps/_runtime/heim-parts.js"], synced=lambda f: False), {})
+
+    def test_the_runtime_itself_and_the_app_folder_pattern(self):
+        self.assertIsNone(check.APP_FOLDER.match("agents/heim/apps/_runtime/heim-parts.js"))
+        self.assertEqual(check.APP_FOLDER.match(".heimai/agents/local/apps/books/app.js").group("app"), ".heimai/agents/local/apps/books")
+
+
+class HeimAppTest(unittest.TestCase):
+    """open-glass story 8.2 AC9: a folder's heimapp.yaml names its app, a contact outside git, and heimai.yaml caches it."""
+
+    OK = "app: presentation\nsource: github:whiteport-collective/HeimAI/agents/heim/apps/presentation@v1\n"
+    WEB = "app: deck\nsource: https://apps.example.com/deck\n"
+
+    def test_a_good_file(self):
+        self.assertEqual(check.heimapp_problems("a/heimapp.yaml", self.OK, ["presentation", "brief"]), [])
+        self.assertEqual(check.heimapp_problems("a/heimapp.yaml", self.OK, None), [])
+
+    def test_no_app(self):
+        self.assertTrue(check.heimapp_problems("a/heimapp.yaml", "title: x\n", None)[0].startswith("heimapp-bad"))
+
+    def test_a_contact_outside_git(self):
+        self.assertIn("contact", check.heimapp_problems("a/heimapp.yaml", self.WEB, None)[0])
+        self.assertEqual(check.heimapp_problems("a/heimapp.yaml", self.WEB + "contact: a@b.se\n", None), [])
+
+    def test_the_cache_disagrees(self):
+        self.assertTrue(check.heimapp_problems("a/heimapp.yaml", self.OK, ["brief"])[0].startswith("heimapp-cache"))
 
 
 if __name__ == "__main__":
@@ -295,3 +352,18 @@ class ImportsGiven(unittest.TestCase):
                 (s / f"heim/agents/{a}/persona.md").write_text(f"---\nname: {a}\nskills: {skills}\n---\n")
             self.assertEqual(check.imports_not_given(s), ["viska lacks taste/look"])
 
+
+class AppSkill(unittest.TestCase):
+    """Issue #125: every agent that builds for the person lists glass-app; others are not asked to."""
+
+    def test_builders_without_it_are_found(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            for name, skills in (("saga", "open-glass, folder-presentation"), ("viska", "open-glass, glass-app"), ("hugin", "open-glass")):
+                (root / "agents" / name).mkdir(parents=True)
+                (root / "agents" / name / "persona.md").write_text(f"---\nname: {name}\nskills: [{skills}]\n---\n", encoding="utf-8")
+            self.assertEqual(check.app_skill_missing(root), [str(Path("agents/saga/persona.md"))])
+
+    def test_the_source_has_it_everywhere(self):
+        self.assertEqual(check.app_skill_missing(), [])

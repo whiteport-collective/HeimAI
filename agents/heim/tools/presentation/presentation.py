@@ -29,6 +29,7 @@ FIELD_KEY = {"text": "text", "moves": "moves", "rörelser": "moves", "rörelse":
              "figures": "figures", "siffror": "figures", "parts": "parts", "delar": "parts", "wireframe": "wireframe", "skiss": "wireframe"}
 FIELDS = ("text", "moves", "document", "figures", "parts", "wireframe")
 FIRST_SLIDE = re.compile(r'<section[^>]*class="[^"]*slide')
+TITLE_TAG = re.compile(r"<title>.*?</title>", re.DOTALL)
 TOKENS_LINK = re.compile(r'^[ \t]*<link rel="stylesheet" href="\{\{tokens\}\}">\n', re.MULTILINE)
 KIND_LINE = re.compile(r"^\S.*?·\s*\*([^*]+)\*")
 KINDS = {"folder": "Where a folder stands", "decision": "A decision to take", "research": "Research findings",
@@ -199,7 +200,7 @@ def build(folder: Path, script_arg=None, deck_arg=None, kind=None, kicker=None, 
     shown = kicker or kind_label((KINDS[kind] if kind in KINDS else None) or data["kind"] or ("Brief" if brief else ""), lang)
     slides = "\n".join(render_slide(s, i == 0, title, shown, folder) for i, s in enumerate(data["slides"]))
     if deck.is_file():
-        text = deck.read_text(encoding="utf-8")
+        text = TITLE_TAG.sub(lambda m: f"<title>{html.escape(title, quote=True)}</title>", deck.read_text(encoding="utf-8"), count=1)
         verb = "rebuilt"
     else:
         tpl = floor.templates_dir(__file__) / "brief/overview.html" if brief else Path(__file__).resolve().parent / "deck.html"

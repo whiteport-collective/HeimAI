@@ -45,6 +45,7 @@ PAGES = os.environ.get("HEIM_FIRSTRUN", "https://firstrun.heimai.org").rstrip("/
 RUN = os.environ.get("HEIM_RUN") or "npx heimai"  # how the agent calls the installer; HEIM_RUN for a trial from a checkout
 ALLOW_RULE = "Bash(npx heimai *)"  # the one rule the person gives, in Claude Code's own prompt (story 1.2)
 TEMPLATE = "whiteport-collective/heimai-template"
+WATCHDOG = "watchdog.yml"  # the template's Watchdog, in every Heim (`.github/workflows/`)
 HEIMAI = "whiteport-collective/HeimAI"  # the released agents, heim-sync's sources
 GLASS = "https://heim.heimai.org/"
 GLASS_APP = "heimai-glass"  # the GitHub App the glass signs in through; it sees only the repos it is installed on
@@ -56,9 +57,32 @@ SCREENS = ["welcome", "homebrew-you", "python", "purpose", "permissions", "progr
 # The steps firstrun's page lists, and the screens that belong to another step than their name says
 PAGE_STEPS = ["welcome", "purpose", "programs", "bitwarden", "github", "github-auth", "heim", "glass", "tools", "move-in"]
 SCREEN_STEP = {"homebrew-you": "programs", "python": "programs", "permissions": "programs", "sync": "heim"}
-# What Heim is for, and the agents each brings; their tools' `packages:` say what to install (story 1.7)
-PURPOSES = {"film-photo": ["viska"], "development": ["saga", "freya", "mimir"], "lighthouse": []}
-PURPOSE_NAMES = {"film-photo": "film and photo", "development": "development", "lighthouse": "a Lighthouse"}
+# What Heim is for: four choices, each with the agents that deliver it; their tools' `packages:` say what to install
+# (story 1.7). The person picks what Heim is for, never agents; four choices are enough: personal productivity
+# (Ivonne: to-dos, the day, money, the next job), film, video and social media, projects with others, a Lighthouse
+# (decided 2026-12-20). The rows behind each are in "What Heim is for", the brief's list.
+PURPOSES = {
+    "personal": ["ivonne"],
+    "media": ["viska"],
+    "projects": ["saga", "freya", "mimir", "idun"],
+    "lighthouse": [],
+}
+# Said to the person in their language by the agent.
+PURPOSE_NAMES = {
+    "personal": "personal productivity: your to-dos, your day, your money, the next job",
+    "media": "film, video and social media",
+    "projects": "projects with others: the why, the design, the build, meetings, a policy for AI",
+    "lighthouse": "Lighthouse (its name in every language): a computer of your own that works while you sleep",
+}
+# Agents no source gives everyone yet: the choice is kept in the person's memory and they are woken once a source has
+# them (Ivonne, until a channel holds her public version).
+NOT_YET = {"ivonne"}
+# Earlier answers that still count: the three coarse purposes, and 0.2.0's nine benefits.
+PURPOSE_ALIASES = {
+    "film-photo": ["media"], "development": ["projects"],
+    "photos": ["media"], "video": ["media"], "film": ["media"], "social": ["media"],
+    "brief": ["projects"], "design": ["projects"], "build": ["projects"], "policy": ["projects"],
+}
 BW_SERVERS = {"com": "https://vault.bitwarden.com", "eu": "https://vault.bitwarden.eu"}
 
 INSTALL = {  # program -> (Windows winget id, Homebrew formula)
@@ -357,10 +381,14 @@ class RealComputer(Computer):
 
     # -- actions -------------------------------------------------------------------------
     def make_dev_root(self) -> None:
-        """The `permissions` step: the folder only. No rule is written into Claude Code's settings (story 1.2)."""
+        """The `permissions` step: the folder only. No rule is written into Claude Code's settings (story 1.2), and the
+        open rules an older installer wrote there are taken away (remove_open_rules)."""
         self.ran.append(f"mkdir {self.dev_root}")
         if not self.dry:
             self.dev_root.mkdir(parents=True, exist_ok=True)
+        removed = remove_open_rules(Path.home() / ".claude" / "settings.json", dry=self.dry)
+        if removed:
+            self.ran.append(f"removed the older installer's open rules from ~/.claude/settings.json: {', '.join(removed)}")
 
     def install(self, name: str) -> None:
         if name == "pyyaml":
@@ -425,7 +453,8 @@ class RealComputer(Computer):
         return True
 
     def gh_auth_login(self, on_code) -> None:
-        cmd = ["gh", "auth", "login", "--web", "--hostname", "github.com", "--git-protocol", "https"]
+        # `workflow`, so the Heim's Watchdog can be pushed (every Heim has its Watchdog, 2026-12-20)
+        cmd = ["gh", "auth", "login", "--web", "--hostname", "github.com", "--git-protocol", "https", "--scopes", "workflow"]
         self.ran.append(" ".join(cmd))
         if self.dry:
             on_code("XXXX-XXXX", "https://github.com/login/device")
@@ -523,12 +552,45 @@ class RealComputer(Computer):
         return repo / "agents"
 
     def sync(self, path: Path) -> None:
-        """heim-sync into the Heim: the agents, and the user-level pointers that make /idun work from any folder."""
-        src = self.sources()
+        """heim-sync into the Heim: the agents, and the user-level pointers that make /idun work from any folder.
+
+        A Heim that already has its agents keeps them: it is synced from its own copy, which writes the pointers and
+        changes no agent, and each source's `.source` is put back as it was. Synced from the released HeimAI, a Heim
+        whose agents came from a newer source (HeimAI-Dev) would have them rolled back and pushed (found 2026-12-20: a person's Heim
+        had agents three days newer than the release)."""
+        own = own_agents(path)
+        src = own or self.sources()
         self.act([sys.executable, str(src / "heim" / "tools" / "heim-sync" / "sync.py"), "run", "--yes",
                   "--heim", str(path), "--from", str(src)], what="heim-sync")
+        if own and not self.dry:
+            kept = [p.relative_to(path).as_posix() for p in sorted(own.glob("*/.source"))]
+            if kept:
+                self.act(["git", "checkout", "--", *kept], cwd=path, what="Keeping where the agents came from")
+        self.add_watchdog(path)
         if not self.dry:
             self.commit_heim(path, "heim-sync: the agents, at the installation")
+
+    def add_watchdog(self, path: Path) -> None:
+        """The Watchdog from HeimAI's template, in a Heim that has none (a Heim made from the template has it already):
+        every Heim has it, whatever it is for (decided 2026-12-20). Left out, and said, when
+        the sign-in may not push a workflow, so the agents' commit is never refused for it."""
+        wf = path / ".github" / "workflows" / WATCHDOG
+        if wf.exists():
+            return
+        self.ran.append(f"the Watchdog from {TEMPLATE} into {path.as_posix()}, when it has none")
+        if self.dry:
+            return
+        head = self.out(["gh", "api", "-i", "user"]) or ""
+        scopes = next((l.split(":", 1)[1] for l in head.splitlines() if l.lower().startswith("x-oauth-scopes:")), "")
+        if "workflow" not in scopes:
+            self.ran.append("the Watchdog left out: the GitHub sign-in may not push workflows (gh auth refresh -s workflow)")
+            return
+        text = self.out(["gh", "api", f"repos/{TEMPLATE}/contents/.github/workflows/{WATCHDOG}", "-H", "Accept: application/vnd.github.raw"])
+        if not text:
+            self.ran.append("the Watchdog left out: the template could not be read")
+            return
+        wf.parent.mkdir(parents=True, exist_ok=True)
+        wf.write_text(text + "\n", encoding="utf-8")
 
     def machine(self):
         """The machine tool, which reads the tools' `packages:` and installs them: beside this script in the npm
@@ -718,7 +780,7 @@ class SimComputer(Computer):
 
     def gh_auth_login(self, on_code) -> None:
         self.failing("github-auth")
-        self.log("gh auth login --web --hostname github.com --git-protocol https")
+        self.log("gh auth login --web --hostname github.com --git-protocol https --scopes workflow")
         on_code("WDJB-MJHT", "https://github.com/login/device")
         self.until(lambda: self.state.get("gh_auth"), "github-auth")
 
@@ -761,7 +823,7 @@ class SimComputer(Computer):
     def sync(self, path: Path) -> None:
         self.failing("sync")
         self.log(f"gh repo clone {HEIMAI} {(self.dev_root / 'whiteport-collective' / 'HeimAI').as_posix()}")
-        self.log(f"heim-sync run --yes --heim {path.as_posix()}: the agents and the user-level pointers; commit; push")
+        self.log(f"heim-sync run --yes --heim {path.as_posix()}: the agents and the user-level pointers; the Watchdog when it has none; commit; push")
 
     def packages_for(self, agents: list[str]) -> list[str]:
         table = self.state.get("agent_packages", {})
@@ -868,6 +930,41 @@ def write_first_run(heim: Path, lines: list[str]) -> None:
     f.write_text("\n".join(text) + "\n", encoding="utf-8")
 
 
+# The rules the installer before npx heimai wrote into Claude Code's global settings (heim-install 0.1.0 to HEI-329):
+# git, gh and the package manager in any folder, and reading and editing the whole projects folder, without a prompt,
+# kept after the installation. An agent reading it on a new Mac called it a way around the prompts, and it was
+# (2026-12-20: "Vi måste ta bort de där stjärnorna som sätter inga begränsningar", We must remove those stars that
+# set no limits). Only these shapes are taken away; every other rule stays.
+OPEN_RULE = re.compile(r"^(?:(?:Bash|PowerShell)\((?:git|gh|brew install|winget install|\S*heim-install(?:\.cmd)?) \*\)"
+                       r"|(?:Read|Edit)\((?://[a-z])?[^()]*/heim/\*\*\))$")
+
+
+def remove_open_rules(settings: Path, dry: bool = False) -> list[str]:
+    """Takes the older installer's open rules out of `permissions.allow` in Claude Code's settings, with a copy of the
+    file beside it first; the rules taken out, none when there were none or the file cannot be read."""
+    try:
+        data = json.loads(settings.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    allow = (data.get("permissions") or {}).get("allow")
+    if not isinstance(allow, list):
+        return []
+    gone = [r for r in allow if isinstance(r, str) and OPEN_RULE.match(r)]
+    if gone and not dry:
+        shutil.copy2(settings, settings.with_name(settings.name + ".before-heimai"))
+        data["permissions"]["allow"] = [r for r in allow if r not in gone]
+        settings.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return gone
+
+
+def own_agents(path: Path) -> Path | None:
+    """The Heim's own synced agents folder, when it has one with heim-sync in it; None for a Heim that has none yet."""
+    for d in (path / ".heimai" / "agents", path / "agents"):
+        if (d / "heim" / "tools" / "heim-sync" / "sync.py").is_file():
+            return d
+    return None
+
+
 def write_floor_plan(heim: Path, person: str, agents: list[str] | None = None) -> None:
     """The name, and the agents what Heim is for brings, added to `agents_woken:` so heim-sync copies them."""
     f = heim / ".heimai" / "heimai.yaml"
@@ -918,8 +1015,9 @@ def login_of(c: Computer) -> str | None:
 
 def purpose_agents(m: dict) -> list[str]:
     out: list[str] = []
-    for p in m.get("purpose") or []:
-        out += [a for a in PURPOSES.get(p, []) if a not in out]
+    for q in m.get("purpose") or []:
+        for p in PURPOSE_ALIASES.get(q, [q]):
+            out += [a for a in PURPOSES.get(p, []) if a not in out and a not in NOT_YET]
     return out
 
 
@@ -1081,7 +1179,7 @@ def next_screen(c: Computer) -> dict:
             return screen(c, "python", say=prelude["python"]["say"], run=command(c, "do python"))
         if step == "purpose":
             return screen(c, "purpose", say="Heim can also set up the programs for what you want to do with it.",
-                          ask="What do you want Heim for? Choose any of these, or none.",
+                          ask="What do you want Heim for? Choose any of these, or none; you can add the rest later.",
                           options=[{"answer": PURPOSE_NAMES[k], "value": k} for k in PURPOSES],
                           run=command(c, "do purpose --for <purposes>"))
         if step == "permissions":
@@ -1089,7 +1187,7 @@ def next_screen(c: Computer) -> dict:
                           "The installation needs no other permission from you than to run npx heimai.",
                           run=command(c, "do permissions"))
         if step == "programs":
-            # What it is for, not how it works: no file names or libraries (Mårten, 2026-12-03; install.md)
+            # What it is for, not how it works: no file names or libraries (2026-12-03; install.md)
             return screen(c, "programs", say="Installing the programs needed to save your files and connect them to GitHub.",
                           run=command(c, "do programs"))
         if step == "bitwarden":
@@ -1154,6 +1252,9 @@ def next_screen(c: Computer) -> dict:
             say = "Your Heim is ready, with what you wanted it for."
             if "lighthouse" in (m.get("purpose") or []):
                 say += " A Lighthouse is set up from its own guide, which Idun goes through with you."
+            if any(a in NOT_YET for p in (m.get("purpose") or []) for a in PURPOSES.get(p, [])):
+                say += (" Personal productivity comes with Ivonne, who is not ready for everyone yet; your choice is kept,"
+                        " and she is woken in your Heim when she is.")
             return screen(c, "move-in", say=say,
                           ask="Shall we move your information in now: your projects, your files and how you like to work?",
                           choices=[{"answer": "yes", "run": command(c, "do move-in --yes")},
@@ -1241,7 +1342,9 @@ def do(c: Computer, step: str, opts: argparse.Namespace, emit) -> None:
         c.save()
     elif step == "purpose":
         raw = (getattr(opts, "purposes", None) or "").strip().lower()
-        chosen = [] if raw in ("", "none", "<purposes>") else [p.strip() for p in raw.split(",") if p.strip()]
+        named = [] if raw in ("", "none", "<purposes>") else [p.strip() for p in raw.split(",") if p.strip()]
+        chosen = [x for p in named for x in PURPOSE_ALIASES.get(p, [p])]
+        chosen = [p for i, p in enumerate(chosen) if p not in chosen[:i]]
         bad = [p for p in chosen if p not in PURPOSES]
         if bad:
             raise InstallError(f"No purpose {', '.join(bad)}", f"Use the values: {', '.join(PURPOSES)}, comma-separated, or none.")
@@ -1364,7 +1467,7 @@ def do(c: Computer, step: str, opts: argparse.Namespace, emit) -> None:
                 continue
             name = package_label(spec)
             if spec.startswith("cask:"):
-                emit(screen(c, "tools-you", say=f"Installing {name}. Its installer asks for your computer's password.",
+                emit(screen(c, "tools-you", say=f"Installing {name}. Its installer asks for your computer's password, which you type yourself.",
                             you=f"Type your computer's password in the Terminal window that opened for {name}, and press Enter."))
             elif spec.startswith("winget:"):
                 emit(screen(c, "tools-you", say=f"Installing {name}.", you="Click Yes when your computer asks to allow the install."))
@@ -1390,7 +1493,7 @@ def do(c: Computer, step: str, opts: argparse.Namespace, emit) -> None:
 
 def missing_fix(c: Computer) -> str:
     """How to help a person whose Heim is missing in the glass: the installation is asked first, so
-    nobody is sent into GitHub's settings for what is already there (HEI-125, Robin's first run 2026-12-05)."""
+    nobody is sent into GitHub's settings for what is already there (HEI-125, a first run 2026-12-05)."""
     then = (f"Then ask whether they see their Heim, and run {command(c, 'do glass --seen')} on a yes, "
             f"or {command(c, 'do glass --missing')} on a no.")
     login = c.gh_login() or ""

@@ -3,7 +3,7 @@ tool: image-to-glass
 used_by: [idun, saga, freya, mimir, viska]
 skills: [images-in-documents, media-export]
 needs: Python 3.10+, Pillow (python -m pip install pillow; pillow-heif for HEIC), git; the GitHub CLI or GITHUB_TOKEN to put files in R2
-version: 0.1.0
+version: 0.1.1
 ---
 
 # image-to-glass

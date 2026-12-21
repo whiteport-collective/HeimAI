@@ -14,9 +14,9 @@ order:
   about: "Harbour Bakery's ordering site, the brief's first material; project harbour-bakery"
   documents: [<temp>/harbour-bakery-drive.zip]
   sites: [http://localhost:8765/]
-  transcripts: [<temp>/harbour-bakery/.heimai/01-brief/inputs/kickoff-meeting.md]
-  inputs: <temp>/harbour-bakery/.heimai/01-brief/inputs
-  digest: <temp>/harbour-bakery/.heimai/01-brief/inputs/digest-first-material.md
+  transcripts: [<temp>/harbour-bakery/.heimai/brief/inputs/kickoff-meeting.md]
+  inputs: <temp>/harbour-bakery/.heimai/brief/inputs
+  digest: <temp>/harbour-bakery/.heimai/brief/inputs/digest-first-material.md
 ```
 
 **What it had:**

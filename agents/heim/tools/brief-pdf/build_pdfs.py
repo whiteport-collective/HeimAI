@@ -2,7 +2,9 @@
 
 python build_pdfs.py <brief folder> <out folder> [--only FILE ...] [--name NAME] [--shrink] [--chrome PATH]
 
-- Default: the HTML presentation first, then every numbered document (NN-*.md) in name order.
+- Default: the HTML presentation first (presentation.html, else a brief's overview.html), then every document of
+  the brief in its order: `order:` in the Heim's `glass:`, else the suite's codes (brief.md, solution.md, ...), else
+  an old number (01-brief.md in a Heim not yet moved); the deck's script and README.md are left out (../brief/shape.py).
 - --only: these files, in this order (a .md document or presentation.html).
 - Files are numbered in the order they are made: "<n> <title> - <name>.pdf". The title is the document's
   first "# " heading ("Presentation" for the deck); the name is the presentation's <title>, or --name.
@@ -12,6 +14,9 @@ python build_pdfs.py <brief folder> <out folder> [--only FILE ...] [--name NAME]
 import argparse, os, pathlib, re, shutil, subprocess, sys, tempfile
 
 import markdown
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "brief"))
+import shape  # noqa: E402
 
 CSS = """
 @page{size:A4;margin:22mm 20mm 22mm 20mm}
@@ -104,9 +109,13 @@ def main():
     chrome = find_chrome(a.chrome)
     base = brief.as_uri() + "/"
     deck = brief / "presentation.html"
+    if not deck.exists() and (brief / "overview.html").exists():
+        deck = brief / "overview.html"
+    # the design system's tokens: design-system/ beside the brief folder, 03-design-system/ in a Heim not yet moved
+    tokens = next((f"../{d}/tokens.css" for d in ("design-system", "03-design-system") if (brief.parent / d / "tokens.css").is_file()),
+                  "../design-system/tokens.css")
 
-    files = a.only or ([deck.name] if deck.exists() else []) + sorted(
-        p.name for p in brief.glob("*.md") if re.match(r"\d\d-", p.name))
+    files = a.only or ([deck.name] if deck.exists() else []) + shape.suite_docs(brief, shape.glass_children(brief))
     name = a.name
     if not name and deck.exists():
         m = re.search(r"<title>(.*?)</title>", deck.read_text(encoding="utf-8"), flags=re.S)
@@ -128,7 +137,7 @@ def main():
                 title, zoom = title_of(md, src.stem), 1.6
                 body = markdown.markdown(md, extensions=["tables", "sane_lists"])
                 html = (f'<!DOCTYPE html><html lang="sv"><head><meta charset="UTF-8"><base href="{base}">'
-                        f'<title>{title}</title><link rel="stylesheet" href="../03-design-system/tokens.css">'
+                        f'<title>{title}</title><link rel="stylesheet" href="{tokens}">'
                         f"<style>{CSS}</style></head><body>{body}</body></html>")
             page = tmp / f"{n}.html"
             page.write_text(html, encoding="utf-8")

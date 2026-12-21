@@ -402,11 +402,15 @@ def check_order(fields: dict, order: dict, base: Path) -> tuple[list[str], list[
 
 # ---------- where ----------
 
-def pick_source(arg: str | None, heim: str | None) -> Path:
+def pick_source(arg: str | None, heim: str | None, here: Path = HEIM_SOURCE) -> Path:
     """The agents source to work in: this tool's own (agents/heim) by default; `own` is the Heim's own source
-    (the floor plan's agents folder and own_source, default local); else the folder given."""
+    (the floor plan's agents folder and own_source, default local); else the folder given. Run from a synced copy
+    (its folder has `.source`, so it is a Heim and not HeimAI-Dev), the default is `own`: a worker an agent writes
+    for work it repeats lands in the repo it works in, never in the copy the next sync replaces (Mårten, 2026-12-17)."""
+    if not arg and (here / ".source").exists():
+        arg = "own"
     if not arg:
-        return HEIM_SOURCE
+        return here
     if arg == "own":
         f = floor.load(heim=heim)
         own = str(f.config.get("own_source") or "local").strip("/")
@@ -629,7 +633,7 @@ def main() -> int:
     c.add_argument("worker")
     c.add_argument("order")
     for p in (n, o, c):
-        p.add_argument("--source", help="the agents source (default: the one this tool lives in; own: the Heim's own)")
+        p.add_argument("--source", help="the agents source (default: the one this tool lives in, or the Heim's own when run from a synced copy; own: the Heim's own)")
         p.add_argument("--heim", help="the Heim, for --source own (default: the nearest at or above here)")
     for p in (n, o):
         p.add_argument("--yes", action="store_true", help="write")

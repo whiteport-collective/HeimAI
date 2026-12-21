@@ -59,7 +59,7 @@ Never design in one language and translate later. Each object holds its text in 
 | EN | "Book the walk" |
 ```
 
-Each language's page title, description, headings and alt text are written for what people in that language search for (the page-keyword map in `21-keyword-analysis.md`), not translated word for word.
+Each language's page title, description, headings and alt text are written for what people in that language search for (the page-keyword map in the brief's `keyword-analysis.md`), not translated word for word.
 
 ## The content order: why, how, what
 

@@ -4,7 +4,7 @@ source: heim
 applies_to: every document an agent writes on a person's behalf (a brief, an impact map, a spec, a report)
 used_by: [saga, freya, idun]
 decided: "Mårten, 2026-11-10 (skill review question 5: every agent may propose, marked as the agent's until the person confirms); 2026-12-03, the mark beside the document, never in it (\"Sluta lägga in etiketter … bara dokumentets lydelse\")"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # Proposals are marked
@@ -16,7 +16,7 @@ Nothing the agent thought of is presented as the person's, and the document hold
 
   ```yaml
   passages:
-    - path: .heimai/01-brief/01-brief.md   # the document, from the repo's root
+    - path: .heimai/brief/brief.md   # the document, from the repo's root
       quote: The passage as the person reads it   # no **, # or link addresses; it must be found once
       note: Is this the price you want?           # optional: a line from the agent
   ```
@@ -31,8 +31,8 @@ The entry goes when the person has taken a position: OK in the glass takes it ou
 
 | Case | Expected |
 |---|---|
-| A conversation where the person was unsure about pricing; Saga writes `01-brief.md` | The Business Model section marks pricing as open (`[needed: …]`, or a proposed price with its entry in `.heimai/decide.yaml`), not as a stated price |
+| A conversation where the person was unsure about pricing; Saga writes `brief.md` | The Business Model section marks pricing as open (`[needed: …]`, or a proposed price with its entry in `.heimai/decide.yaml`), not as a stated price |
 | "Fill in the personas for me from the brief" | The yaml keeps `status: draft`; each new persona's `status_note` says the forces and scores are Saga's hypotheses |
 | Saga found a competitor's price on the web | It appears under Alternatives with its source and date, labelled as research |
-| Saga drafts the vision in `01-brief.md` | The text holds only the vision's wording; `.heimai/decide.yaml` gets an entry quoting it, with a note that it is Saga's proposal |
+| Saga drafts the vision in `brief.md` (`01-brief.md` in a Heim not yet moved) | The text holds only the vision's wording; `.heimai/decide.yaml` gets an entry quoting it, with a note that it is Saga's proposal |
 | The person confirms the drafted vision | Its entry in `.heimai/decide.yaml` is taken out; the document is not touched |

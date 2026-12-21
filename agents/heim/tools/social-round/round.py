@@ -5,7 +5,9 @@ Hugin proposes, posts what a Post click approved and carries out the cases appro
   python round.py take  <handed case .json> [--issue HEI-123] [--commit]
   python round.py cases [--status new] [--json]
   python round.py propose <case> --text "…" | --file <text file> [--commit]
-  python round.py posts [--due] [--json]
+  python round.py posts [--due] [--computer <name>] [--json]
+  python round.py claim <post.md> [--computer <name>] [--commit]
+  python round.py blocked <post.md> --why "…" [--computer <name>] [--commit]
   python round.py posted <post.md> --address <url> [--screenshot <file name>] [--issue HEI-123] [--commit]
   python round.py approved [--json]
   python round.py carry <case> [--issue HEI-123] [--commit]
@@ -35,6 +37,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "heim-floor"))
 import floor  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "chain"))
+import chain as chainmod  # noqa: E402
 
 try:
     import yaml
@@ -97,7 +101,14 @@ def safe_id(value: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", str(value)).strip("-")[:80] or "case"
 
 
+# A dry run (`run --dry-run`, `take --dry-run`) writes nothing: no record, no numbers, no case, no status, as the
+# tool promises; only the log lines and the asks are printed. Set by the command before the reading is taken.
+DRY = False
+
+
 def write_new(path: Path, text: str) -> None:
+    if DRY:
+        return
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("x", encoding="utf-8", newline="\n") as f:
         f.write(text)
@@ -134,12 +145,15 @@ class Owner:
 
 
 def marketing_of(folder: Path) -> Path:
-    """A project's marketing/ folder: its own floor plan's `marketing:` key, else marketing/."""
-    for plan in (folder / ".heimai" / "heimai.yaml", folder / "heimai.yaml", folder / "heim.yaml"):
+    """A project's marketing folder: `marketing:` in its feature.yaml, else in its own floor plan, else marketing/
+    (where-things-lie section 1; a path from the project's folder, so it can be numbered, e.g. 03-social-media/)."""
+    for plan in (folder / "feature.yaml", folder / ".heimai" / "heimai.yaml", folder / "heimai.yaml", folder / "heim.yaml"):
         if plan.is_file():
             value = floor.read_yaml(plan).get("marketing")
             if value:
-                return (folder / str(value)).resolve()
+                # A floor plan's paths are from its Heim's root: the folder a `.heimai/` holding it lies in.
+                base = plan.parent.parent if plan.name != "feature.yaml" and plan.parent.name == ".heimai" else folder
+                return (base / str(value)).resolve()
     return folder / "marketing"
 
 
@@ -304,7 +318,7 @@ class Round:
         return str(where)
 
     def ask(self, key: str, what: str) -> None:
-        line = f"- [ ] 👂 Munin asks: {what} · munin:{key} · {self.stamp()}"
+        line = f"- [ ] 👂 {self.raven.capitalize()} asks: {what} · {self.raven}:{key} · {self.stamp()}"
         self.asks.append((key, line))
 
 
@@ -377,6 +391,8 @@ def add_numbers(folder: Path, read_at: str, numbers: dict) -> bool:
     if not rows:
         w.writerow(NUMBERS)
     w.writerow([read_at] + [numbers.get(k, "") for k in NUMBERS[1:]])
+    if DRY:
+        return True
     with path.open("a", encoding="utf-8", newline="") as f:
         f.write(buf.getvalue())
     return True
@@ -441,7 +457,8 @@ def take_post(r: Round, platform: str, account: str, read_at: str, post: dict,
         text = rec.read_text(encoding="utf-8")
         meta, _ = front(rec)
         if meta.get("status") in ("posted", "approved"):
-            rec.write_text(set_front_value(text, "status", "watching"), encoding="utf-8", newline="")
+            if not DRY:
+                rec.write_text(set_front_value(text, "status", "watching"), encoding="utf-8", newline="")
             r.wrote(p.repo, rec)
             r.note(p.key, rec, "watching")
     else:
@@ -557,7 +574,7 @@ def finish(r: Round, *, summary: str, dry: bool = False, commit: bool = False) -
         return
     if r.asks:
         held = o.queue.read_text(encoding="utf-8") if o.queue.is_file() else ""
-        new = list(dict.fromkeys(line for key, line in r.asks if f"· munin:{key} ·" not in held))
+        new = list(dict.fromkeys(line for key, line in r.asks if f"· {r.raven}:{key} ·" not in held))
         if new:
             body = held.rstrip()
             o.queue.parent.mkdir(parents=True, exist_ok=True)
@@ -565,7 +582,7 @@ def finish(r: Round, *, summary: str, dry: bool = False, commit: bool = False) -
             r.wrote(o.floor.root, o.queue)
             r.counts["asked"] += len(new)
             for line in new:
-                r.note("-", o.floor.rel(o.queue), "asked the owner's queue: " + line.split("Munin asks: ", 1)[1].split(" · munin:")[0][:160])
+                r.note("-", o.floor.rel(o.queue), "asked the owner's queue: " + line.split(" asks: ", 1)[1].split(f" · {r.raven}:")[0][:160])
     if summary == "round done" or any(r.counts.values()):
         r.log.append(f"- {r.stamp()} · - · - · {summary}: " + ", ".join(f"{k} {v}" for k, v in r.counts.items()) + f" · {r.source}")
     path = o.ravens / "log" / f"{r.now.strftime('%Y-%m')}.md"
@@ -609,6 +626,8 @@ def default_readings() -> Path:
 
 
 def cmd_run(a, owner: Owner, now: datetime) -> int:
+    global DRY
+    DRY = a.dry_run
     if not a.force and not is_due(owner, now):
         print(f"not due: the last round was at {last_round(owner):%Y-%m-%d %H:%M}, the pace is {owner.instructions.get('pace') or DEFAULT_PACE}")
         return 0
@@ -633,6 +652,8 @@ def cmd_run(a, owner: Owner, now: datetime) -> int:
 
 def cmd_take(a, owner: Owner, now: datetime) -> int:
     """A case a project's agent handed Munin by a Paperclip ping: the same shape as a reading, placed the same way."""
+    global DRY
+    DRY = a.dry_run
     path = Path(a.case)
     r = Round(owner, now, source=f"{a.issue} {path.name}" if a.issue else path.name)
     take_reading(r, json.loads(path.read_text(encoding="utf-8")), records(owner))
@@ -689,13 +710,44 @@ def cmd_propose(a, owner: Owner, now: datetime) -> int:
     return 0
 
 
-def waiting_posts(owner: Owner, now: datetime, due_only: bool) -> list[tuple[Project, Path, dict]]:
-    """The records a Post click approved that Hugin has not posted yet; with due_only, those whose time has come."""
+# Two Lighthouses read one plan, git (Mårten, 2026-12-20): a computer claims a record before posting it, and a claim
+# older than this is free again, so a computer that stopped mid-post never holds a post for good.
+CLAIM_HOLDS = timedelta(hours=2)
+
+
+def this_computer(name: str | None = None) -> str:
+    """The computer's name in a claim: --computer, else HEIM_COMPUTER, else the host's name, in lowercase."""
+    import platform
+    return (name or os.environ.get("HEIM_COMPUTER") or platform.node() or "unknown").strip().lower()
+
+
+def blocked_on(meta: dict) -> list[str]:
+    v = meta.get("blocked_on") or []
+    return [str(x).strip().lower() for x in (v if isinstance(v, list) else str(v).split(","))] if v else []
+
+
+def held_by_other(meta: dict, computer: str, now: datetime) -> str:
+    """The other computer holding the record by a fresh claim, else empty."""
+    by = str(meta.get("claimed_by") or "").strip().lower()
+    if not by or by == computer:
+        return ""
+    try:
+        at = datetime.fromisoformat(str(meta.get("claimed") or ""))
+    except ValueError:
+        return ""
+    return by if now - at < CLAIM_HOLDS else ""
+
+
+def waiting_posts(owner: Owner, now: datetime, due_only: bool, computer: str | None = None) -> list[tuple[Project, Path, dict]]:
+    """The records a Post click approved that Hugin has not posted yet; with due_only, those whose time has come;
+    with a computer, not those blocked on it nor those another computer claimed within CLAIM_HOLDS."""
     out = []
     for p in owner.projects.values():
         for rec in post_records(p):
             meta, _ = front(rec)
             if not clicked(meta) or meta.get("status") != "approved" or str(meta.get("address") or "").strip():
+                continue
+            if computer and (computer in blocked_on(meta) or held_by_other(meta, computer, now)):
                 continue
             when = str(meta.get("when") or "now")
             if due_only and when != "now":
@@ -709,7 +761,7 @@ def waiting_posts(owner: Owner, now: datetime, due_only: bool) -> list[tuple[Pro
 
 
 def cmd_posts(a, owner: Owner, now: datetime) -> int:
-    rows = waiting_posts(owner, now, a.due)
+    rows = waiting_posts(owner, now, a.due, this_computer(a.computer) if a.computer or a.mine else None)
     r = Round(owner, now, source="")
     if a.json:
         print(json.dumps([{"project": p.key, "record": str(rec), "platform": meta.get("platform"), "account": meta.get("account"),
@@ -721,6 +773,60 @@ def cmd_posts(a, owner: Owner, now: datetime) -> int:
         print(f"{str(meta.get('when') or 'now'):16} {meta.get('platform')} {meta.get('account')}  {r.rel(rec)}  "
               f"approved by {meta.get('approved_by')} {str(meta.get('approved'))[:16]}")
     print(f"{len(rows)} post{'s' if len(rows) != 1 else ''} {'due' if a.due else 'waiting'}")
+    return 0
+
+
+def post_of(owner: Owner, record: str) -> tuple[Project, Path, dict]:
+    path = Path(record).resolve()
+    project = next((p for p in owner.projects.values() if is_post_record(p, path)), None)
+    if not project:
+        raise RoundError(f"{record} is not a post record in a project Hugin and Munin follow")
+    meta, _ = front(path)
+    if not clicked(meta) or meta.get("status") != "approved" or str(meta.get("address") or "").strip():
+        raise RoundError(f"{record} is not a post waiting for Hugin (approved by a Post click, not posted)")
+    return project, path, meta
+
+
+def cmd_claim(a, owner: Owner, now: datetime) -> int:
+    """Before posting: the record is this computer's, so the other Lighthouse leaves it. Commit and push at once; a push
+    refused because the other computer pushed first means pull and claim again, which then refuses."""
+    project, path, meta = post_of(owner, a.record)
+    me = this_computer(a.computer)
+    if me in blocked_on(meta):
+        raise RoundError(f"{a.record} is blocked on {me}: {meta.get('blocked_why') or 'no access'}; the other Lighthouse posts it")
+    other = held_by_other(meta, me, now)
+    if other:
+        raise RoundError(f"{a.record} is claimed by {other} since {meta.get('claimed')}: leave it")
+    text = path.read_text(encoding="utf-8")
+    for key, value in (("claimed_by", q(me)), ("claimed", q(now.strftime("%Y-%m-%dT%H:%M")))):
+        text = set_front_value(text, key, value)
+    path.write_text(text, encoding="utf-8", newline="")
+    r = Round(owner, now, source=a.issue or "claim", raven="hugin")
+    r.wrote(project.repo, path)
+    r.note(project.key, path, f"claimed on {me}")
+    finish(r, summary="post claimed", dry=False, commit=a.commit)
+    return 0
+
+
+def cmd_blocked(a, owner: Owner, now: datetime) -> int:
+    """This computer cannot post the record (no sign-in, the platform refused): blocked here, the claim let go, and the
+    owner warned once per platform and computer; the other Lighthouse's `posts --due` takes it at its next round."""
+    project, path, meta = post_of(owner, a.record)
+    me = this_computer(a.computer)
+    on = blocked_on(meta)
+    on = on + [me] if me not in on else on
+    text = path.read_text(encoding="utf-8")
+    for key, value in (("blocked_on", "[" + ", ".join(q(c) for c in on) + "]"), ("blocked_why", q(a.why)),
+                       ("claimed_by", q("")), ("claimed", q(""))):
+        text = set_front_value(text, key, value)
+    path.write_text(text, encoding="utf-8", newline="")
+    r = Round(owner, now, source=a.issue or "blocked", raven="hugin")
+    r.wrote(project.repo, path)
+    r.note(project.key, path, f"blocked on {me}: {a.why}")
+    platform = str(meta.get("platform") or "the platform")
+    r.ask(f"access:{platform}:{me}", f"I could not post on {platform} as {meta.get('account')} from {me} ({a.why}). "
+          f"You: sign in to {platform} on {me}. The other Lighthouse posts {r.rel(path)} at its next round")
+    finish(r, summary="post blocked on this computer", dry=False, commit=a.commit)
     return 0
 
 
@@ -740,7 +846,7 @@ def cmd_posted(a, owner: Owner, now: datetime) -> int:
         raise RoundError("the address is the post's URL, as the platform shows it after posting")
     text = path.read_text(encoding="utf-8")
     for key, value in (("address", q(a.address)), ("posted_by", q("hugin")), ("status", "posted"),
-                       ("posted", q(now.strftime("%Y-%m-%dT%H:%M")))):
+                       ("posted", q(now.strftime("%Y-%m-%dT%H:%M"))), ("posted_from", q(this_computer(a.computer)))):
         text = set_front_value(text, key, value)
     receipt = f"; the confirmation: {a.screenshot}" if a.screenshot else ""
     text = text.rstrip("\n") + f"\n\nPosted by Hugin on {now:%Y-%m-%d %H:%M}{receipt}.\n"
@@ -913,6 +1019,97 @@ def cmd_approved(a, owner: Owner, now: datetime) -> int:
     return 0
 
 
+# The platforms as a chain's account cell names them (`Coastwind, YouTube, inlägg`).
+CELL_PLATFORMS = {"youtube": "youtube", "linkedin": "linkedin", "facebook": "facebook", "instagram": "instagram",
+                  "tiktok": "tiktok", "meta": "facebook"}
+
+
+def cell_account(cell: str) -> tuple[str, str]:
+    """A chain step's account cell as (platform, account): the first part is the account, the first part naming a
+    platform the platform; ("", cell) when none does."""
+    parts = [x.strip() for x in cell.split(",") if x.strip()]
+    for x in parts[1:]:
+        key = CELL_PLATFORMS.get(x.lower().split()[0]) if x else None
+        if key:
+            return key, parts[0]
+    return "", cell.strip()
+
+
+def started_actions(owner: Owner) -> list[tuple[Project, Path]]:
+    """Every action in the followed projects whose chain was started (issue #127)."""
+    out = []
+    for p in owner.projects.values():
+        for path in sorted((p.marketing / "actions").glob("*.md")):
+            fm, _ = front(path)
+            if str(fm.get("started") or "").strip():
+                out.append((p, path))
+    return out
+
+
+def work_of(owner: Owner, now: datetime, computer: str | None) -> dict:
+    """Everything Hugin may do now, in one list (issue #124): the ready steps of every started chain, the due posts a
+    Post click approved and the approved cases, each placed under the browser profile its account's profile in the
+    instructions names (`browser:`), so each browser is opened once; what he may not do, or cannot place, is `left`
+    with why. Read only."""
+    groups: dict[str, list[dict]] = {}
+    left: list[dict] = []
+
+    def place(item: dict) -> None:
+        pr = profile_of(owner, item["platform"], item["account"]) if item["platform"] and item["account"] else None
+        browser = str((pr or {}).get("browser") or "").strip()
+        if not browser:
+            left.append({**item, "why": f"no browser profile for {item['platform'] or '?'} / {item['account']} "
+                                        "(`browser:` on its profile in the ravens' instructions)"})
+            return
+        groups.setdefault(browser, []).append(item)
+
+    for p, path in started_actions(owner):
+        c = chainmod.Chain(path)
+        for st in chainmod.state_of(c.steps()):
+            if st["state"] != "ready" or not st["ravens"]:
+                continue
+            platform, account = cell_account(st["account"])
+            item = {"kind": "step", "project": p.key, "action": str(path), "n": st["n"], "issue": st["issue"],
+                    "platform": platform, "account": account, "what": st["what"]}
+            if chainmod.changed_since_start(c, st):
+                left.append({**item, "why": "changed since the chain was started: it needs a new start"})
+            else:
+                place(item)
+    for p, rec, meta in waiting_posts(owner, now, True, computer):
+        place({"kind": "post", "project": p.key, "record": str(rec), "platform": str(meta.get("platform") or ""),
+               "account": str(meta.get("account") or ""), "what": f"post, approved by {meta.get('approved_by')}"})
+    for p, path, meta in all_cases(owner):
+        if meta.get("status") != "approved":
+            continue
+        try:
+            plan = plan_of(owner, path)
+        except RoundError as e:
+            left.append({"kind": "case", "project": p.key, "case": str(path), "platform": "", "account": "",
+                         "what": "approved case", "why": str(e).split(": ", 1)[-1]})
+            continue
+        place({"kind": "case", "project": p.key, "case": str(path), "platform": plan["platform"],
+               "account": plan["account"], "what": describe(plan)})
+    return {"profiles": [{"browser": b, "items": items} for b, items in groups.items()], "left": left}
+
+
+def cmd_work(a, owner: Owner, now: datetime) -> int:
+    w = work_of(owner, now, this_computer(a.computer) if a.computer or a.mine else None)
+    if a.json:
+        print(json.dumps(w, ensure_ascii=False, indent=2))
+        return 0
+    r = Round(owner, now, source="")
+    for g in w["profiles"]:
+        print(f"{g['browser']}: {len(g['items'])}")
+        for it in g["items"]:
+            ref = f"#{it['issue']}" if it.get("issue") else r.rel(Path(it.get("record") or it.get("case") or it.get("action")))
+            print(f"  {it['kind']:4} {it['platform']}/{it['account']}: {it['what'][:70]}  {ref}")
+    for it in w["left"]:
+        print(f"left {it['kind']} {it.get('platform') or '?'}/{it.get('account')}: {it['why']}")
+    n = sum(len(g["items"]) for g in w["profiles"])
+    print(f"{n} to do in {len(w['profiles'])} profile{'s' if len(w['profiles']) != 1 else ''}, {len(w['left'])} left")
+    return 0
+
+
 def cmd_carry(a, owner: Owner, now: datetime) -> int:
     """Before acting: the approval's source written in the case (the mandate), then what to do printed."""
     path = Path(a.case).resolve()
@@ -1001,14 +1198,32 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--commit", action="store_true")
     s = sub.add_parser("posts", help="the posts a Post click approved that are not posted yet")
     s.add_argument("--due", action="store_true", help="only those whose time has come")
+    s.add_argument("--computer", help="only those this computer may post: not blocked on it, not claimed by the other")
+    s.add_argument("--mine", action="store_true", help="as --computer, with this computer's own name")
     s.add_argument("--json", action="store_true")
+    s = sub.add_parser("claim", help="before posting: the record is this computer's, so the other Lighthouse leaves it")
+    s.add_argument("record")
+    s.add_argument("--computer")
+    s.add_argument("--issue", default="")
+    s.add_argument("--commit", action="store_true")
+    s = sub.add_parser("blocked", help="this computer cannot post it: blocked here, the owner warned, the other Lighthouse takes it")
+    s.add_argument("record")
+    s.add_argument("--why", required=True, help="why, in a few words: no sign-in to YouTube Studio, the platform refused …")
+    s.add_argument("--computer")
+    s.add_argument("--issue", default="")
+    s.add_argument("--commit", action="store_true")
     s = sub.add_parser("posted", help="write the record at publish time: the address, posted_by hugin, status posted")
     s.add_argument("record")
     s.add_argument("--address", required=True)
     s.add_argument("--screenshot", default="", help="the confirmation screenshot's file name")
+    s.add_argument("--computer")
     s.add_argument("--issue", default="")
     s.add_argument("--commit", action="store_true")
     s = sub.add_parser("approved", help="the cases approved in the glass, each with what carrying it out means")
+    s.add_argument("--json", action="store_true")
+    s = sub.add_parser("work", help="everything Hugin may do now, grouped by browser profile, and what is left with why (#124)")
+    s.add_argument("--computer")
+    s.add_argument("--mine", action="store_true", help="only what this computer may do")
     s.add_argument("--json", action="store_true")
     s = sub.add_parser("carry", help="before acting: write the approval's source in the case and print what to do")
     s.add_argument("case")
@@ -1026,7 +1241,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         owner = load_owner(a.heim, a.repos)
         return {"run": cmd_run, "take": cmd_take, "cases": cmd_cases, "propose": cmd_propose, "posts": cmd_posts,
-                "posted": cmd_posted, "approved": cmd_approved, "carry": cmd_carry, "carried": cmd_carried,
+                "claim": cmd_claim, "blocked": cmd_blocked, "posted": cmd_posted, "approved": cmd_approved, "work": cmd_work, "carry": cmd_carry, "carried": cmd_carried,
                 "due": cmd_due}[a.cmd](a, owner, now)
     except (RoundError, floor.FloorError, json.JSONDecodeError) as e:
         print(f"social-round: {e}", file=sys.stderr)

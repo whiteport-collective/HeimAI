@@ -4,6 +4,12 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.4.0
+
+**The way in is Idun, step by step.** firstrun.heimai.org now gives a text to paste into your AI tool: it makes the agent Idun from this repo pinned to this release, and she takes the foundation one step and one yes at a time with standard commands (the package manager, the GitHub CLI, the template, the sync), saying for each step what it gives, what it runs and why ([first-install](agents/heim/skills/onboarding/references/first-install.md)). No password or key passes through the agent, and no standing permission is written. HeimAI is cloned at the release so every script run is the release, and heim-sync now takes a checkout on a release tag as reviewed content. The installation does the foundation only and ends in Idun's first handover, where every function is presented with its value and what it installs. `npx heimai` stays, as the one-command alternative for those who trust Whiteport.
+
+Also in this release: the chain of a social media action run step by step, SoMe Studio's runtime calls, the issues and Paperclip apps, the logins round (`show-logins`), the Lighthouse's development channel, a lightbox and halftone print for generated images, and image generation that researches the look first. heim-install's npm build reads the names it refuses from a private list instead of carrying them.
+
 ### The agents 0.3.0
 
 **Another method taken in through the nine layers.** An import of a whole method now starts with an analysis: the method is read as a whole and proposed in Heim's nine layers, with what is not taken and why and how its rules map onto Heim's, and shown to the person before anything is taken ([source-import](agents/heim/tools/source-import/tool.md#analyse-the-method-first)). The first is BMad 7.2.1 ([the analysis](agents/bmad/analysis.md)). BMad 7 ships its workflows as templates its own installer renders in each project, so source-import can now render them at import (`render:` in a recipe, in Jinja2's sandbox, the source's code never run): the Heim gets plain Markdown and no installer. Mimir builds with four of them: `build-loop` (plan, implement, review and present, from a page's approved spec to "built"), `code-review-panel`, `e2e-tests` and `project-context`. They replace BMad 6's dev-story and document-project. Running an import that renders needs jinja2 on that computer; a Heim needs nothing new.

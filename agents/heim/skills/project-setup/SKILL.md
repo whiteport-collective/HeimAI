@@ -4,7 +4,7 @@ source: heim
 owner: saga
 description: "Starts a new project in a Heim: a short intake, one question at a time, the summary confirmed, then the project's folder with its card and intake. Use when work starts on something that has no project yet; the agent that starts the work creates it."
 used_by: [saga, freya, mimir, viska]
-version: 0.1.0
+version: 0.1.1
 tools: [heim/project-scaffold, heim/project-log]
 templates: [heim/project]
 guardrails: [heim/confirm-before-writing, heim/one-question-at-a-time]
@@ -38,7 +38,7 @@ One question per message, only what is still unknown.
 
 When it matters: a milestone, references the client likes, integrations already known, and **where the code lives** (a folder in this repo such as `app/`, its own repo, or not decided yet), so Mimir knows where to build.
 
-Then the summary, from [the intake template](../../templates/project/00-intake.md), and the question whether to set it up. A correction is written in and the summary shown again.
+Then the summary, from [the intake template](../../templates/project/intake.md), and the question whether to set it up. A correction is written in and the summary shown again.
 
 ## Create
 

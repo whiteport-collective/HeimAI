@@ -28,9 +28,9 @@ class NewScenario(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / ".heimai" / "projects" / "camp").mkdir(parents=True)
-        (self.root / ".heimai" / "02-impact-map").mkdir()
+        (self.root / ".heimai" / "impact-map").mkdir()
         (self.root / ".heimai" / "heimai.yaml").write_text("heimai: 2\nname: Camp\nlanguage: sv\n", encoding="utf-8")
-        (self.root / ".heimai" / "02-impact-map" / "impact-map.yaml").write_text(MAP, encoding="utf-8")
+        (self.root / ".heimai" / "impact-map" / "impact-map.yaml").write_text(MAP, encoding="utf-8")
         self.sdir = self.root / ".heimai" / "projects" / "camp" / "07-design" / "scenarios"
         self.base = ["camp", "--heim", str(self.root)]
 

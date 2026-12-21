@@ -51,9 +51,9 @@ order:
   about: "The harbour bakery's ordering site; project harbour-bakery"
   documents: [~/Downloads/harbour-bakery-drive.zip]
   sites: [https://harbour-bakery.example/]
-  transcripts: [.heimai/01-brief/inputs/kickoff-meeting.md]
-  inputs: .heimai/01-brief/inputs
-  digest: .heimai/01-brief/inputs/digest-first-material.md
+  transcripts: [.heimai/brief/inputs/kickoff-meeting.md]
+  inputs: .heimai/brief/inputs
+  digest: .heimai/brief/inputs/digest-first-material.md
 ```
 
 Before the worker starts, `worker.py check material-reader <the filled order>` refuses an order that has a field not in this form, lacks a required field, or has a value beyond a limit.

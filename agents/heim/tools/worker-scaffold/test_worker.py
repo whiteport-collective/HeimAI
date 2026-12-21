@@ -233,6 +233,15 @@ class New(unittest.TestCase):
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertTrue((root / "agents" / "local" / "workers" / "instagram-reader" / "worker.md").is_file())
 
+    def test_from_a_synced_copy_the_default_is_the_heims_own(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = self.heim(Path(d))
+            copy = root / "agents" / "heim"
+            (copy / ".source").write_text("repo: HeimAI\n", encoding="utf-8")
+            self.assertEqual(worker.pick_source(None, str(root), here=copy).resolve(), (root / "agents" / "local").resolve())
+            self.assertEqual(worker.pick_source(None, str(root), here=root / "agents" / "nosource"), root / "agents" / "nosource")
+            self.assertEqual(worker.pick_source(str(copy), str(root), here=copy), copy.resolve())
+
     def test_a_bad_name_or_model_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
             src = str(Path(d))

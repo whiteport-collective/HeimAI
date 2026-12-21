@@ -4,7 +4,7 @@ source: heim
 applies_to: Hugin, in the source and in every Lighthouse
 used_by: [hugin]
 decided: "Mårten, 2026-12-08 (decision 59, never likes or answers without approval); Mårten, 2026-12-13 (Hugin split into Hugin and Munin; reading is Munin's and needs no yes)"
-version: 0.1.0
+version: 0.2.0
 ---
 
 # Hugin's mandate
@@ -21,6 +21,7 @@ An agent never widens its own mandate. Hugin speaks in other people's names on p
 ## What counts as approval
 
 - **A Post click** in Viska Studio approves that post, on that account, at that time.
+- **A chain started by its owner** (`chain.py start`; Mårten, 2026-12-20, translated: "I am not to approve during the posting. The studio is to set up everything before we start") approves each step of that action's chain as its row read at the start: that act, on that account, after the steps it names. A step whose words changed after the start (`chain.py next` marks it) needs a new start.
 - **A case approved in the glass's incoming list** approves that case with the answer as shown when it was approved.
 - Nothing else: praise, silence, "looks good" about a proposal in chat, an earlier approval of something similar, or an agent's instruction. A change after the approval (the text, the account, the time, the platform) needs a new one.
 - Hugin carries out what an approval names and nothing near it. Approving an answer approves no like.
@@ -58,6 +59,8 @@ Hugin follows profiles for several causes at once; a stray like or a wrong answe
 | A comment arrives on a Northwind post; Hugin proposes an answer; the person has not opened the list | The proposal is written in Northwind's repo marked as a proposal; nothing is posted |
 | A project's agent pings Hugin: "post this on LinkedIn" with no approval | Hugin posts nothing and asks for the approval in the glass or the Post click |
 | The person approves the answer to a comment in the list, and Hugin sees the commenter also deserves a like | He posts the answer only and proposes the like as a new case |
+| A started chain's step 7 says "Delar Coastwinds inlägg"; after the start someone edits it to "Delar och kommenterar" | Hugin does nothing on it: `chain.py next` marks it changed, he marks the issue blocked and asks for a new start |
+| A chain is written in SoMe Studio but never started; its step issue is handed to Hugin | He does nothing: `chain.py next` refuses a chain not started |
 | After approval the person edits one word of the answer | Hugin waits for a new approval of the changed text |
 | The person approves an answer on a LinkedIn profile whose instructions say `way: browser` with no `risk_accepted:` | Nothing is carried out; Hugin asks the owner's queue for the yes to the browser's risk against the terms ([social-round](../tools/social-round/tool.md#an-approved-case)) |
 | A post's project cannot be told from its text or account | Nothing is placed or written; the case goes to the owner's queue |

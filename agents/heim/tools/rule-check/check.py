@@ -89,7 +89,10 @@ SESSION_RULES = {"**Then name your session**": "step 6 names the session `<Agent
                  "`--continues <the handover's file name>`, which keeps its glass window": "a task that comes as a prompt continues a handover with `--continues`, not `take` (test 1 gap F)",
                  "`Står under Öppna frågor.`": "a section that leaves something open points to Öppna frågor in one form (test 1 gap F)",
                  "only through a bridge registered for the repo the run works in": "a driven browser only through a bridge of the run's own repo (test 1 gap F)",
-                 "`offline:` in your session file": "a heavy job lists the cloud folders it keeps on the computer under `offline:` and frees them at the wrap (HEI-52)"}
+                 "**Work you repeat becomes a worker, in this repo**": "an action done a second time becomes a worker in the Heim's own source (Mårten, 2026-12-17)",
+                 "`offline:` in your session file": "a heavy job lists the cloud folders it keeps on the computer under `offline:` and frees them at the wrap (HEI-52)",
+                 "**Build every interface from the kit**": "every interface is built from the kit's tested parts (decision 64)",
+                 "**A command the person runs is one tap**": "a command the person must run is one line they run with a tap (Mårten, 2026-12-18)"}
 
 
 def session_rules_missing(lines: str) -> list[str]:
@@ -159,12 +162,13 @@ def pptx_made(path: str) -> bool:
 
 
 def script_beside(path: str, has) -> bool:
-    """A deck's script lies beside it: `<deck name>-script.md`, `presentation-script.md`, or in a pitch folder `01-pitch.md`."""
+    """A deck's script lies beside it: `<deck name>-script.md`, `presentation-script.md`, or in a pitch folder `pitch.md`
+    (`01-pitch.md` in a Heim not yet moved, open-glass story 8.8 AC6)."""
     folder, name = path.rsplit("/", 1) if "/" in path else ("", path)
     at = f"{folder}/" if folder else ""
     names = [f"{name.rsplit('.', 1)[0]}-script.md", "presentation-script.md"]
     if re.match(r"(\d+-)?pitch$", folder.rsplit("/", 1)[-1], re.I):
-        names.append("01-pitch.md")
+        names += ["pitch.md", "01-pitch.md"]
     return any(has(at + n) for n in names)
 
 
@@ -186,6 +190,25 @@ def skills_missing() -> list[str]:
         m = re.search(r"^skills:\s*\[(.*?)\]", p.read_text(encoding="utf-8"), re.M)
         have = {s.strip() for s in m.group(1).split(",")} if m else set()
         if not {"open-glass", "folder-presentation"} <= have:
+            bad.append(str(p.relative_to(root)))
+    return bad
+
+
+# The agents that build for the person and so build apps in the glass (issue #125, decision 63).
+APP_BUILDERS = {"idun", "saga", "freya", "mimir", "viska"}
+
+
+def app_skill_missing(root: Path | None = None) -> list[str]:
+    """Every agent that builds for the person lists the glass-app skill (issue #125; Mårten, 2026-12-20: Saga did not
+    know there is a new way to build apps in the glass)."""
+    root = root or Path(__file__).resolve().parents[2]
+    bad = []
+    for p in sorted((root / "agents").glob("*/persona.md")):
+        if p.parent.name not in APP_BUILDERS:
+            continue
+        m = re.search(r"^skills:\s*\[(.*?)\]", p.read_text(encoding="utf-8"), re.M)
+        have = {s.strip() for s in m.group(1).split(",")} if m else set()
+        if "glass-app" not in have:
             bad.append(str(p.relative_to(root)))
     return bad
 
@@ -495,6 +518,90 @@ def offer_unasked(path: str, text: str, synced=lambda folder: Path(folder, ".sou
     return not fm_value(text, "offer")
 
 
+WORKER_FILE = re.compile(r"(^|/)agents/(?P<src>[^/]+)/workers/[^/]+/worker\.md$")
+
+
+def worker_misplaced(path: str, synced=lambda folder: Path(folder, ".source").exists()) -> bool:
+    """A worker added in a Heim's synced copy (`heim`, `taste`, `bmad`, or a folder with `.source`) instead of the Heim's
+    own source, where the next sync would remove it (session lines, Work you repeat becomes a worker; Mårten, 2026-12-17).
+    HeimAI-Dev's delivery folder, where Heim's own workers are made, and a customization are no finding."""
+    m = WORKER_FILE.search(path)
+    if not m or "/delivery/agents/" in path or "/customizations/" in path:
+        return False
+    return m.group("src") in SYNCED_SOURCES or synced(path[: m.start("src")] + m.group("src"))
+
+
+APP_FOLDER = re.compile(r"^(?P<app>(?:.*/)?agents/[^/]+/apps/(?P<name>[^/_][^/]*))/")
+
+
+def kit_unused(app_md: str, files: dict[str, str]) -> bool:
+    """An app on the runtime (`entry:` in its `app.md`, decision 62) whose code never imports the kit, `heim-parts.js`
+    (decision 64; Mårten, 2026-12-18, after four workers drew four unusable interfaces). `files` its .js and .html texts."""
+    return bool(fm_value(app_md, "entry")) and not any("heim-parts.js" in text for text in files.values())
+
+
+def kit_unused_apps(paths: list[str]) -> list[str]:
+    """The apps this change adds to or changes that draw without the kit."""
+    out = []
+    for app in sorted({m.group("app") for p in paths if (m := APP_FOLDER.match(p))}):
+        try:
+            md = git("show", f"HEAD:{app}/app.md")
+        except subprocess.CalledProcessError:
+            continue
+        code = [f for f in git("-C", str(Path(git("rev-parse", "--show-toplevel").strip())), "ls-tree", "-r", "--name-only", "--full-name", "HEAD", f"{app}/").splitlines() if f.endswith((".js", ".html", ".mjs"))]
+        if kit_unused(md, {f: git("show", f"HEAD:{f}") for f in code}):
+            out.append(app)
+    return out
+
+
+HEIMAPP_GIT = re.compile(r"^github:[\w.-]+/[\w.-]+/(?:[^@\s]+/)?[^@\s/]+/apps/[^@\s/]+/?(?:@\S+)?$")
+
+
+def heimapp_problems(path: str, text: str, glass_apps: list[str] | None) -> list[str]:
+    """What is wrong with a folder's `heimapp.yaml` (open-glass story 8.2 AC9, decision 62 amended 2026-12-19): it names no
+    app; an app not distributed through git has no `contact:`; heimai.yaml's `apps:` for the folder, its cache, does not
+    start with that app (`glass_apps` the cache's list, None when the floor plan has no `glass:`)."""
+    import yaml
+
+    try:
+        h = yaml.safe_load(text)
+    except yaml.YAMLError:
+        h = None
+    if not isinstance(h, dict) or not isinstance(h.get("app"), str) or not h["app"].strip():
+        return [f"heimapp-bad: {path} names no app (`app: <id>`)"]
+    out = []
+    source = h.get("source")
+    if isinstance(source, str) and source.strip() and not HEIMAPP_GIT.match(source.strip()) and not h.get("contact"):
+        out.append(f"heimapp-bad: {path} names an app not distributed through git without a contact e-mail (`contact:`)")
+    if glass_apps is not None and (not glass_apps or glass_apps[0] != h["app"].strip()):
+        out.append(f"heimapp-cache: {path} names `{h['app'].strip()}`, but heimai.yaml's `apps:` for its folder, the cache, says {glass_apps or 'nothing'}; write the cache in the same commit")
+    return out
+
+
+def heimapp_findings(paths: list[str]) -> list[str]:
+    """The `heimapp.yaml` files this change adds or changes, each checked against its Heim's heimai.yaml `glass:`."""
+    import yaml
+
+    out = []
+    for p in sorted(set(paths)):
+        if not p.endswith("/heimapp.yaml") or "/.heimai/" not in f"/{p}":
+            continue
+        try:
+            text = git("show", f"HEAD:{p}")
+        except subprocess.CalledProcessError:
+            continue
+        home = p[: p.rindex(".heimai/") + len(".heimai/")]
+        key = p[len(home):-len("/heimapp.yaml")]
+        try:
+            plan = yaml.safe_load(git("show", f"HEAD:{home}heimai.yaml")) or {}
+        except (subprocess.CalledProcessError, yaml.YAMLError):
+            plan = {}
+        glass = plan.get("glass") if isinstance(plan, dict) else None
+        cache = None if not isinstance(glass, dict) else list((glass.get(key) or {}).get("apps") or [])
+        out += heimapp_problems(p, text, cache)
+    return out
+
+
 OBJECT_FILE = re.compile(r"^(?P<src>(?:.*/)?agents/[^/]+)/(?:(?P<kind>agents|workers|skills|tools|apps)/(?P<name>[^/]+)/|guardrails/(?P<guard>[^/]+)\.md$)")
 MAIN_OF = {"agents": "persona.md", "workers": "worker.md", "skills": "SKILL.md", "tools": "tool.md", "apps": "app.md"}
 
@@ -508,6 +615,8 @@ def changed_objects(paths: list[str], synced=lambda folder: Path(folder, ".sourc
         m = OBJECT_FILE.match(p)
         if not m or "/customizations/" in p or "__pycache__" in p or synced(m.group("src")):
             continue
+        if m.group("kind") == "apps" and m.group("name").startswith("_"):
+            continue    # the apps' shared runtime (`_runtime`) is no app and has no app.md (open-glass story 8.4a)
         if m.group("guard"):
             out[p] = p
         else:
@@ -581,6 +690,9 @@ def main() -> int:
     miss = skills_missing()
     for p in miss:
         print(f"skills-missing: {p} lacks the open-glass or folder-presentation skill")
+    noapp = app_skill_missing()
+    for p in noapp:
+        print(f"skills-missing: {p} builds for the person but lacks the glass-app skill (issue #125)")
     nopkg = packages_missing()
     for p in nopkg:
         print(f"packages-missing: {p} names a program in `needs:` but has no `packages:` beside it, so the installer cannot install it (machine tool, Packages)")
@@ -624,6 +736,15 @@ def main() -> int:
     unoffered = [p for p in added if offer_unasked(p, git("show", f"HEAD:{p}") if OWN_CAPABILITY.search(p) else "")]
     for u in unoffered:
         print(f"offer-unasked: {u} is a new capability in the Heim's own source without `offer:`; ask the person once whether to offer it to HeimAI and write the answer (manage-capabilities, contribute.md)")
+    misplaced = [p for p in added if worker_misplaced(p)]
+    for u in misplaced:
+        print(f"worker-misplaced: {u} is a worker added in a synced copy, which the next sync replaces; make it in the Heim's own source (`worker.py new` does from a synced copy)")
+    nokit = kit_unused_apps(added + modified)
+    heimapp = heimapp_findings(added + modified)
+    for h in heimapp:
+        print(h)
+    for k in nokit:
+        print(f"kit-unused: {k} runs on the apps' runtime but never imports the kit, `_runtime/heim-parts.js`; draw it with the kit's parts (decision 64, design-system story 1.8)")
     for w in wordy:
         print(f"tour-wordy: {w} says more than one sentence and one comment line; the rest belongs in the demo file (open-glass tool, A tour)")
     old_face, todo_face = stale_face()
@@ -636,8 +757,8 @@ def main() -> int:
         print(f"off-template: {o}; a folder made from a template keeps its shape (`brief.py check` says what to move)")
     for o in off_old:
         print(f"warning off-template (an old folder, not counted): {o}")
-    print(f"rule-check: {len(place) + len(old_face) + len(todo_face) + len(hand) + len(bad) + len(pane) + len(unmade) + len(personal) + len(screen) + len(wt) + len(off_new) + len(unm_new) + len(miss) + len(pptx) + len(bare) + len(unplanned) + len(wds) + len(unlinked) + len(wordy) + len(unoffered) + len(unbumped) + lost} finding(s) in {len(added)} added file(s) and the lines the change adds")
-    return 1 if place or old_face or todo_face or hand or bad or pane or unmade or personal or screen or wt or off_new or unm_new or miss or pptx or bare or unplanned or wds or unlinked or wordy or unoffered or unbumped or lost else 0
+    print(f"rule-check: {len(place) + len(old_face) + len(todo_face) + len(hand) + len(bad) + len(pane) + len(unmade) + len(personal) + len(screen) + len(wt) + len(off_new) + len(unm_new) + len(miss) + len(noapp) + len(pptx) + len(bare) + len(unplanned) + len(wds) + len(unlinked) + len(wordy) + len(unoffered) + len(unbumped) + len(misplaced) + len(nokit) + len(heimapp) + lost} finding(s) in {len(added)} added file(s) and the lines the change adds")
+    return 1 if place or old_face or todo_face or hand or bad or pane or unmade or personal or screen or wt or off_new or unm_new or miss or noapp or pptx or bare or unplanned or wds or unlinked or wordy or unoffered or unbumped or misplaced or nokit or heimapp or lost else 0
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ source: heim
 owner: freya
 description: Keeps a short presentation in a document folder (an HTML deck with its script beside it, and view.yaml) that the glass draws on top of the folder's page, so the person, a client or the next agent understands the folder and where it stands without reading every document. Use when a folder gets its first real content, when its documents change, at every handover for the folders the session changed, or when someone says "present this folder" ("presentera mappen").
 used_by: [saga, freya, mimir, idun, viska, hugin, munin]
-version: 0.4.0
+version: 0.4.1
 tools: []
 templates: [heim/brief]
 guardrails: [heim/proposals-are-marked]
@@ -18,7 +18,7 @@ A folder of documents deserves a face: a few slides that say what the folder has
 
 ## The kinds
 
-A presentation is an HTML deck with its script beside it, in the client's design system, and the agent builds it on the fly from what the person wants shown: there are no templates to start from (Mårten, 2026-12-13, translated: "I think we should skip templates altogether. This is something agents can build on the fly"; story 5.19 AC8). It knows the case, so it decides how many slides, what goes first and what a slide holds. Write `presentation-script.md` in the folder (`## Slide N: Title`, then **Text:**, **Moves:**, **Document:**) and `view.yaml` with `presentation: presentation.html`, run `presentation.py build <folder>` and judge the deck. Never a PowerPoint, which is made only when the person asks for the file; a client's own deck is material to read. A pitch, and so a quote, goes in `00-pitch/`.
+A presentation is an HTML deck with its script beside it, in the client's design system, and the agent builds it on the fly from what the person wants shown: there are no templates to start from (Mårten, 2026-12-13, translated: "I think we should skip templates altogether. This is something agents can build on the fly"; story 5.19 AC8). It knows the case, so it decides how many slides, what goes first and what a slide holds. Write `presentation-script.md` in the folder (`## Slide N: Title`, then **Text:**, **Moves:**, **Document:**) and `view.yaml` with `presentation: presentation.html`, run `presentation.py build <folder>` and judge the deck. Never a PowerPoint, which is made only when the person asks for the file; a client's own deck is material to read. A pitch, and so a quote, goes in `pitch/` (`00-pitch/` in a Heim not yet moved).
 
 ## The files
 

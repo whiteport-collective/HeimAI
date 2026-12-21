@@ -4,7 +4,7 @@ source: heim
 owner: all
 description: "Builds a worker, a specialized domain agent with no why of its own which any agent may call, so a specific action runs on its own tools, its own order form and the cheapest model that passes its test. Use when an agent needs a specific action done that is not dialogue with the person (\"make a worker\", \"we need a Resolve Editor\", \"this should run without me\"), when a run should go on without the person, or when an expensive model needs fencing."
 used_by: [all]
-version: 0.3.0
+version: 0.5.0
 tools: [heim/worker-scaffold, heim/capability-lint, heim/github]
 references: [manage-capabilities/contribute]
 templates: [heim/worker]
@@ -21,6 +21,7 @@ A worker has no why of its own: the order is its what. It is a worker when at le
 - **A specific action with tools:** cut by a cut list in Resolve, post to LinkedIn, read an Instagram account into git.
 - **A run without the person:** a round, a watch, anything Paperclip starts on the Lighthouse.
 - **Fencing an expensive model:** a model that should see only the transcript and the script and take few steps.
+- **Work done a second time:** an agent doing a specific action it, or another agent, has done before in this Heim builds the worker instead of doing it by hand again ([the session lines](../../templates/handover/session-lines.md), Work you repeat becomes a worker; Mårten, 2026-12-17).
 
 **Dialogue is not a worker.** When the agent thinks with the person (a brief, an idea, a reply to write), it writes in the document itself. A judgment that needs the person's why stays with the agent that has one.
 
@@ -34,7 +35,7 @@ Kebab-case English, the domain or channel and the action: `resolve-editor`, `ins
 
 ## 4. Make it
 
-`worker.py new <name> --model <m> --tools a,b --used-by <agents>` ([worker-scaffold](../../tools/worker-scaffold/tool.md)). It shows the tree first; run it again with `--yes` to write. HeimAI's own workers go in `agents/heim/` (the default); a Heim's own go in its own source with `--source own`. Start with the model you trust; step 6 finds the cheapest.
+`worker.py new <name> --model <m> --tools a,b --used-by <agents>` ([worker-scaffold](../../tools/worker-scaffold/tool.md)). It shows the tree first; run it again with `--yes` to write. HeimAI's own workers go in `agents/heim/`, made in HeimAI-Dev; a Heim's own go in its own source, which is the default when the tool runs from a Heim's synced copy (`--source own` says it outright). Most workers are a Heim's own: what Saga repeats in one client's Heim happens in no other (Mårten, 2026-12-17), and the wrap asks whether one any Heim could use is offered to HeimAI. Start with the model you trust; step 6 finds the cheapest.
 
 ## 5. Write it
 
@@ -42,6 +43,7 @@ Fill every `[needed: …]` the script printed:
 
 - **`prompt.md`:** its fixed prompt. The steps, each with its tool, and when to stop and write why under Left.
 - **`order.md`:** only the fields it can handle, each with a one-line `what` and `required`, and the limits it or its channel has (a video on LinkedIn at most 10 minutes), each with its `source` and `date`. The ordering agent reads the form and fills it as well as it can; it adds nothing, and `worker.py check` refuses an order that does not fit before the worker starts. The shape is in the tool's `tool.md`.
+- **A worker that builds an interface** (an app's page, a site's page, a gallery) has a required `parts:` field in `order.md`: the kit's parts it may use (decision 64; Mårten, 2026-12-18, after four workers drew four unusable interfaces). Its prompt draws only with those parts, from the apps' runtime (`_runtime/heim-parts.js`) or in the client's tokens; a part that does not fit is written under Left as a proposal, never drawn with markup of its own. Its `test.md` fails a run that drew something the kit has, its own way.
 - **`test.md`:** what counts as failing, so another agent can judge a run.
 - **`references/examples.md`:** made-up orders and what it did, a good run and a right stop. They can be the test's answer key. Never take one from `heimdocs/04-projects/agents-quarters/capability-tests/`: capability-lint's `test-leak` catches a test's names.
 - **`worker.md`:** `description:`, what it does and who orders it in one or two sentences (Claude Code picks the subagent by this line); what it does and for whom, its tools and skills with one line each, its `needs:`.

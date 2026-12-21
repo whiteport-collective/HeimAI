@@ -4,8 +4,8 @@
   python reader.py read  --project … --rules … --account … --posts … [--out <reading.json>] [--fixtures <folder>]
   python reader.py write <reading.json> --project … --rules … --account … [--check] [--commit]
 
-A project's posts lie in `marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/` (the project's floor plan key `marketing:`,
-default `marketing/`); the Reader's are those whose record names the order's channel (`channel: youtube-<account>`,
+A project's posts lie in `marketing/posts/<yyyy-mm-dd>-<platform>-<slug>/` (`marketing:` in the project's feature.yaml,
+else its floor plan, default `marketing/`); the Reader's are those whose record names the order's channel (`channel: youtube-<account>`,
 or in a record without it, `platform: youtube` and `account:`). `read` writes a reading in the shape social-round takes, with every new comment and reply listed
 and the fields the worker judges left empty (type, summary, topics, keywords). The worker fills them; `write` checks
 them, adds the light proposal the account's rules give, and writes the files in social-round's shapes: one row in
@@ -130,8 +130,9 @@ def repo_of(folder: Path) -> Path:
 
 
 def marketing_of(folder: Path) -> Path:
-    """A project's marketing folder: its own floor plan's `marketing:` key, else marketing/."""
-    for plan in (folder / ".heimai" / "heimai.yaml", folder / "heimai.yaml", folder / "heim.yaml"):
+    """A project's marketing folder: `marketing:` in its feature.yaml, else in its own floor plan, else marketing/
+    (where-things-lie section 1; a path from the project's folder, so it can be numbered, e.g. 03-social-media/)."""
+    for plan in (folder / "feature.yaml", folder / ".heimai" / "heimai.yaml", folder / "heimai.yaml", folder / "heim.yaml"):
         if plan.is_file():
             value = floor.read_yaml(plan).get("marketing")
             if value:

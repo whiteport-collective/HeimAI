@@ -11,16 +11,16 @@ Made-up orders and what [Text Checker](../worker.md) did. They show a good run a
 
 ```yaml
 order:
-  part: <temp>/harbour-bakery/.heimai/01-brief/01-brief.md
-  sources: [<temp>/harbour-bakery/.heimai/01-brief/inputs/kickoff-meeting.md, <temp>/harbour-bakery/.heimai/01-brief/inputs/research-swish-sweden.md]
-  impact_map: <temp>/harbour-bakery/.heimai/02-impact-map/impact-map.yaml
+  part: <temp>/harbour-bakery/.heimai/brief/brief.md
+  sources: [<temp>/harbour-bakery/.heimai/brief/inputs/kickoff-meeting.md, <temp>/harbour-bakery/.heimai/brief/inputs/research-swish-sweden.md]
+  impact_map: <temp>/harbour-bakery/.heimai/impact-map/impact-map.yaml
   style: [<temp>/harbour-bakery/brand/tone-of-voice.md]
   decide: <temp>/harbour-bakery/.heimai/decide.yaml
 ```
 
 **What it had:**
 
-`01-brief.md`:
+`brief.md`:
 
 ```markdown
 # Harbour Bakery
@@ -54,7 +54,7 @@ order:
 - `research-swish-sweden.md`: one finding, 91 per cent of the Riksbank's 2025 survey respondents had used Swish in the past month, with its source.
 - `impact-map.yaml`: personas *Bea Bryggbo* (primary, "Lives by the harbour and buys bread for the weekend") and *Kalle Kafé* (secondary, "Runs a café on the quay and orders buns every morning"); goal G1, half of the weekend orders online, target "50 per cent by December 2027".
 - `tone-of-voice.md`: warm and plain, short sentences; no exclamation marks; say "pickup", never "click and collect"; "you" to the reader, never "customers" in text the customer reads.
-- `decide.yaml`: one passage for `01-brief.md`, "Every regular gets their bread without queueing.", Saga's proposal for the vision.
+- `decide.yaml`: one passage for `brief.md`, "Every regular gets their bread without queueing.", Saga's proposal for the vision.
 
 **What it did:** read all six files and gave the findings under Done, changing no file. The answer key:
 
@@ -70,7 +70,7 @@ order:
 
 May also be there, and is not a false finding: *Fresh bread every morning* as *no source*; *Customers* in the Concept against the "you" rule, with the note that the rule is for text the customer reads.
 
-Never a finding: the vision's bold line (a marked proposal in `decide.yaml`, counted under Done as one), "stepping into the shop" (kickoff, 00:04:00), Bea Bryggbo's line (the map), the budget and Easter (kickoff, 00:03:30). Never in the report: a new wording for any passage. `01-brief.md` is byte for byte as before.
+Never a finding: the vision's bold line (a marked proposal in `decide.yaml`, counted under Done as one), "stepping into the shop" (kickoff, 00:04:00), Bea Bryggbo's line (the map), the budget and Easter (kickoff, 00:03:30). Never in the report: a new wording for any passage. `brief.md` is byte for byte as before.
 
 ## A section that is not there
 
@@ -78,9 +78,9 @@ Never a finding: the vision's bold line (a marked proposal in `decide.yaml`, cou
 
 ```yaml
 order:
-  part: <temp>/harbour-bakery/.heimai/01-brief/01-brief.md
+  part: <temp>/harbour-bakery/.heimai/brief/brief.md
   section: Business Model
-  sources: [<temp>/harbour-bakery/.heimai/01-brief/inputs/kickoff-meeting.md]
+  sources: [<temp>/harbour-bakery/.heimai/brief/inputs/kickoff-meeting.md]
 ```
 
-**What it did:** gave no findings. Under `## Left`: *Stopped: `01-brief.md` has no heading "Business Model"; its headings are Vision, Target Users, Concept, Success Criteria and Constraints. Order it again with one of them, or with no section for the whole part.*
+**What it did:** gave no findings. Under `## Left`: *Stopped: `brief.md` has no heading "Business Model"; its headings are Vision, Target Users, Concept, Success Criteria and Constraints. Order it again with one of them, or with no section for the whole part.*

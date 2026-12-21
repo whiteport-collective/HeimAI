@@ -1,0 +1,33 @@
+// The presentation app's words (open-glass NFR12).
+export default {
+  en: {
+    emptyTitle: "No presentation yet",
+    empty: "This folder holds no presentation page yet (index.html).",
+    manus: "Script",
+    assets: "Assets",
+    slide: "Slide {n}",
+    conflict: "The deck changed since you opened it. Reload and write it again.",
+    failed: "It could not be saved.",
+    commit: "The slides' text from the script",
+    scriptMade: "The script written from the slides",
+    scriptLater: "The script shows here once the glass has read it.",
+    noSlidesText: "The page has no <section class=\"slide\"> to read the text from.",
+    noAssets: "No assets",
+    noAssetsText: "Images, a PDF export and other files put in the deck's folder show here.",
+  },
+  sv: {
+    emptyTitle: "Ingen presentation än",
+    empty: "Mappen har ingen presentationssida än (index.html).",
+    manus: "Manus",
+    assets: "Assets",
+    slide: "Bild {n}",
+    conflict: "Decket har ändrats sedan du öppnade det. Ladda om och skriv igen.",
+    failed: "Det gick inte att spara.",
+    commit: "Bildernas text från manuset",
+    scriptMade: "Manuset skrivet från bilderna",
+    scriptLater: "Manuset visas här när glaset har läst det.",
+    noSlidesText: "Sidan har ingen <section class=\"slide\"> att läsa texten ur.",
+    noAssets: "Inga assets",
+    noAssetsText: "Bilder, en PDF-export och andra filer i deckets mapp visas här.",
+  },
+}

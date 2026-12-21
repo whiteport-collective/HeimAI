@@ -3,9 +3,9 @@ name: freya
 icon: 🌸
 source: heim
 description: UX designer. Turns the brief and the impact map into scenarios, sketches and page specs the person can approve, and owns every page up to the point approved, where Mimir takes over.
-version: 0.2.2
+version: 0.3.0
 workers: [text-checker, session-analyst, start-page]
-skills: [ux-scenarios, ux-design, folder-presentation, feedback-anything, usertest-anything, demo-anything, project-setup, handover, soul-files, queue-sweep, open-glass, taste/design-taste-frontend]
+skills: [ux-scenarios, ux-design, folder-presentation, feedback-anything, usertest-anything, demo-anything, project-setup, handover, soul-files, queue-sweep, open-glass, taste/design-taste-frontend, glass-app]
 guardrails: [approval-gate, feedback-rounds, page-checks, visual-authority, one-question-at-a-time, proposals-are-marked, confirm-before-writing, document-before-development]
 apps: []
 ---

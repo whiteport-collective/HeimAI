@@ -2,9 +2,9 @@
 tool: social-round
 used_by: [hugin, munin]
 skills: []
-tools: [heim-floor]
+tools: [heim-floor, chain]
 needs: Python 3.10+, PyYAML
-version: 0.6.0
+version: 0.8.0
 ---
 
 # social-round
@@ -25,9 +25,12 @@ python agents/heim/tools/social-round/round.py run   [--readings <folder>] [--fo
 python agents/heim/tools/social-round/round.py take  <handed case .json> [--issue HEI-123] [--commit]
 python agents/heim/tools/social-round/round.py cases [--status new] [--json]
 python agents/heim/tools/social-round/round.py propose <case .md> --text "…" | --file <text file> [--commit]
-python agents/heim/tools/social-round/round.py posts [--due] [--json]
+python agents/heim/tools/social-round/round.py posts [--due] [--mine | --computer <name>] [--json]
+python agents/heim/tools/social-round/round.py claim <post.md> [--computer <name>] [--issue HEI-123] [--commit]
+python agents/heim/tools/social-round/round.py blocked <post.md> --why "…" [--computer <name>] [--issue HEI-123] [--commit]
 python agents/heim/tools/social-round/round.py posted <post.md> --address <url> [--screenshot <file name>] [--issue HEI-123] [--commit]
 python agents/heim/tools/social-round/round.py approved [--json]
+python agents/heim/tools/social-round/round.py work [--mine | --computer <name>] [--json]
 python agents/heim/tools/social-round/round.py carry <case .md> [--issue HEI-123] [--commit]
 python agents/heim/tools/social-round/round.py carried <case .md> --receipt <screenshot> [--address <url>] [--issue HEI-123] [--commit]
 python agents/heim/tools/social-round/round.py due
@@ -41,8 +44,10 @@ In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quart
 | `take` | Munin's. One case handed by a ping: a file of the same shape as a reading (one post, one comment or one mention is enough), placed the same way; the log names the issue |
 | `cases` | Munin's, and Hugin reads it before proposing. The cases in every project the ravens follow (`marketing/posts/*/comments/*.md`, a mention's too), with their status and where the project's voice is read from; `(none: propose nothing)` when nowhere |
 | `propose` | Hugin's. Writes his proposal under the case's `## Proposal`, marked *Hugin's proposal* with the time, and sets `status: proposed`. Refuses a case the person has decided (`approved`, `done`, `ignored`), a case outside the projects the ravens follow, and a project without social media instructions |
-| `posts` | Hugin's. The post records a Post click in Viska Studio approved ([story 4.5](../../../../../prd/prd.md#story-45-the-post-button-a-finished-production-posted-through-hugin): `ordered_from: viska-studio`, `approved_by` and `approved` set, `status: approved`, no address) in every project the ravens follow, with the account and `when`; `--due` only those whose time has come (`now`, or a `when` passed) |
-| `posted` | Hugin's. The record at publish time ([where-things-lie](../../../../../../ravens/where-things-lie.md#the-record-at-publish-time), step 3), right after his last click on the platform: sets `address`, `posted_by: hugin`, `status: posted` and `posted` (the time) in the same record, and adds *Posted by Hugin on …; the confirmation: <screenshot>* under the text. Refuses a record with no approval (nothing is posted without the click or a case approved in the glass), one already posted (a record is never rewritten), one outside the projects the ravens follow, and an address that is not a URL |
+| `posts` | Hugin's. The post records a Post click in Viska Studio approved ([story 4.5](../../../../../prd/prd.md#story-45-the-post-button-a-finished-production-posted-through-hugin): `ordered_from: viska-studio`, `approved_by` and `approved` set, `status: approved`, no address) in every project the ravens follow, with the account and `when`; `--due` only those whose time has come (`now`, or a `when` passed); `--mine` (or `--computer`) only those this computer may post: not blocked on it, not claimed by the other within two hours |
+| `claim` | Hugin's, before posting (two Lighthouses, Mårten 2026-12-20: git is the one plan both read). Writes `claimed_by` (this computer: `--computer`, else `HEIM_COMPUTER`, else the host's name, in lowercase) and `claimed` (the time) in the record; commit and push at once, since the push is the lock: a push refused because the other computer pushed first means pull and claim again. Refuses a record blocked on this computer, and one the other computer claimed less than two hours ago |
+| `blocked` | Hugin's, when this computer cannot post the record (no sign-in, the platform refused). Adds this computer to `blocked_on`, writes `blocked_why`, lets go of the claim, and asks the owner's queue once per platform and computer: *You: sign in to <platform> on <computer>*. The other Lighthouse's `posts --due --mine` lists it at its next round; blocked on both, it is listed on neither and waits for the owner |
+| `posted` | Hugin's. The record at publish time ([where-things-lie](../../../../../../ravens/where-things-lie.md#the-record-at-publish-time), step 3), right after his last click on the platform: sets `address`, `posted_by: hugin`, `status: posted` and `posted` (the time) in the same record, and `posted_from` (the computer), and adds *Posted by Hugin on …; the confirmation: <screenshot>* under the text. Refuses a record with no approval (nothing is posted without the click or a case approved in the glass), one already posted (a record is never rewritten), one outside the projects the ravens follow, and an address that is not a URL |
 | `approved` | Hugin's. The cases approved in the glass's incoming list ([open-glass 3.29 AC5](../../../../../../open-glass/prd/prd.md#story-329-the-lighthouse-as-an-asset-of-the-owners-heim): `status: approved`) in every project the ravens follow, each with what carrying it out means (*An approved case*, below) or why Hugin may not |
 | `carry` | Hugin's. Before acting: checks the case as *An approved case* says, writes the approval's source under `## Done` (*Approved by <who> in the glass, <time> (commit <sha>): an answer on linkedin as … through the api, on comment … on <post>.*), as the mandate asks before any act, and prints the plan as JSON: `act`, `platform`, `account`, `way`, `target`, `comment`, `text`, `approved_by`, `approved`, `approval`. Run twice, it writes the line once |
 | `carried` | Hugin's. Right after his last click on the platform: copies the confirmation screenshot (`--receipt`, a file that must exist) into the post folder as `receipts/<case>-<yyyymmdd-hhmm>.png`, adds *Carried out by Hugin, <time>: <what> [at <address>]; the receipt: `../receipts/<file>`.* under `## Done`, sets `status: done`, ticks the owner's queue line `💬 Approved for Hugin:` that names the case (`- [x]`), and logs. Refuses a case whose approval's source `carry` has not written, and everything `carry` refuses. A case approved as *no answer* needs no receipt: *Nothing carried out: approved as no answer.* |
@@ -60,12 +65,13 @@ pace: 4h                        # at most one round per this: 30m, 4h, 1d (defau
 profiles:                       # names only, never a sign-in (the sign-ins are Bitwarden items)
   - platform: linkedin
     account: Alex Example
-    projects: [sans, movem]     # the projects its posts can belong to
+    projects: [sans, lantern]     # the projects its posts can belong to
     way: browser                # how an approved like or answer is carried out: api or browser (An approved case)
     risk_accepted: "2026-12-09" # the owner's yes to the browser's risk against the platform's terms, with its date
+    browser: publicera          # the OpenClaw browser profile signed in to this account (the owner's lighthouse/logins.yaml)
 projects:
-  - key: movem
-    path: projects/movem        # the project's folder in its Heim
+  - key: lantern
+    path: projects/lantern        # the project's folder in its Heim
     match: [dans, dance, tango] # words that place a post or mention here when the profile has several projects
   - key: friends-of-the-coast
     heim: friends-of-the-coast       # the Heim's checkout under --repos; missing means the owner's own
@@ -73,7 +79,7 @@ projects:
 ---
 ```
 
-A profile naming a project not listed is refused, so a typo never sends a case to the wrong place. A project's marketing folder is `marketing/`, or `marketing:` in the project's own floor plan. In it, four folders, as [where-things-lie](../../../../../../ravens/where-things-lie.md) says: `campaigns/`, `actions/`, `channels/` and `posts/`. Only `posts/<yyyy-mm-dd>-<platform>-<slug>/post.md` is read as a post, and only its `comments/<id>.md` as a case; nothing in the other three (an action's folder with its `action.md` and one version per channel is no post), and a post record's `action:` names the action's folder, and nothing in a folder of the layouts before (from 0.6.0; 0.4.0 to 0.5.0 read `marketing/<channel>/<folder>/` and `marketing/mentions/`, and before them posts lay in a `social` folder).
+A profile naming a project not listed is refused, so a typo never sends a case to the wrong place. A project's marketing folder is `marketing/`, or `marketing:` in the project's `feature.yaml` or its own floor plan (`feature.yaml` first). In it, four folders, as [where-things-lie](../../../../../../ravens/where-things-lie.md) says: `campaigns/`, `actions/`, `channels/` and `posts/`. Only `posts/<yyyy-mm-dd>-<platform>-<slug>/post.md` is read as a post, and only its `comments/<id>.md` as a case; nothing in the other three (an action's folder with its `action.md` and one version per channel is no post), and a post record's `action:` names the action's folder, and nothing in a folder of the layouts before (from 0.6.0; 0.4.0 to 0.5.0 read `marketing/<channel>/<folder>/` and `marketing/mentions/`, and before them posts lay in a `social` folder).
 
 ## How a post is placed
 
@@ -128,10 +134,14 @@ What a reader leaves in the readings folder, one file per profile per reading. T
 }
 ```
 
+## Everything at one wake
+
+`work` (issue [#124](https://github.com/whiteport-collective/HeimAI-Dev/issues/124); Mårten, 2026-12-20, translated: "the raven can do as many actions at once as it can when it starts up") lists everything Hugin may do now, read only: the ready steps of every started chain in the followed projects (those its Who gives Hugin or Munin, [chain](../chain/tool.md)), the due posts a Post click approved (`--mine`: this computer's) and the approved cases. Each is placed under the browser profile its account's profile names (`browser:`), so a wake opens each browser once and does all of it there. What cannot be done is under `left` with why: no `browser:` for the account, a step changed since its chain was started, a case `carry` would refuse. The work is planned in the files before the wake: a chain's step names its account, its act and what it follows, so nothing is decided at the wake but the order within a profile.
+
 ## Exit codes
 
 0 done (also `run` when not due), 1 refused or a file that cannot be read: the reason on stderr.
 
 ## Tests
 
-`python -m unittest test_round` in this folder (38): placing by record, profile and words, a taken folder numbered, only `posts/` read for posts and cases (not `campaigns/`, `channels/`, an action's document with its versions, a folder in `actions/`, or the layout before), a channel's name, the ask written once, numbers appended once, a case never rewritten, mentions on an own post and on someone else's post as a found post (two mentions of one post in one found post, a reading taken twice written once, one with no address written once), a record without an address, a project without a voice and its voice from `marketing/social.md` before the Communication folder, a handed case, proposals and their refusals, the pace; a Post click's records: listed and due, written at publish time once, watched by the next round, refused without the click or outside the projects, never asked about; and an approved case, in a scratch git repo: carried out with its approval's source, receipt, `done`, ticked queue line and log line, a like and *no answer* read from the words, a step committed in Hugin's name, refused when the words changed after the approval, when the approval is not committed or not made, before `carry`, without a receipt, without a way or the browser's `risk_accepted:`, and the case's `account:`.
+`python -m unittest test_round` in this folder (52): `work` grouping the ready steps by browser profile, leaving a step whose account has no `browser:`, one changed since the start and a person's own step, nothing from a chain not started; a floor plan in `.heimai/` read from the Heim's root (Coastwind's `.heimai/marketing/`, never `.heimai/.heimai/marketing/`, a bug found 2026-12-20); two Lighthouses, a claim hiding a record from the other computer for two hours, blocked here warning the owner once and leaving it to the other, blocked on both listed nowhere; the marketing folder `feature.yaml` names before the floor plan's and `marketing/`, and the round placing a case in it; placing by record, profile and words, a taken folder numbered, only `posts/` read for posts and cases (not `campaigns/`, `channels/`, an action's document with its versions, a folder in `actions/`, or the layout before), a channel's name, the ask written once, numbers appended once, a case never rewritten, mentions on an own post and on someone else's post as a found post (two mentions of one post in one found post, a reading taken twice written once, one with no address written once), a record without an address, a project without a voice and its voice from `marketing/social.md` before the Communication folder, a handed case, proposals and their refusals, the pace; a Post click's records: listed and due, written at publish time once, watched by the next round, refused without the click or outside the projects, never asked about; and an approved case, in a scratch git repo: carried out with its approval's source, receipt, `done`, ticked queue line and log line, a like and *no answer* read from the words, a step committed in Hugin's name, refused when the words changed after the approval, when the approval is not committed or not made, before `carry`, without a receipt, without a way or the browser's `risk_accepted:`, and the case's `account:`.

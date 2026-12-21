@@ -8,7 +8,7 @@ needs: Python 3.10+, PyYAML; ffmpeg and ffprobe for posters, durations and the s
 customizable: [settings, theme, texts, plugins]   # story 5.11: the points a Heim customizes it at; see Customizing it
 forkable: [static/]                              # files the studio reads from the customization in place of its own (a fork)
 copied_from: a client's Viska Studio (2026-11-18); the client keeps its own studio unchanged
-version: 0.1.0
+version: 0.1.2
 ---
 
 # Viska Studio (`viska-studio`)

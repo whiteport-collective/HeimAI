@@ -5,7 +5,7 @@ owner: idun
 used_by: [idun]
 skills: [onboarding]
 needs: Python 3.10+; the keys tool and the Bitwarden tool; Node.js with npx (wrangler) for the Worker
-version: 0.1.0
+version: 0.2.0
 ---
 
 # r2-setup
@@ -23,10 +23,10 @@ A second run changes nothing: every step first reads what is there (the bucket, 
 ## Running it
 
 ```
-python r2_setup.py [--heim <folder>] [--glass <https origin>]… [--repo owner/name] [--account <id>] [--dry] [--rotate]
+python r2_setup.py [--heim <folder>] [--glass <https origin, or http://localhost:<port> for a glass on this computer>]… [--repo owner/name|owner/*]… [--name <storage>] [--account <id>] [--dry] [--rotate]
 ```
 
-In HeimAI-Dev the path is `heimdocs/04-projects/agents-quarters/delivery/agents/heim/tools/r2-setup/r2_setup.py`. The Cloudflare token is the keys tool's `heim/cloudflare` (`--token-key` for another name); the tool starts itself again through `keys.py run`, so the agent never sees the value. The repo is read from `origin`, the account is the token's only account, the Worker's source is found as `storage/worker.ts` in the glass's app folder above the tool (`--app` for another). `--rotate` replaces the R2 key: Cloudflare shows a key's secret once, so a key that exists in Cloudflare but not on this device is never guessed at.
+In HeimAI-Dev the path is `heimdocs/04-projects/agents-quarters/delivery/agents/heim/tools/r2-setup/r2_setup.py`. The Cloudflare token is the keys tool's `heim/cloudflare` (`--token-key` for another name); the tool starts itself again through `keys.py run`, so the agent never sees the value. The repo is read from `origin`, the account is the token's only account, the Worker's source is found as `storage/worker.ts` in the glass's app folder above the tool (`--app` for another). **One storage for several repos** (Mårten, 2026-12-15, translated: "all Whiteport repos are to have access"): `--repo` is repeatable, and `owner/*` takes every repo of that owner, now and later (the storage Worker matches it; GitHub still decides per person). `--name` names the bucket, the Worker and the keys (`<name>-previews`, `storage-<name>`, `r2-<name>-*`) instead of the Heim; each Heim that shares the storage runs the tool with the same `--name` and `--repo` list, which only writes its own floor plan's line. `--rotate` replaces the R2 key: Cloudflare shows a key's secret once, so a key that exists in Cloudflare but not on this device is never guessed at.
 
 ## What only the person can do
 

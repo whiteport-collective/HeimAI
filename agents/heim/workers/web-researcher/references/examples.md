@@ -14,14 +14,14 @@ order:
   question: "How common is it in Sweden to pay with Swish, and is Swish used to pay for online orders from small food shops such as bakeries?"
   kind: market
   about: "An ordering site for a pickup-only bakery in a Swedish harbour town, for its regular customers; project harbour-bakery"
-  brief: <temp>/harbour-bakery/.heimai/01-brief/01-brief.md
+  brief: <temp>/harbour-bakery/.heimai/brief/brief.md
   market: Sweden
   languages: [sv, en]
   since: 2024-01-01
-  out: <temp>/harbour-bakery/.heimai/01-brief/inputs/research-swish-sweden.md
+  out: <temp>/harbour-bakery/.heimai/brief/inputs/research-swish-sweden.md
 ```
 
-**What it had:** the made-up `01-brief.md`, whose Target Users hold two personas, *Bea Bryggbo (she)*, who lives by the harbour and orders bread for the weekend, and *Kalle Kafé (he)*, who runs a café and orders buns every morning; and an empty `inputs/`.
+**What it had:** the made-up `brief.md`, whose Target Users hold two personas, *Bea Bryggbo (she)*, who lives by the harbour and orders bread for the weekend, and *Kalle Kafé (he)*, who runs a café and orders buns every morning; and an empty `inputs/`.
 
 **What it did:** searched in Swedish and English, read the Riksbank's payments report and what else it cited, and wrote `research-swish-sweden.md`. The answer key, what the file must hold:
 
@@ -46,7 +46,7 @@ order:
   kind: market
   about: "An ordering site for a pickup-only bakery in a Swedish harbour town, for its regular customers; project harbour-bakery"
   market: Sweden
-  out: <temp>/harbour-bakery/.heimai/01-brief/inputs/research-owner-feeling.md
+  out: <temp>/harbour-bakery/.heimai/brief/inputs/research-owner-feeling.md
 ```
 
 **What it did:** searched nothing, fetched nothing and wrote no file. Under `## Left`: *Stopped: the question asks for the owner's own view (what she wants customers to feel, the site's tone), which only she can answer, in the brief's dialogue; the web can only support a proposal there. If it helps, order a question the web can answer, such as how comparable Swedish bakeries' sites speak to their customers (kind: competitors).*

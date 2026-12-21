@@ -10,13 +10,13 @@ The brief is what everything in this Heim is checked against: why it exists, for
 When it is written, this folder holds:
 
 - `overview.html`, the brief at a glance, a slide per document
-- `01-brief.md`, the brief itself
+- `brief.md`, the brief itself
 - `inputs/`, everything the brief builds on, with `sources.md`
-- `10-solution.md`, the solution and its platform requirements, when something is to be built
-- `11-design-system.md`, style, colour, imagery and assets, when they come up
-- `20-marketing.md`, the channels, the voice, the language and the audiences, when they come up
-- `21-keyword-analysis.md`, when search matters
-- `22-term-sheet.md`, when the work is a partnership
+- `solution.md`, the solution and its platform requirements, when something is to be built
+- `design-system.md`, style, colour, imagery and assets, when they come up
+- `marketing.md`, the channels, the voice, the language and the audiences, when they come up
+- `keyword-analysis.md`, when search matters
+- `term-sheet.md`, when the work is a partnership
 
 ## Start the work
 
@@ -36,13 +36,13 @@ Briefen är det som allt i den här Heimen prövas mot: varför den finns, för 
 När den är skriven innehåller den här mappen:
 
 - `overview.html`, briefen i korthet, en sida per dokument
-- `01-brief.md`, själva briefen
+- `brief.md`, själva briefen
 - `inputs/`, allt briefen bygger på, med `sources.md`
-- `10-solution.md`, lösningen och dess plattformskrav, när något ska byggas
-- `11-design-system.md`, stil, färg, bildspråk och tillgångar, när de kommer upp
-- `20-marketing.md`, kanalerna, rösten, språket och målgrupperna, när de kommer upp
-- `21-keyword-analysis.md`, när sökbarhet spelar roll
-- `22-term-sheet.md`, när arbetet är ett partnerskap
+- `solution.md`, lösningen och dess plattformskrav, när något ska byggas
+- `design-system.md`, stil, färg, bildspråk och tillgångar, när de kommer upp
+- `marketing.md`, kanalerna, rösten, språket och målgrupperna, när de kommer upp
+- `keyword-analysis.md`, när sökbarhet spelar roll
+- `term-sheet.md`, när arbetet är ett partnerskap
 
 ## Börja arbetet
 

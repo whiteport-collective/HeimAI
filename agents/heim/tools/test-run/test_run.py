@@ -2,7 +2,8 @@
 """Run a project's own tests and report pass or fail per suite. See tool.md.
 
 The suites are found, in this order: --command; the `test:` lines in the project's platform
-requirements (in 01-brief/10-solution.md, 20-platform-requirements.md before decision 52, else the Heim's); the code's package.json
+requirements (in brief/solution.md, read as 01-brief/10-solution.md in a Heim not yet moved, and
+20-platform-requirements.md before decision 52, else the Heim's); the code's package.json
 (`test` and every `test:*` script); a Playwright, Vitest or Jest config when package.json has no
 test script; pyproject.toml or a tests/ folder (pytest when installed, else unittest).
 """
@@ -24,7 +25,9 @@ except ImportError:  # heim-floor not beside this tool: fall back to the nearest
     floor = None
 
 NPM_DEFAULT = "no test specified"
-REQ_NAMES = ("10-solution.md", "20-platform-requirements.md", "04-platform-requirements.md", "platform-requirements.md")
+# the new name first, then the numbered names of a Heim not yet moved (open-glass story 8.8 AC6) and before decision 52
+REQ_NAMES = ("solution.md", "10-solution.md", "20-platform-requirements.md", "04-platform-requirements.md", "platform-requirements.md")
+BRIEF_FOLDERS = ("brief", "01-brief")
 TEST_LINE = re.compile(r"^\s*(?:[-*]\s*)?\**`?test(?:\s*\(([^)]+)\))?`?\**\s*:\s*`?([^`]+?)`?\s*$", re.I)
 
 # Lines that say what failed; when none match, the last lines are shown instead.
@@ -79,10 +82,14 @@ def requirement_lines(project: Path | None, heim: str | None) -> list[tuple[str,
     """(suite, command, where) from `test:` lines in the platform requirements."""
     folders = []
     if project:
-        folders.append(project / "01-brief")
+        folders += [project / b for b in BRIEF_FOLDERS]
     if floor is not None:
         try:
-            folders.append(floor.load(start=project or ".", heim=heim).heimdocs / "01-brief")
+            f = floor.load(start=project or ".", heim=heim)
+            key = f.config.get("brief")
+            if isinstance(key, str) and key.strip():
+                folders.append((f.root if f.format == 2 else f.heimdocs) / key.strip())
+            folders += [f.heimdocs / b for b in BRIEF_FOLDERS]
         except floor.FloorError:
             pass
     for folder in folders:

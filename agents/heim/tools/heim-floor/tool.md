@@ -3,7 +3,7 @@ tool: heim-floor
 used_by: [saga, freya, mimir, idun]
 skills: [brief, impact-map, project-setup]
 needs: Python 3.10+
-version: 0.1.0
+version: 0.2.0
 ---
 
 # heim-floor
@@ -30,10 +30,13 @@ import floor
 f = floor.load(heim=args.heim)          # raises floor.FloorError
 f.root, f.name, f.heimdocs, f.projects, f.sessions, f.governance, f.agents, f.woken
 floor.agents_of(config, fmt)            # (the agents folder or None, the woken agents)
+floor.glass_of(f); floor.owner_of(f, key); floor.app_folders(f, app); floor.app_folder(f, app, near=None)
 floor.brand_folder(f); floor.brand_target(f); floor.own_brand_target(f); floor.impact_map_folder(f); floor.templates_dir(__file__); floor.read_yaml(path)
 ```
 
 `floor.add_structure_line(text, key, line)` and `floor.remove_structure_line(text, key)` edit the `structure:` block of a floor plan's text for the scripts that make or remove a folder; `floor.made(root)` reads the ledger's last field, so a script name with a space is read right.
+
+**A folder found by its app** (open-glass story 8.2, decision 62). In a Heim whose floor plan has `glass:`, a tool asks for the folder an app runs, never for a folder's name, so the person may rename or move any folder: `floor.app_folder(f, "impact-map", near=<where the tool works>)` gives the nearest one (None when none runs it, or when two are equally near: then the tool asks), `floor.app_folders(f, app)` every one (several impact maps or briefs in one Heim), `floor.owner_of(f, key)` the app that owns a folder by its path under `.heimai/` (the nearest entry with apps above it, else `folder`). `impact_map_folder` asks the impact map app first. `glass_of` needs PyYAML for the nested map.
 
 **The ledger** (story 5.21 AC9): `floor.stamp(path, script, kind)` appends one line, `<date> <script> <kind> <path>`, to `.heimai/made.log` in the outermost Heim of the same git checkout, the path relative to that Heim; a line already there is not written twice, and a Heim's own root is stamped as its floor plan. `floor.made(root)` returns the paths. Every script that makes a structure calls `stamp` when it writes (heim-scaffold `create`, `sub-heim` and `add-person`, project-scaffold, brief `new`, presentation `new`, thread, field, impact-map `new`, scenario `new`); `rule-check` reads the file and reports a structure with no line (`by-hand`). A script that makes a new kind of structure calls `stamp`, and `rule-check`'s `STRUCTURE_FILES` learns its marker.
 

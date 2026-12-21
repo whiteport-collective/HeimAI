@@ -293,6 +293,14 @@ class Reader(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(len(json.loads(out)), 2)
 
+    def test_marketing_key_in_the_project_feature_yaml_before_the_floor_plan(self):
+        (self.project / "heim.yaml").write_text("heim: 1\nname: Pottery school\nmarketing: comms/\n", encoding="utf-8")
+        (self.project / "feature.yaml").write_text("feature: Pottery school\nmarketing: 03-social-media/\n", encoding="utf-8")
+        shutil.move(str(self.project / "marketing"), str(self.project / "03-social-media"))
+        code, out, _ = self.r("plan", *self.order, "--posts", "due")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(json.loads(out)), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

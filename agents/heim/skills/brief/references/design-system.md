@@ -1,4 +1,4 @@
-# The design system: `11-design-system.md` and the brand's design system
+# The design system: `design-system.md` and the brand's design system
 
 Read it when style, references, colour, typography, imagery or the brand's assets come up. A design system has three parts (decision 51): the **visual identity** (`visual-identity.md`, how everything looks and moves), the **visual assets** (`assets/`: the logo, the fonts, the images, the moodboard) and the **design tokens with the component library** (`brand.tokens.json`, `tokens.css`, `components/`). The tone of voice is not part of it; it lies beside it in the brand folder. This reference is about the visual identity. The aim is an identity drawn from real examples the person has reacted to, so nobody later has to guess what "more modern" means.
 

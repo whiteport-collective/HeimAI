@@ -25,7 +25,7 @@ class NewMap(unittest.TestCase):
     def test_the_map_starts_in_the_default_folder_filled_and_checked(self):
         r = new("--heim", str(self.root), "--project", "Sommarkafé", "--person", "Åsa")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        y = (self.root / ".heimai" / "02-impact-map" / "impact-map.yaml").read_text(encoding="utf-8")
+        y = (self.root / ".heimai" / "impact-map" / "impact-map.yaml").read_text(encoding="utf-8")
         self.assertIn('project: "Sommarkafé"', y)
         self.assertNotIn("{{", y)
         self.assertIn("Result: valid", r.stdout)
@@ -33,7 +33,7 @@ class NewMap(unittest.TestCase):
 
     def test_a_second_run_leaves_the_map_as_it_is_and_workshops_are_numbered(self):
         new("--heim", str(self.root))
-        mp = self.root / ".heimai" / "02-impact-map" / "impact-map.yaml"
+        mp = self.root / ".heimai" / "impact-map" / "impact-map.yaml"
         mp.write_text(mp.read_text(encoding="utf-8") + "# mine\n", encoding="utf-8")
         r = new("--heim", str(self.root), "--workshop", "The goals")
         self.assertIn("exists", r.stdout)
@@ -41,6 +41,14 @@ class NewMap(unittest.TestCase):
         new("--heim", str(self.root), "--workshop", "Hanna's forces")
         names = sorted(p.name for p in mp.parent.glob("workshop-*.md"))
         self.assertEqual(names, ["workshop-1-the-goals.md", "workshop-2-hanna-s-forces.md"])
+
+    def test_an_old_numbered_folder_is_still_the_heims_map_and_none_is_made_beside_it(self):
+        old = self.root / ".heimai" / "02-impact-map"
+        old.mkdir()
+        r = new("--heim", str(self.root))
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue((old / "impact-map.yaml").is_file())
+        self.assertFalse((self.root / ".heimai" / "impact-map").exists())
 
     def test_a_folder_the_floor_plan_does_not_name_is_said(self):
         r = new(str(self.root / ".heimai" / "maps" / "x"), "--heim", str(self.root))

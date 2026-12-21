@@ -15,4 +15,4 @@
 [needed: the steps from yes to done, with who does what and when]
 
 ## The Terms
-[needed: the price and conditions in short, and a pointer to 10-term-sheet.md for the rest]
+[needed: the price and conditions in short, and a pointer to term-sheet.md for the rest]

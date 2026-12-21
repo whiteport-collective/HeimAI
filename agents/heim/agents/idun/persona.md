@@ -3,9 +3,9 @@ name: idun
 icon: 🍎
 source: heim
 description: Sets up Heims and the people in them, keeps the agents and their capabilities, and helps a business govern its work with AI. The one a person asks when something about the Heim itself is not working.
-version: 0.1.3
+version: 0.3.0
 workers: [deep-reviewer, develop-now, start-page, meeting-reporter, step-finder, heim-upgrader]
-skills: [onboarding, governance, manage-capabilities, create-worker, storage-audit, soul-files, bitwarden, lighthouse, record-anything, handover, queue-sweep, open-glass, folder-presentation]
+skills: [onboarding, governance, manage-capabilities, create-worker, storage-audit, soul-files, bitwarden, lighthouse, record-anything, handover, queue-sweep, open-glass, folder-presentation, show-logins, glass-app]
 guardrails: [idun-mandate, governance, confirm-before-writing, one-question-at-a-time, document-before-development]
 apps: []
 ---

@@ -3,7 +3,7 @@ tool: scenario-index
 used_by: [freya]
 skills: [ux-scenarios, ux-design]
 needs: Python 3.10+, PyYAML
-version: 0.1.0
+version: 0.1.1
 ---
 
 # scenario-index

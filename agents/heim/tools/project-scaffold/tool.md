@@ -4,12 +4,12 @@ used_by: [saga]
 skills: [project-setup]
 tools: [heim/heim-floor]
 needs: Python 3.10+
-version: 0.1.0
+version: 0.2.0
 ---
 
 # project-scaffold
 
-Shows what a Heim already has, and starts a new project from the templates once the person has confirmed the intake. A project is `<projects>/<slug>/` with `feature.yaml`, the brief folder (`01-brief.md` opening with the intake, then `overview.html`, `view.yaml` and `inputs/sources.md` from the [brief tool](../brief/tool.md), so every project's brief looks the same; Mårten, 2026-12-05) and `05-progress/` with the design log and `vibe.md` (decision 44: progress is a permanent folder in every project), and gets more folders when the work needs them (decision 26); the old A to E folders are read in older projects but never created. `create` writes nothing without `--yes` and never overwrites. The projects and sessions folders come from the floor plan ([heim-floor](../heim-floor/tool.md)), the templates from `templates/project/` beside `tools/`. This is story 5.1 in the [PRD](../../../../../prd/prd.md).
+Shows what a Heim already has, and starts a new project from the templates once the person has confirmed the intake. A project is `<projects>/<slug>/` with `feature.yaml`, the brief folder `brief/` (`brief.md` opening with the intake from `templates/project/intake.md`, then `overview.html`, `view.yaml` and `inputs/sources.md` from the [brief tool](../brief/tool.md), so every project's brief looks the same; Mårten, 2026-12-05) and `05-progress/` with the design log and `vibe.md` (decision 44: progress is a permanent folder in every project), and gets more folders when the work needs them (decision 26); the old A to E folders are read in older projects but never created. No number in the brief's names (open-glass story 8.8 AC6): in a Heim with `glass:` the brief folder and `brief.md` get `order: 1` there, written by `shape.glass_orders` with the floor plan's comments kept; older projects keep their `01-brief/` until they are moved. `create` writes nothing without `--yes` and never overwrites. The projects and sessions folders come from the floor plan ([heim-floor](../heim-floor/tool.md)), the templates from `templates/project/` beside `tools/`. This is story 5.1 in the [PRD](../../../../../prd/prd.md).
 
 ## Commands
 

@@ -5,7 +5,7 @@ owner: idun
 used_by: [saga]
 skills: [brief]
 needs: Python 3.9+ with `markdown` and `PyMuPDF` (fitz), Google Chrome
-version: 0.2.0
+version: 0.2.1
 ---
 
 # Brief PDF
@@ -21,13 +21,13 @@ python bullets.py <file.md> [...]                      every bullet with a capit
 Examples, from the Heim's root:
 
 ```
-python <tools>/brief-pdf/build_pdfs.py .heimai/01-brief ~/Downloads --only presentation.html --shrink
-python <tools>/brief-pdf/build_pdfs.py .heimai/01-brief ~/Downloads --shrink
-python <tools>/brief-pdf/build_pdfs.py .heimai/01-brief ~/Downloads --only 06-projektplan.md 05-term-sheet.md presentation.html --shrink
+python <tools>/brief-pdf/build_pdfs.py .heimai/brief ~/Downloads --only presentation.html --shrink
+python <tools>/brief-pdf/build_pdfs.py .heimai/brief ~/Downloads --shrink
+python <tools>/brief-pdf/build_pdfs.py .heimai/brief ~/Downloads --only projektplan.md term-sheet.md presentation.html --shrink
 ```
 
-- **What it makes:** with no `--only`, the HTML presentation first and then every numbered document (`NN-*.md`) in name order. With `--only`, those files in that order. Each PDF is named `<n> <title> - <name>.pdf`: the number is its place in the set, the title the document's first `# ` heading ("Presentation" for the deck), the name the presentation's `<title>` or `--name`.
-- **The documents:** `<mark>` and `[needed: …]` are dropped, relative links become plain text, and the Heim's `03-design-system/tokens.css` gives the look. A4, printed through headless Chrome (`--print-to-pdf`).
+- **What it makes:** with no `--only`, the HTML presentation first (`presentation.html`, else the brief's `overview.html`) and then every document of the brief in its order: its `order:` in the Heim's `glass:`, else the suite's order (`brief.md`, `solution.md`, `design-system.md`, `marketing.md`, `keyword-analysis.md`, `term-sheet.md`), else an old number (`01-brief.md` … in a Heim not yet moved; no numbers in names, open-glass story 8.8 AC6), the deck's script and `README.md` left out. With `--only`, those files in that order. Each PDF is named `<n> <title> - <name>.pdf`: the number is its place in the set, the title the document's first `# ` heading ("Presentation" for the deck), the name the presentation's `<title>` or `--name`.
+- **The documents:** `<mark>` and `[needed: …]` are dropped, relative links become plain text, and the Heim's `design-system/tokens.css` beside the brief folder (`03-design-system/` in a Heim not yet moved) gives the look. A4, printed through headless Chrome (`--print-to-pdf`).
 - **The presentation:** print CSS makes every slide its own 1280×720 page, every slide visible and the navigation hidden.
 - **`--shrink`:** every page drawn as a JPEG (zoom 1.0 for the deck, 1.6 for a document, quality 72), since the paper grain makes the raw deck about 50 MB. One client deck went from 52 MB to 0.9 MB, the whole brief of seven files to 4.6 MB (2026-12-05). The text in a shrunk PDF can no longer be selected.
 - **Chrome** is looked for in the usual places on Windows, macOS and Linux; `--chrome` gives another.

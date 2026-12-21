@@ -201,7 +201,35 @@ def cmd_create(a) -> int:
     code = plan.show_and_write(a.yes)
     if a.yes and floor is not None and root.is_dir():
         floor.stamp(root, "heim-scaffold create", "heim")
+    if a.yes and code == 0 and floor is not None:
+        code = start_brief_and_map(root)
     return code
+
+
+def start_brief_and_map(root: Path) -> int:
+    """A Heim has its brief and its impact map from the first minute, empty (HEI-59, PRD 5.21 AC18): the
+    Heim's, never a project's. brief.py new and impact-map/new.py write them, every place `[needed: ...]`, in
+    `brief/` and `impact-map/` (no numbers in names, open-glass story 8.8 AC6); in a Heim with `glass:` their order
+    there is the brief first, the impact map second."""
+    rc = 0
+    f = floor.load(heim=str(root))
+    orders = {}
+    for (key, tool, verb), order in zip((("brief", "brief/brief.py", ["new"]), ("impact_map", "impact-map/new.py", [])), (1, 2)):
+        folder = root / str(f.config.get(key) or "").rstrip("/")
+        orders[folder] = order
+        r = subprocess.run([sys.executable, str(HERE.parent / tool), *verb, str(folder), "--heim", str(root)],
+                           capture_output=True, text=True, encoding="utf-8")
+        for line in r.stdout.splitlines():
+            if line.lstrip().startswith(("wrote", "skipped")):
+                print(line)
+        if r.returncode != 0 and key == "brief":
+            print(f"Warning: {tool} ended with {r.returncode}: {r.stderr.strip()[:200]}")
+            rc = 1
+    sys.path.insert(0, str(HERE.parent / "brief"))
+    import shape  # type: ignore
+    for line in shape.glass_orders({p: o for p, o in orders.items() if p.is_dir()}, str(root)):
+        print("  " + line)
+    return rc
 
 
 def people_folder(f) -> Path:
@@ -446,7 +474,7 @@ def cmd_sub_heim(a) -> int:
     for o in off:
         print(f"structure: {rel}: {o}")
     print(f"structure: {rel}: " + ("off the shape" if off else "ok"))
-    print(f"[needed: its brief, made with brief.py new in {rel}/ (the brief key is .heimai/01-brief/ in it)]")
+    print(f"[needed: its brief, made with brief.py new in {rel}/ (the brief key is .heimai/brief/ in it)]")
     return 1 if off else 0
 
 

@@ -4,12 +4,12 @@ used_by: [saga, freya, idun]
 skills: [brief, folder-presentation]
 tools: [heim-floor, brief]
 needs: Python 3.10+
-version: 0.2.0
+version: 0.2.2
 ---
 
 # presentation
 
-Makes a folder's deck from its script. The script is the one text a person edits ("change slide 4"); the deck is always rebuilt from it, never written by hand (story 5.21 AC5, [the script catalog](../../../../../05-progress/script-catalog.md), rows 5 and 6). There are no templates: the agent writes the script from the case (`presentation-script.md` with `lang:` in its front matter, `# Script: <title>`, the kind as the second line `<date> · *<kind>*`, then `## Slide N: Title` with **Text:**, **Moves:** and **Document:**, and when the slide needs them **Figures:**, **Parts:** and **Wireframe:**) and `view.yaml` with `presentation: presentation.html`, and `build` draws the deck in the client's design system (story 5.19 AC8; a pitch, and so a quote, goes in `00-pitch/`). It serves the brief's deck too.
+Makes a folder's deck from its script. The script is the one text a person edits ("change slide 4"); the deck is always rebuilt from it, never written by hand (story 5.21 AC5, [the script catalog](../../../../../05-progress/script-catalog.md), rows 5 and 6). There are no templates: the agent writes the script from the case (`presentation-script.md` with `lang:` in its front matter, `# Script: <title>`, the kind as the second line `<date> · *<kind>*`, then `## Slide N: Title` with **Text:**, **Moves:** and **Document:**, and when the slide needs them **Figures:**, **Parts:** and **Wireframe:**) and `view.yaml` with `presentation: presentation.html`, and `build` draws the deck in the client's design system (story 5.19 AC8; a pitch, and so a quote, goes in `pitch/`, `00-pitch/` in a Heim not yet moved). It serves the brief's deck too.
 
 ## A slide with figures, parts and a wireframe
 
@@ -61,7 +61,7 @@ In HeimAI-Dev, until the release, the path is `heimdocs/04-projects/agents-quart
 - **One `<section class="slide">` per `## Slide N: Title`**, in the script's order. The first slide is the title slide: the kind as the kicker (the script's second line, `*A decision to take*`, or `--kind`, or `--kicker`), the section's title as `h1`, its **Text** as the lead. The others take the title as `h2` and the **Text** as points, one per line or per ` · `; `**bold**` and `` `code` `` carry over.
 - **A section's `**Document:**`** (a file in the folder) becomes the slide's `data-doc`, so the deck and the folder's tabs move together (open-glass 3.25 AC7); `[needed: …]` makes none. `**Moves:**` is kept as a comment in the slide for whoever draws it, `nothing` as none.
 - **A new deck** is made from the deck shell (`deck.html` beside this tool, or the brief's `overview.html`), with the language from the script's `lang:` or the floor plan, and the design system's `tokens.css` linked by its path from the folder, found through the floor plan's brand folder (`design-system/tokens.css`). With none the link is left out, the deck uses the neutral fallbacks, and the output says so.
-- **An existing deck keeps everything but its slides** (its style, its parts, a restyle in the client's design system), so a rebuild after a script change is safe. `unchanged` when the script gives the same slides.
+- **An existing deck keeps everything but its slides** (its style, its parts, a restyle in the client's design system), so a rebuild after a script change is safe. Its `<title>`, which the footer shows on every slide, follows the script's title (slide one's), so renaming the deck in the script (its `# Script:` title and slide one) renames it in the deck at the next `build`, as a new deck takes it (HEI-348, built by HEI-349). `unchanged` when the script gives the same slides.
 - Every `[needed: …]` in the script stays in the deck, and the output counts them: the agent fills them in the script and builds again.
 
 It prints the folder and one line: `wrote`, `rebuilt` or `unchanged`, the deck, the number of slides and the markers still standing. Exit 0 done, 2 on an error (no script, no `## Slide` sections, a deck with no slides to replace).

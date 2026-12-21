@@ -9,7 +9,7 @@ guardrails: [no-invented-claims, brief-before-material]
 test: "Every example in references/examples.md gives what its answer key shows: each section's status, the changed figure and the invented study named, the villain and the missing questions named, the cut candidates and the opening worth borrowing with times from the word times, and a stop on a brief without its why. What counts as failing: test.md"
 used_by: [viska]
 needs: "Python 3.9+, ffmpeg and faster-whisper for the transcription (the transcribe tool's needs), unless the order gives the word times; file reading and writing on the computer that holds the version; no network after the model is downloaded, no sign-in"
-version: 0.1.0
+version: 0.1.1
 ---
 
 # podcast-analyst

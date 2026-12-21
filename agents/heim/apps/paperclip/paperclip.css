@@ -1,0 +1,8 @@
+/* The Paperclip app's own layout; the parts' look is heim-app.css. */
+.paperclip { display: grid; gap: 1.5rem; grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr); align-items: start; padding: 1px; }
+@media (max-width: 760px) { .paperclip { grid-template-columns: 1fr; } }
+.talk {
+  min-width: 0; padding: 1.5rem; border: 1px solid var(--border); border-radius: calc(var(--radius) * 1.4);
+  background: var(--card); color: var(--card-foreground);
+}
+.talk-head { margin-bottom: 0.75rem; }

@@ -3,7 +3,7 @@ name: lighthouse
 source: heim
 owner: idun
 description: Tell the person something about your own work on Telegram, or ask them a question and get the answer back, from any agent on any computer, through the Lighthouse. Use when the person asks to be told when something is done ("skicka mig länken när du är klar"), when a long job finishes, or when you are blocked on a decision or action only they can take.
-used_by: [idun, saga, freya, mimir, wera, sans]
+used_by: [idun, saga, freya, mimir, runa, sans]
 version: 0.2.0
 tools: [heim/lighthouse]
 apps: [telegram, openclaw]

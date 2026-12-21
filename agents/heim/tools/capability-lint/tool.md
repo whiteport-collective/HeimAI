@@ -4,7 +4,7 @@ used_by: [idun]
 skills: [manage-capabilities, create-worker]
 tools: [capability-catalog, worker-scaffold]
 needs: Python 3.10+, PyYAML (recommended), capability-catalog beside it, worker-scaffold beside it for the order form
-version: 0.5.0
+version: 0.5.1
 ---
 
 # capability-lint

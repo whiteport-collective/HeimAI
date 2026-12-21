@@ -4,7 +4,7 @@ source: heim
 owner: idun
 description: Gets a person into a Heim that already works and already knows them, built from an understanding of their working life rather than from defaults; also sets up a new computer, a business's Heim, and a new person in a Heim that exists. Use when someone starts with Heim ("kom igång", "install Heim", "set me up"), gets a new computer ("ny dator"), wants a Heim for their business, or joins a team that has one ("add Sara to our Heim").
 used_by: [idun]
-version: 0.5.0
+version: 0.6.1
 tools: [heim/heim-install, heim/heim-status, heim/heim-scaffold, heim/r2-setup, heim/machine, heim/heim-setup, heim/github, heim/watchdog]
 templates: [heim/heim]
 guardrails: [heim/scripted-install, heim/confirm-before-writing, heim/one-question-at-a-time, heim/idun-mandate]
@@ -23,7 +23,8 @@ Run `heim-status` (and `machine check` on a computer that may be new) and read w
 
 | Situation | Path |
 |---|---|
-| A clean computer: the person said "Run npx heimai" | [Install from one command](#install-from-one-command) |
+| A clean computer: the person pasted firstrun.heimai.org's text, and you became Idun from the public HeimAI | [first-install.md](references/first-install.md): the foundation step by step, ending in your first handover (decision 67) |
+| A clean computer: the person said "Run npx heimai", the alternative for those who want one command | [Install from one command](#install-from-one-command) |
 | A Heim just made from HeimAI's template (Add a Heim in the glass, or Use this template on GitHub), opened for the first time | [A Heim made from the template](#a-heim-made-from-the-template) |
 | Nothing yet: no Heim, perhaps no GitHub account | The inventory, then the setup below |
 | A person with a Heim, on a new or second computer | [new-computer.md](references/new-computer.md) |
@@ -34,7 +35,7 @@ Run `heim-status` (and `machine check` on a computer that may be new) and read w
 
 ## Install from one command
 
-The way in from a clean computer (HeimAI decision 46). The script [heim-install](../../tools/heim-install/tool.md) knows every step; you follow it and add nothing of your own ([scripted-install](../../guardrails/scripted-install.md)). The understanding comes after, in the glass's first-run list: here the person only gets set up.
+The alternative way in from a clean computer, for the person who trusts Whiteport and wants one command (HeimAI decisions 46 and 67; the main way is [first-install.md](references/first-install.md)). The script [heim-install](../../tools/heim-install/tool.md) knows every step; you follow it and add nothing of your own ([scripted-install](../../guardrails/scripted-install.md)). The understanding comes after, in the glass's first-run list: here the person only gets set up.
 
 1. **The sentence.** The person said "Run npx heimai" (in Swedish "Kör npx heimai"), after installing Node from firstrun.heimai.org ([install.md](../../../../../../warm-welcome/install.md#the-sentence)). Run `npx heimai --json`. When Claude Code asks whether it may, the person chooses *Yes, and don't ask again*: that rule, `Bash(npx heimai *)`, is the only permission the installation needs, and the installer writes none. If `npx` is not found, Node is missing: send them to firstrun.heimai.org's first step.
 2. **The loop.** The first call prints the rules, then the first screen: what Heim does for the person, in their language, and whether to start. Then `npx heimai next --json`, and do what it says. Each `do` ends by printing the next screen with its own `run`, which you may run at once; `next` gives the same. Go on until the state is `done`, or `move-in-you`:
