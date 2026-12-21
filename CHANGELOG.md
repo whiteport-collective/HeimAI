@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.4.1
+
+**Idun finds the Heims you were added to.** The first install now looks for a Heim in every repo the person can reach, also one they were added to as a collaborator without being in its organization, which is how people often join a client's or a team's Heim. The glass is checked by its own Heim menu: a Heim whose organization already has HeimAI Glass shows there and needs nothing more.
+
 ### The agents 0.4.0
 
 **The way in is Idun, step by step.** firstrun.heimai.org now gives a text to paste into your AI tool: it makes the agent Idun from this repo pinned to this release, and she takes the foundation one step and one yes at a time with standard commands (the package manager, the GitHub CLI, the template, the sync), saying for each step what it gives, what it runs and why ([first-install](agents/heim/skills/onboarding/references/first-install.md)). No password or key passes through the agent, and no standing permission is written. HeimAI is cloned at the release so every script run is the release, and heim-sync now takes a checkout on a release tag as reviewed content. The installation does the foundation only and ends in Idun's first handover, where every function is presented with its value and what it installs. `npx heimai` stays, as the one-command alternative for those who trust Whiteport.
