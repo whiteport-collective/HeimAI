@@ -4,6 +4,10 @@ Each part is released on its own, with a tag `<part>-v<version>`.
 
 ## Unreleased
 
+### The agents 0.4.3
+
+**The way in starts from what the person wants.** The text on firstrun.heimai.org is now the person's own request, in their voice: they are thinking of using Heim, ask the agent to read how it works at this release, to explain what Heim would give them so they can decide whether it is right for them, and, if they go on, to explain each step and what it gives before it is taken. The first install begins there: Idun asks what they work with and what they want help with, says what Heim gives (agents in Claude that already know them, recurring work taken over, one place to see it all, their yes to everything) and only what it does today, and says what each step gives access to at that step ([first-install](agents/heim/skills/onboarding/references/first-install.md)). It also checks that the template carries the release before a Heim is made from it.
+
 ### The agents 0.4.2
 
 **The first install ends only when the agents answer.** The sync is the last step of the foundation and gates Idun's first handover: it is checked that `~/.heimai/me.md` names the person's own Heim and that `/idun` points to it from any folder, and an installation that stopped earlier is picked up where it stopped instead of done again ([first-install](agents/heim/skills/onboarding/references/first-install.md)). PyYAML is installed in the person's own folder also on a Python that calls itself externally managed, and the steps for Mac and Windows name every program with its check.
